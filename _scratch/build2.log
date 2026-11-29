@@ -1,0 +1,51 @@
+  bool DIFFERENCE  cav              -> faces   196  non-manifold 0
+  bool DIFFERENCE  cable            -> faces   278  non-manifold 0
+  bool DIFFERENCE  cable_chamfer    -> faces   358  non-manifold 0
+  bool UNION       badge            -> faces   611  non-manifold 0
+  bool DIFFERENCE  hood_fold        -> faces   240  non-manifold 0
+  bool UNION       Sparkwheel       -> faces   362  non-manifold 0
+  bool UNION       wheel_face       -> faces   436  non-manifold 0
+  bool UNION       wheel_hub        -> faces   486  non-manifold 0
+  bool UNION       wheel_face       -> faces   560  non-manifold 0
+  bool UNION       wheel_hub        -> faces   610  non-manifold 0
+  bool DIFFERENCE  flame_slot       -> faces   615  non-manifold 0
+  bool DIFFERENCE  bore             -> faces   697  non-manifold 0
+  bool DIFFERENCE  mouth            -> faces   777  non-manifold 0
+  bool UNION       thread           -> faces  2824  non-manifold 0
+  bool DIFFERENCE  wire_tip         -> faces  2865  non-manifold 51
+  bool DIFFERENCE  tip_recess       -> faces  2907  non-manifold 57
+  bool DIFFERENCE  wire_shell       -> faces  2949  non-manifold 57
+  bool DIFFERENCE  wire_channel     -> faces  2956  non-manifold 57
+  bool DIFFERENCE  head_shell_cut   -> faces  2937  non-manifold 135
+  bool DIFFERENCE  lever_cut_x      -> faces   726  non-manifold 0
+  bool DIFFERENCE  lever_cut_y      -> faces   366  non-manifold 0
+  bool DIFFERENCE  lever_wheel_bite -> faces   297  non-manifold 0
+  bool DIFFERENCE  lever_pad        -> faces   363  non-manifold 0
+  bool DIFFERENCE  lever_dot        -> faces   405  non-manifold 0
+  bool DIFFERENCE  lever_seam       -> faces   428  non-manifold 1
+  bool DIFFERENCE  ring_bore        -> faces   252  non-manifold 0
+  bool UNION       ring_thread      -> faces  1978  non-manifold 0
+  cleanup -> body 0, head 0, ring 0, lever 4 non-manifold
+  diag E27Lever: 4 bad edges
+    edge len 0.07355 mm at (25.18, -12.47, 142.35)-(25.15, -12.48, 142.29) faces 1
+    edge len 0.22849 mm at (25.09, -12.35, 142.18)-(25.18, -12.47, 142.35) faces 3
+    edge len 0.16653 mm at (25.09, -12.35, 142.18)-(25.14, -12.48, 142.27) faces 1
+    edge len 0.01647 mm at (25.14, -12.48, 142.27)-(25.15, -12.48, 142.29) faces 1
+BUILD_REPORT
+  body bbox mm: [-28.0, 28.0, -17.39, 16.8, 0.0, 128.0] tris 1778
+  head bbox mm: [-28.7, 28.7, -19.35, 19.35, 128.0, 159.2] tris 8884
+  lever bbox mm: [5.0, 31.98, -19.75, -0.5, 128.2, 144.0] tris 1280
+  ring bbox mm: [-18.48, 18.48, -18.48, 18.48, 0.0, 20.0] tris 5558
+  body non-manifold/loose/faces: (0, 0, 611)
+  head non-manifold/loose/faces: (0, 0, 2953)
+  lever non-manifold/loose/faces: (4, 0, 425)
+  ring non-manifold/loose/faces: (0, 0, 1976)
+  bore root dia 27.30  crest dia 24.90  pitch 3.629  turns 5
+  socket axis x -11.5 mm (0.205 W left of centre)
+  wheel x 3.80 .. 26.20 (centre +15.00)  y -19.35 .. 19.35  ztop 159.20
+  lever x 5.00 .. 31.98 (width 26.98), z 128.2 .. 144.0; plate 139.8..144.0, lip 1.0 x / 0.5 y, ribs 96 x 0.35 deep (top edge), pad 1.6 x 3.4
+  thread band 133-146 mm: r 12.45 .. 13.65 mm  -> dia 24.90 .. 27.30
+  ratios  body h/w 2.286   hood/w 0.482   total/w 2.843   wheel above hood 4.2 mm
+Blender 4.5.9 LTS (hash 8bf95cbd38d1 built 2026-04-21 01:33:45)
+
+Blender quit

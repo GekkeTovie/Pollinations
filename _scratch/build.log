@@ -1,0 +1,35 @@
+  bool DIFFERENCE  cav              -> faces   196  non-manifold 0
+  bool DIFFERENCE  cable            -> faces   278  non-manifold 0
+  bool DIFFERENCE  cable_chamfer    -> faces   358  non-manifold 0
+  bool UNION       badge            -> faces   611  non-manifold 0
+  bool DIFFERENCE  wheel_well       -> faces   295  non-manifold 0
+  bool UNION       Sparkwheel       -> faces   373  non-manifold 0
+  bool DIFFERENCE  flame_slot       -> faces   373  non-manifold 0
+  bool DIFFERENCE  bore             -> faces   455  non-manifold 0
+  bool DIFFERENCE  mouth            -> faces   540  non-manifold 0
+  bool UNION       thread           -> faces  2585  non-manifold 0
+  bool DIFFERENCE  wire_tip         -> faces  2626  non-manifold 0
+  bool DIFFERENCE  tip_recess       -> faces  2668  non-manifold 0
+  bool DIFFERENCE  wire_shell       -> faces  2710  non-manifold 0
+  bool DIFFERENCE  wire_channel     -> faces  2717  non-manifold 0
+  bool DIFFERENCE  head_shell_cut   -> faces  1544  non-manifold 0
+  bool DIFFERENCE  lever_cut_x      -> faces   138  non-manifold 0
+  bool DIFFERENCE  lever_cut_y      -> faces    80  non-manifold 9
+  bool DIFFERENCE  ring_bore        -> faces   252  non-manifold 0
+  bool UNION       ring_thread      -> faces  1978  non-manifold 0
+  cleanup -> body 0, head 0, ring 0, lever 0 non-manifold
+BUILD_REPORT
+  body bbox mm: [-28.0, 28.0, -17.39, 16.8, 0.0, 128.0] tris 1778
+  head bbox mm: [-28.7, 28.7, -18.2, 17.5, 128.0, 158.25] tris 7914
+  lever bbox mm: [15.0, 30.7, -17.0, 0.6, 128.0, 142.5] tris 210
+  ring bbox mm: [-18.48, 18.48, -18.48, 18.48, 0.0, 20.0] tris 5558
+  body non-manifold/loose/faces: (0, 0, 611)
+  head non-manifold/loose/faces: (0, 0, 2711)
+  lever non-manifold/loose/faces: (0, 0, 80)
+  ring non-manifold/loose/faces: (0, 0, 1976)
+  bore root dia 27.30  crest dia 24.90  pitch 3.629  turns 5
+  thread band 133-146 mm: r 12.45 .. 13.65 mm  -> dia 24.90 .. 27.30
+  ratios  body h/w 2.286   hood/w 0.482   total/w 2.826   wheel above hood 3.2 mm
+Blender 4.5.9 LTS (hash 8bf95cbd38d1 built 2026-04-21 01:33:45)
+
+Blender quit

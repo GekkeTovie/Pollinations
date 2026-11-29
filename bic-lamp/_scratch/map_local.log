@@ -1,0 +1,137 @@
+  bool DIFFERENCE  cav              -> faces   196  non-manifold 0
+  bool DIFFERENCE  cable            -> faces   278  non-manifold 0
+  bool DIFFERENCE  cable_chamfer    -> faces   358  non-manifold 0
+  bool UNION       badge            -> faces  1394  non-manifold 0
+  bool UNION       panel_floor      -> faces   196  non-manifold 0
+  bool DIFFERENCE  side_panel       -> faces   339  non-manifold 0
+  bool DIFFERENCE  wheel_floor      -> faces   367  non-manifold 29
+  bool UNION       Sparkwheel       -> faces   785  non-manifold 254
+  bool UNION       wheel_axle       -> faces   799  non-manifold 294
+  bool UNION       wheel_hub        -> faces   801  non-manifold 294
+  bool UNION       wheel_ring       -> faces   801  non-manifold 294
+  bool DIFFERENCE  flame_slot       -> faces   807  non-manifold 294
+  bool DIFFERENCE  bore             -> faces   889  non-manifold 294
+  bool DIFFERENCE  mouth            -> faces   969  non-manifold 294
+  bool UNION       thread           -> faces  3016  non-manifold 294
+  bool DIFFERENCE  wire_tip         -> faces  3057  non-manifold 345
+  bool DIFFERENCE  tip_recess       -> faces  3099  non-manifold 351
+  bool DIFFERENCE  wire_shell       -> faces  3141  non-manifold 351
+  bool DIFFERENCE  wire_channel     -> faces  3148  non-manifold 351
+  bool DIFFERENCE  lever_core       -> faces  1540  non-manifold 0
+  bool DIFFERENCE  lever_cut_frontleft -> faces  1127  non-manifold 0
+  bool DIFFERENCE  lever_cut_left   -> faces  1030  non-manifold 0
+  bool DIFFERENCE  lever_pad        -> faces  1096  non-manifold 0
+  bool DIFFERENCE  lever_dot        -> faces  1138  non-manifold 0
+  bool DIFFERENCE  lever_rib        -> faces  1151  non-manifold 0
+  bool DIFFERENCE  lever_rib        -> faces  1167  non-manifold 0
+  bool DIFFERENCE  lever_rib        -> faces  1183  non-manifold 0
+  bool DIFFERENCE  lever_rib        -> faces  1199  non-manifold 0
+  bool DIFFERENCE  lever_rib        -> faces  1213  non-manifold 0
+  bool DIFFERENCE  lever_rib        -> faces  1226  non-manifold 0
+  bool DIFFERENCE  lever_rib        -> faces  1242  non-manifold 0
+  bool DIFFERENCE  ring_bore        -> faces   252  non-manifold 0
+  bool UNION       ring_thread      -> faces  1978  non-manifold 0
+  cleanup -> body 0, head 192, ring 0, lever 0 non-manifold
+  diag E27Head: 192 bad edges
+    edge len 0.44750 mm at (22.08, -12.76, 179.68)-(22.48, -12.58, 179.77) faces 3
+    edge len 0.22339 mm at (21.66, -13.02, 178.70)-(21.76, -12.96, 178.89) faces 3
+    edge len 0.41354 mm at (21.66, -13.02, 178.70)-(21.87, -12.99, 178.34) faces 3
+    edge len 0.44259 mm at (20.31, -13.84, 176.79)-(20.72, -13.68, 176.71) faces 3
+BUILD_REPORT
+  body bbox mm: [-35.0, 35.0, -21.61, 21.0, 0.0, 160.0] tris 1816
+  head bbox mm: [-35.7, 35.7, -21.7, 21.7, 160.0, 190.9] tris 9624
+  lever bbox mm: [-34.2, 38.3, -23.7, 23.9, 160.2, 173.2] tris 3394
+  ring bbox mm: [-18.48, 18.48, -18.48, 18.48, 0.0, 20.0] tris 5558
+  body non-manifold/loose/faces: (0, 0, 1394)
+  head non-manifold/loose/faces: (192, 0, 9624)
+  lever non-manifold/loose/faces: (0, 0, 3394)
+  ring non-manifold/loose/faces: (0, 0, 1976)
+  bore root dia 27.30  crest dia 24.90  pitch 3.629  turns 5
+  socket axis x -11.5 mm (0.164 W left of centre)
+  wheel dia 17.00  width 8.50  axle along x at x +14.4, y -14.8, z 182.4
+  wheel top 190.90 = 3.9 mm above the cap; underside 173.90 = 0.7 mm above the lever lip
+  above-cap vertices 140, x 7.94 .. 21.14, y -19.05 .. -10.55, zmax 190.90
+  lever bbox x -34.20 .. 38.30, z 160.2 .. 173.2; front band 33.30 wide; plate 170.5..173.2, lip 0.8 x / 0.4 y, 7 grooves 0.36 wide / 0.18 deep at 0.72 pitch, pad + dimple
+  thread band 133-146 mm: r 12.45 .. 13.65 mm  -> dia 24.90 .. 27.30
+  ratios  body h/w 2.286   hood/w 0.386   total/w 2.727   wheel above hood 3.9 mm
+  bore check: root 27.30, crest 24.90, keep-out 30.40 -> metal at the wall 1.55 mm
+MATS ['Hood', 'Sparkwheel', 'WheelHub']
+POLYS_BY_MAT {0: 8206, 1: 1418}
+Z 173 -21.0O -20.9O -23.5? -23.3? -23.0? -22.6? -22.1? -21.6? -21.0? -20.3? -19.5? -18.5? -17.4? -16.2? -14.7? -13.0? -10.8?
+Z 175 -21.0O -20.9O -19.6F -19.1F -18.8? -19.1W -19.0W -19.1W -19.1W -14.1? -13.5? -12.7? -11.9? -11.1?  -9.6F  -8.6O  -5.1O
+Z 177 -21.0O -20.9O -19.5F -18.8? -19.0W -19.1W -19.0W -19.1W -19.1W -19.1W -13.1? -12.3? -11.6? -10.7?  -9.4?  -7.6F  -5.1O
+Z 179 -21.0O -20.9O -19.5F -19.0W -19.1W -19.1W -19.0W -19.0W -19.0W -19.0W -19.1W -12.1? -11.3? -10.3?  -9.3?  -7.5F  -5.1O
+Z 181 -21.0O -20.9O -18.8? -19.1W -19.0W -19.1W -19.0W -19.0W -19.1W -19.1W -19.1W -12.0? -11.1? -10.2?  -9.3?  -7.5F  -5.1O
+Z 183 -21.0O -20.9O -18.8? -19.0W -19.0W -19.1W -19.1W -19.0W -19.1W -19.0W -19.1W -11.7? -11.4? -10.5?  -9.4?  -7.5F  -5.1O
+Z 185 -21.1O -21.0O -19.6F -19.1W -19.0W -19.1W -19.0W -19.1W -19.1W -19.1W -19.1W -12.8? -11.6? -10.4?  -9.2?  -7.6F  -5.3O
+Z 187 -21.4? -21.3? -19.6F -19.1W -19.0W -19.1W -19.0W -19.1W -19.1W -19.1W -14.5? -13.1? -11.8? -11.2?  -9.6F  -7.7B  -6.2?
+Z 189   --     --     --     --   -19.0W -19.1W -19.0W -19.1W -19.0W   --     --     --     --     --     --     --     --  
+X          2     4     6     8    10    12    14    16    18    20    22    24    26    28    30    32    34
+SECTION z=182.4
+  x   4.0  y -20.95  mat 0  outer -20.96  floor -19.76
+  x   4.5  y -20.90  mat 0  outer -20.93  floor -19.73
+  x   5.0  y -19.96  mat 0  outer -20.88  floor -19.68
+  x   5.5  y -19.89  mat 0  outer -20.84  floor -19.64
+  x   6.0  y -19.05  mat 1  outer -20.79  floor -19.59
+  x   6.5  y -19.05  mat 1  outer -20.74  floor -19.54
+  x   7.0  y -19.05  mat 1  outer -20.68  floor -19.48
+  x   7.5  y -19.05  mat 1  outer -20.61  floor -19.41
+  x   8.0  y -19.05  mat 1  outer -20.54  floor -19.34
+  x   8.5  y -19.05  mat 1  outer -20.47  floor -19.27
+  x   9.0  y -19.05  mat 1  outer -20.39  floor -19.19
+  x   9.5  y -19.05  mat 1  outer -20.31  floor -19.11
+  x  10.0  y -19.05  mat 1  outer -20.23  floor -19.03
+  x  10.5  y -19.05  mat 1  outer -20.13  floor -18.93
+  x  11.0  y -19.05  mat 1  outer -20.04  floor -18.84
+  x  11.5  y -19.05  mat 1  outer -19.94  floor -18.74
+  x  12.0  y -19.05  mat 1  outer -19.83  floor -18.63
+  x  12.5  y -19.05  mat 1  outer -19.72  floor -18.52
+  x  13.0  y -19.05  mat 1  outer -19.60  floor -18.40
+  x  13.5  y -19.05  mat 1  outer -19.48  floor -18.28
+  x  14.0  y -19.05  mat 1  outer -19.35  floor -18.15
+  x  14.5  y -19.05  mat 1  outer -19.22  floor -18.02
+  x  15.0  y -19.05  mat 1  outer -19.08  floor -17.88
+  x  15.5  y -19.05  mat 1  outer -18.93  floor -17.73
+  x  16.0  y -19.05  mat 1  outer -18.78  floor -17.58
+  x  16.5  y -19.05  mat 1  outer -18.62  floor -17.42
+  x  17.0  y -19.05  mat 1  outer -18.46  floor -17.26
+  x  17.5  y -19.05  mat 1  outer -18.29  floor -17.09
+  x  18.0  y -19.05  mat 1  outer -18.11  floor -16.91
+  x  18.5  y -19.05  mat 1  outer -17.93  floor -16.73
+  x  19.0  y -19.05  mat 1  outer -17.74  floor -16.54
+  x  19.5  y -19.05  mat 1  outer -17.54  floor -16.34
+  x  20.0  y -19.05  mat 1  outer -17.34  floor -16.14
+  x  20.5  y -19.05  mat 1  outer -17.13  floor -15.93
+  x  21.0  y -19.05  mat 1  outer -16.91  floor -15.71
+  x  21.5  y -19.05  mat 1  outer -16.68  floor -15.48
+  x  22.0  y -19.05  mat 1  outer -16.44  floor -15.24
+  x  22.5  y -19.05  mat 1  outer -16.19  floor -14.99
+  x  23.0  y -12.18  mat 0  outer -15.94  floor -14.74
+  x  23.5  y -11.99  mat 0  outer -15.67  floor -14.47
+  x  24.0  y -11.92  mat 0  outer -15.40  floor -14.20
+  x  24.5  y -12.00  mat 0  outer -15.11  floor -13.91
+  x  25.0  y -11.79  mat 0  outer -14.81  floor -13.61
+  x  25.5  y -11.55  mat 0  outer -14.50  floor -13.30
+  x  26.0  y -11.31  mat 0  outer -14.17  floor -12.97
+  x  26.5  y -11.07  mat 0  outer -13.84  floor -12.64
+  x  27.0  y -10.84  mat 0  outer -13.48  floor -12.28
+  x  27.5  y -10.60  mat 0  outer -13.11  floor -11.91
+  x  28.0  y -10.36  mat 0  outer -12.72  floor -11.52
+  x  28.5  y -10.12  mat 0  outer -12.32  floor -11.12
+  x  29.0  y  -9.89  mat 0  outer -11.89  floor -10.69
+  x  29.5  y  -9.65  mat 0  outer -11.43  floor -10.23
+  x  30.0  y  -9.37  mat 0  outer -10.95  floor  -9.75
+  x  30.5  y  -8.92  mat 0  outer -10.44  floor  -9.24
+  x  31.0  y  -8.44  mat 0  outer  -9.90  floor  -8.70
+  x  31.5  y  -7.96  mat 0  outer  -9.31  floor  -8.11
+  x  32.0  y  -7.49  mat 0  outer  -8.67  floor  -7.47
+  x  32.5  y  -7.01  mat 0  outer  -7.97  floor  -6.77
+  x  33.0  y  -7.11  mat 0  outer  -7.19  floor  -5.99
+  x  33.5  y  -6.27  mat 0  outer  -6.30  floor  -5.10
+  x  34.0  y  -5.14  mat 0  outer  -5.24  floor  -4.04
+  x  34.5  y  -3.81  mat 0  outer  -3.88  floor  -2.68
+  x  35.0  y  -1.22  mat 0  outer  -1.59  floor  -0.39
+  x  35.5  --
+Blender 4.5.9 LTS (hash 8bf95cbd38d1 built 2026-04-21 01:33:45)
+
+Blender quit

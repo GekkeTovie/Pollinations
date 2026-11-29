@@ -1,0 +1,18 @@
+PHOTO bbox y 9..688  x 230..472  body W 232.0 px  cx 349.5
+PHOTO badge detect 0.539 x 0.310 W cx -0.218 (n=49,72)
+PHOTO badge -> crop measurement 0.530 x 0.253 W cx -0.228
+PHOTO body h/W 2.323  lever 0.431 x 0.293 W  cx +0.310 W  shoulder 20.6%
+PHOTO badge 0.530 x 0.253 W  cx -0.228 W  (window win 49,72)
+RENDER bbox y 59..1240  body W 406.0 px  cx 449.5  height 1181 px
+WROTE C:\Users\TovieIT\.config\freebuff-desktop\local-projects\f41cd0fe-abdf-41a7-af40-b587d1fae4ef\bic-lamp\renders\cmp_side.png
+WROTE C:\Users\TovieIT\.config\freebuff-desktop\local-projects\f41cd0fe-abdf-41a7-af40-b587d1fae4ef\bic-lamp\renders\cmp_34.png
+WROTE C:\Users\TovieIT\.config\freebuff-desktop\local-projects\f41cd0fe-abdf-41a7-af40-b587d1fae4ef\bic-lamp\renders\cmp_34_head.png
+WROTE C:\Users\TovieIT\.config\freebuff-desktop\local-projects\f41cd0fe-abdf-41a7-af40-b587d1fae4ef\bic-lamp\renders\cmp_overlay.png
+WROTE C:\Users\TovieIT\.config\freebuff-desktop\local-projects\f41cd0fe-abdf-41a7-af40-b587d1fae4ef\bic-lamp\renders\cmp_head_zoom.png
+WROTE C:\Users\TovieIT\.config\freebuff-desktop\local-projects\f41cd0fe-abdf-41a7-af40-b587d1fae4ef\bic-lamp\renders\cmp_head_side.png
+MODEL median body width 54.65 mm
+SHEET C:\Users\TovieIT\.config\freebuff-desktop\local-projects\f41cd0fe-abdf-41a7-af40-b587d1fae4ef\bic-lamp\renders.html 5.59 MB
+SCALE photo/model 0.5714
+Blender 4.5.9 LTS (hash 8bf95cbd38d1 built 2026-04-21 01:33:45)
+
+Blender quit

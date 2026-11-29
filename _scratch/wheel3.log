@@ -1,0 +1,7 @@
+WHEEL x 3.80 .. 26.20 mm  centre +15.00 mm  dia 22.40 mm
+      y -19.35 .. 19.35 mm (depth 38.70)  ztop 159.20 mm
+      lever starts at x 5.00 -> wheel overlaps the button by 21.20 mm
+Blender 4.5.9 LTS (hash 8bf95cbd38d1 built 2026-04-21 01:33:45)
+Timer 'STL Import' took 2.92 ms
+
+Blender quit

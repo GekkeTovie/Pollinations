@@ -1,0 +1,74 @@
+Blender 4.5.9 LTS (hash 8bf95cbd38d1 built 2026-04-21 01:33:45)
+Saved: 'C:\Users\TovieIT\.config\freebuff-desktop\local-projects\f41cd0fe-abdf-41a7-af40-b587d1fae4ef\bic-lamp\view_front.png'
+Time: 00:00.59 (Saving: 00:00.16)
+
+Saved: 'C:\Users\TovieIT\.config\freebuff-desktop\local-projects\f41cd0fe-abdf-41a7-af40-b587d1fae4ef\bic-lamp\view_right.png'
+Time: 00:00.08 (Saving: 00:00.06)
+
+Saved: 'C:\Users\TovieIT\.config\freebuff-desktop\local-projects\f41cd0fe-abdf-41a7-af40-b587d1fae4ef\bic-lamp\view_top.png'
+Time: 00:00.08 (Saving: 00:00.06)
+
+Saved: 'C:\Users\TovieIT\.config\freebuff-desktop\local-projects\f41cd0fe-abdf-41a7-af40-b587d1fae4ef\bic-lamp\view_persp.png'
+Time: 00:00.07 (Saving: 00:00.06)
+
+  bool DIFFERENCE  cav              -> faces   196  non-manifold 0
+  bool DIFFERENCE  cable            -> faces   278  non-manifold 0
+  bool DIFFERENCE  cable_chamfer    -> faces   358  non-manifold 0
+  bool UNION       badge            -> faces  1394  non-manifold 0
+  bool UNION       panel_floor      -> faces   309  non-manifold 0
+  bool UNION       wheel_floor      -> faces  1283  non-manifold 11
+  bool DIFFERENCE  side_panel       -> faces   593  non-manifold 143
+  bool UNION       Sparkwheel       -> faces   756  non-manifold 416
+  bool UNION       wheel_axle       -> faces   757  non-manifold 416
+  bool UNION       wheel_hub        -> faces   807  non-manifold 416
+  bool UNION       wheel_ring       -> faces   912  non-manifold 416
+  bool DIFFERENCE  flame_slot       -> faces   918  non-manifold 416
+  bool DIFFERENCE  bore             -> faces  1000  non-manifold 416
+  bool DIFFERENCE  mouth            -> faces  1080  non-manifold 416
+  bool UNION       thread           -> faces  3125  non-manifold 416
+  bool DIFFERENCE  wire_tip         -> faces  3167  non-manifold 467
+  bool DIFFERENCE  tip_recess       -> faces  3209  non-manifold 473
+  bool DIFFERENCE  wire_shell       -> faces  3251  non-manifold 473
+  bool DIFFERENCE  wire_channel     -> faces  3258  non-manifold 473
+  bool DIFFERENCE  lever_core       -> faces  1540  non-manifold 0
+  bool DIFFERENCE  lever_cut_frontleft -> faces  1127  non-manifold 0
+  bool DIFFERENCE  lever_cut_left   -> faces  1031  non-manifold 0
+  bool DIFFERENCE  lever_pad        -> faces  1097  non-manifold 0
+  bool DIFFERENCE  lever_dot        -> faces  1139  non-manifold 0
+  bool DIFFERENCE  lever_rib        -> faces  1152  non-manifold 0
+  bool DIFFERENCE  lever_rib        -> faces  1168  non-manifold 0
+  bool DIFFERENCE  lever_rib        -> faces  1184  non-manifold 0
+  bool DIFFERENCE  lever_rib        -> faces  1200  non-manifold 0
+  bool DIFFERENCE  lever_rib        -> faces  1214  non-manifold 0
+  bool DIFFERENCE  lever_rib        -> faces  1227  non-manifold 0
+  bool DIFFERENCE  lever_rib        -> faces  1243  non-manifold 0
+  bool DIFFERENCE  lever_cut_band   -> faces   657  non-manifold 0
+  bool DIFFERENCE  ring_bore        -> faces   252  non-manifold 0
+  bool UNION       ring_thread      -> faces  1978  non-manifold 0
+  cleanup -> body 0, head 353, ring 0, lever 0 non-manifold
+  diag E27Head: 353 bad edges
+    edge len 0.32264 mm at (6.39, -20.53, 176.66)-(6.59, -20.51, 176.40) faces 3
+    edge len 0.32260 mm at (6.39, -20.53, 176.66)-(6.21, -20.54, 176.93) faces 3
+    edge len 0.32232 mm at (4.63, -20.63, 181.11)-(4.60, -20.63, 181.43) faces 3
+    edge len 0.10598 mm at (10.14, -20.02, 173.52)-(10.04, -20.04, 173.57) faces 3
+BUILD_REPORT
+  body bbox mm: [-35.0, 35.0, -21.61, 21.0, 0.0, 160.0] tris 1816
+  head bbox mm: [-35.1, 35.1, -21.1, 21.1, 160.0, 190.9] tris 10383
+  lever bbox mm: [24.0, 38.3, -18.62, 18.62, 160.2, 173.2] tris 1916
+  ring bbox mm: [-18.48, 18.48, -18.48, 18.48, 0.0, 20.0] tris 5558
+  body non-manifold/loose/faces: (0, 0, 1394)
+  head non-manifold/loose/faces: (353, 0, 10383)
+  lever non-manifold/loose/faces: (0, 0, 1916)
+  ring non-manifold/loose/faces: (0, 0, 1976)
+  bore root dia 27.30  crest dia 24.90  pitch 3.629  turns 5
+  socket axis x -11.5 mm (0.164 W left of centre)
+  wheel dia 17.00  width 8.50  axle along x at x +14.4, y -14.8, z 182.4
+  wheel top 190.90 = 3.9 mm above the cap; underside 173.90 = 0.7 mm above the lever lip
+  above-cap vertices 200, x 7.94 .. 21.14, y -19.40 .. -10.55, zmax 190.90
+  lever bbox x 24.00 .. 38.30, z 160.2 .. 173.2; front band 33.30 wide; plate 170.5..173.2, lip 0.8 x / 0.4 y, 7 grooves 0.36 wide / 0.18 deep at 0.72 pitch, pad + dimple
+  thread band 133-146 mm: r 12.45 .. 13.65 mm  -> dia 24.90 .. 27.30
+  ratios  body h/w 2.286   hood/w 0.386   total/w 2.727   wheel above hood 3.9 mm
+  bore check: root 27.30, crest 24.90, keep-out 30.40 -> metal at the wall 1.55 mm
+RENDER_DONE C:\Users\TovieIT\.config\freebuff-desktop\local-projects\f41cd0fe-abdf-41a7-af40-b587d1fae4ef\bic-lamp\view_persp.png
+
+Blender quit

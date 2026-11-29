@@ -1,0 +1,60 @@
+  bool DIFFERENCE  cav              -> faces   196  non-manifold 0
+  bool DIFFERENCE  cable            -> faces   278  non-manifold 0
+  bool DIFFERENCE  cable_chamfer    -> faces   358  non-manifold 0
+  bool UNION       badge            -> faces  1394  non-manifold 0
+  bool UNION       panel_floor      -> faces   309  non-manifold 0
+  bool DIFFERENCE  side_panel       -> faces   470  non-manifold 0
+  bool DIFFERENCE  wheel_floor      -> faces   537  non-manifold 16
+  bool UNION       Sparkwheel       -> faces   779  non-manifold 16
+  bool UNION       wheel_axle       -> faces   779  non-manifold 16
+  bool UNION       wheel_hub        -> faces   829  non-manifold 16
+  bool UNION       wheel_ring       -> faces   975  non-manifold 16
+  bool DIFFERENCE  flame_slot       -> faces   981  non-manifold 16
+  bool DIFFERENCE  bore             -> faces  1063  non-manifold 16
+  bool DIFFERENCE  mouth            -> faces  1143  non-manifold 16
+  bool UNION       thread           -> faces  3190  non-manifold 16
+  bool DIFFERENCE  wire_tip         -> faces  3231  non-manifold 67
+  bool DIFFERENCE  tip_recess       -> faces  3273  non-manifold 73
+  bool DIFFERENCE  wire_shell       -> faces  3315  non-manifold 73
+  bool DIFFERENCE  wire_channel     -> faces  3322  non-manifold 73
+  bool DIFFERENCE  lever_core       -> faces  1540  non-manifold 0
+  bool DIFFERENCE  lever_cut_frontleft -> faces  1127  non-manifold 0
+  bool DIFFERENCE  lever_cut_left   -> faces  1031  non-manifold 0
+  bool DIFFERENCE  lever_pad        -> faces  1097  non-manifold 0
+  bool DIFFERENCE  lever_dot        -> faces  1139  non-manifold 0
+  bool DIFFERENCE  lever_rib        -> faces  1152  non-manifold 0
+  bool DIFFERENCE  lever_rib        -> faces  1168  non-manifold 0
+  bool DIFFERENCE  lever_rib        -> faces  1184  non-manifold 0
+  bool DIFFERENCE  lever_rib        -> faces  1200  non-manifold 0
+  bool DIFFERENCE  lever_rib        -> faces  1214  non-manifold 0
+  bool DIFFERENCE  lever_rib        -> faces  1227  non-manifold 0
+  bool DIFFERENCE  lever_rib        -> faces  1243  non-manifold 0
+  bool DIFFERENCE  lever_cut_band   -> faces   657  non-manifold 0
+  bool DIFFERENCE  ring_bore        -> faces   252  non-manifold 0
+  bool UNION       ring_thread      -> faces  1978  non-manifold 0
+  cleanup -> body 0, head 3, ring 0, lever 0 non-manifold
+  diag E27Head: 3 bad edges
+    edge len 0.57174 mm at (22.53, -14.97, 187.00)-(22.01, -15.22, 187.00) faces 1
+    edge len 1.02973 mm at (22.53, -14.97, 187.00)-(21.60, -15.42, 187.00) faces 1
+    edge len 0.45803 mm at (22.01, -15.22, 187.00)-(21.60, -15.42, 187.00) faces 1
+BUILD_REPORT
+  body bbox mm: [-35.0, 35.0, -21.61, 21.0, 0.0, 160.0] tris 1816
+  head bbox mm: [-35.1, 35.1, -21.1, 21.1, 160.0, 190.9] tris 10452
+  lever bbox mm: [24.0, 38.3, -18.62, 18.62, 160.2, 173.2] tris 1916
+  ring bbox mm: [-18.48, 18.48, -18.48, 18.48, 0.0, 20.0] tris 5558
+  body non-manifold/loose/faces: (0, 0, 1394)
+  head non-manifold/loose/faces: (3, 0, 10451)
+  lever non-manifold/loose/faces: (0, 0, 1916)
+  ring non-manifold/loose/faces: (0, 0, 1976)
+  bore root dia 27.30  crest dia 24.90  pitch 3.629  turns 5
+  socket axis x -11.5 mm (0.164 W left of centre)
+  wheel dia 17.00  width 8.50  axle along x at x +14.4, y -14.8, z 182.4
+  wheel top 190.90 = 3.9 mm above the cap; underside 173.90 = 0.7 mm above the lever lip
+  above-cap vertices 200, x 7.94 .. 21.14, y -19.40 .. -10.55, zmax 190.90
+  lever bbox x 24.00 .. 38.30, z 160.2 .. 173.2; front band 33.30 wide; plate 170.5..173.2, lip 0.8 x / 0.4 y, 7 grooves 0.36 wide / 0.18 deep at 0.72 pitch, pad + dimple
+  thread band 133-146 mm: r 12.45 .. 13.65 mm  -> dia 24.90 .. 27.30
+  ratios  body h/w 2.286   hood/w 0.386   total/w 2.727   wheel above hood 3.9 mm
+  bore check: root 27.30, crest 24.90, keep-out 30.40 -> metal at the wall 1.55 mm
+Blender 4.5.9 LTS (hash 8bf95cbd38d1 built 2026-04-21 01:33:45)
+
+Blender quit

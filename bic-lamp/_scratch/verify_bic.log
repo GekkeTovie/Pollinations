@@ -1,0 +1,21 @@
+== watertightness (measured on the STL surfaces) ==
+  body.stl                         open edges   0   non-manifold   0   loose verts   0   faces  1810
+  head.stl                         open edges   0   non-manifold   0   loose verts   0   faces 10608
+  lever.stl                        open edges   0   non-manifold   0   loose verts   0   faces  1474
+  fit_ring.stl                     open edges   0   non-manifold   0   loose verts   0   faces  5558
+== body cross-section (width / depth) ==
+  z= 20.0 mm   W  68.57   D  40.57   W/D 1.690
+  z= 80.0 mm   W  69.18   D  41.18   W/D 1.680
+  z=140.0 mm   W  69.80   D  42.50   W/D 1.642
+  badge: W 39.73 mm = 0.568 of body W   centre x -13.83 mm = -0.198 W   z 135.0..149.5 (h 14.5 mm)
+== E27 thread (head STL, z 166..180) ==
+  radius 12.450 .. 13.650 mm  ->  dia 24.90 .. 27.30 mm  (2103 points)
+Blender 4.5.9 LTS (hash 8bf95cbd38d1 built 2026-04-21 01:33:45)
+Timer 'STL Import' took 1.00 ms
+Timer 'STL Import' took 2.75 ms
+Timer 'STL Import' took 0.58 ms
+Timer 'STL Import' took 1.40 ms
+Timer 'STL Import' took 0.65 ms
+Timer 'STL Import' took 2.55 ms
+
+Blender quit

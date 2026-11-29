@@ -1,0 +1,119 @@
+BIC-AANSTEKER E27 LAMPHOUDER - print- en montagehandleiding
+============================================================
+
+BESTANDEN (map stl/)
+  bic_lighter_E27_body.stl       aanstekerlichaam   70 x 42 x 160 mm
+                                 afgerond-rechthoekig (superellips n=3)
+                                 met ovale badge 39,7 x 14,5 mm (0,7 mm opliggend)
+  bic_lighter_E27_head.stl       metalen kap        70,8 x 42,8 x 31,0 mm
+                                 (kap 160..191 mm; taps naar 64,0 x 38,4 mm;
+                                  wieltop 190,9)
+  bic_lighter_E27_lever.stl      rode drukknop      31,3 x 19,8 x 13,0 mm
+                                 (brede BIC-knop rechtsvoor; x 7,0..38,3;
+                                  lip 0,8 mm, 7 gripgroeven 0,36 x 0,18 mm)
+  bic_lighter_E27_fit_ring.stl   pas-testring       37 x 37 x 20 mm
+
+MAATWIJZIGING
+  De body is 25% groter dan de eerste versie: 70 x 42 x 160 mm in plaats van
+  56 x 33,6 x 128 mm. Daardoor is er ruimte voor de E27-fitting en het
+  vonkwiel. De E27-fitting zelf is NIET meegegroeid: de boring blijft
+  Ø27,30 mm, de draad Ø24,90-27,30 mm met spoed 3,629 en 5 gangen, en de
+  boring zit nog exact op x = -11,5 mm en op dezelfde hoogte in de kap
+  (bodem 164,5 mm, mond 191 mm). Alleen het materiaal eromheen is gegroeid;
+  de kap is nu 31 mm hoog en de schouder/naad ligt op 160 mm.
+  De body is nu een afgerond-rechthoekige superellips (n=3) met een vlakke
+  voorzijde en afgeronde flanken, geen ellips meer. Het wiel is Ø17 x 8,5
+  (was Ø22 x 10,6) en de rode knop is de brede BIC-tab rechtsvoor (was een
+  brede band om de achterkant).
+
+PRINTEN
+  - Alle delen rechtop, platte onderkant op de plaat. Geen supports.
+  - 0,4 mm nozzle, 0,2 mm lagen (kap mag 0,16 mm), 3 wanden, 20% infill.
+  - PETG of PLA+. PETG als de lamp warm kan worden.
+  - De body is 160 mm hoog; dat past op iedere printer met een bouwhoogte
+    vanaf 170 mm. De kap is 70,8 mm breed.
+  - Print eerst de pas-testring en schroef er een E27-lamp in.
+      te strak  -> in de slicer "horizontal expansion" -0,1 mm, of de
+                   draad met een mesje nalopen
+      te los    -> "horizontal expansion" +0,1 mm
+  - Draad nooit forceren; eerst een paar keer in- en uitdraaien.
+  - De E27-boring zit 11,5 mm links van het midden, zodat de lamp links in de
+    kap staat zoals de vlamopening op de foto. De draadwand eindigt op
+    +2,15 mm.
+  - Het vonkwiel is een stalen trommel van Ø17 x 8,5 mm met de as
+    voor-achter (langs y), aan de KANT VAN DE RODE KNOP (rechts), tegenover
+    de fitting. Het ronde vlak staat vrij aan de voorzijde (vlak y =
+    -19,05 mm). Het loopvlak is fijn gekarteld (60 tanden, 0,35 mm diep) en
+    de top ligt op 190,9 mm, 0,1 mm onder de kaprand (191 mm); de onderkant
+    hangt 0,7 mm boven de rode lip. Het centrum is (14,4; -14,8; 182,4).
+  - De kap is vóór het wiel in U-vorm opengewerkt, in drie niveaus: een
+    paneel op 0,9 mm diep (U met R10,05), een vloer op 1,2 mm (R8,85) en een
+    lokale verdieping op 3,0 mm (R8,65). De rand rond de verdieping is
+    1,2 mm (0,9 mm band + 0,2 mm vloerstrip); de achterwand volgt het wiel
+    op 0,15 mm. Het wielvlak is daardoor helemaal vrij: er staat niets
+    vóór y = -19,05. De U loopt van 172,55 mm tot boven in de kap.
+  - De U blijft 2,2 mm van de E27-boring: de boring is en blijft helemaal
+    open en de draad is nergens onderbroken. Print de kap rechtop; de
+    wieltrommel is een korte brug en heeft geen supports nodig.
+  - Het lichaam (en de kap op de naad) is AFGEROND-RECHTHOEKIG: een
+    superellips van 70 x 42 mm (n=3, W/D 1,68, net als een echte BIC J26
+    van 25 x 15 mm). De voorzijde is vlak, de flanken zijn rond; er zit geen
+    rechte hoek in de omtrek.
+  - De ovale badge staat 0,7 mm opliggend op het LICHAAM, linksvoor onder de
+    naad (39,7 x 14,5 mm, z 135,0..149,5), zoals het gedrukte logo op de
+    groene BIC-foto's; print hem mee in dezelfde richting, dan lopen de
+    lagen er vanzelf over heen.
+  - De kap steekt met zijn onderrand 0,4 mm over de body heen; de zichtbare
+    naad ligt op 160 mm, net als op de foto. De kap loopt duidelijk taps toe:
+    van 70,8 x 42,8 mm bij de naad naar 64,0 x 38,4 mm op de top (191 mm).
+    Het bovenvlak is een smalle metalen rand rond de E27-opening en de U,
+    als het vlamframe van de BIC.
+
+MONTAGE
+  1. Kabel door het gat onderin de body (Ø10 met verzinking) naar boven.
+  2. Kabel door de twee gaatjes in de bodem van de kap steken
+     (midden Ø5, mantel Ø3,6 op 12 mm).
+  3. Mantelcontact: koperstrip in het 1 mm kanaal naar de fittingwand,
+     zodat de schroefhuls van de lamp ertegen drukt.
+     Middencontact: veertje of strip in het Ø5-gat; de uitsparing
+     Ø10 x 2,5 aan de onderkant is voor de veer/het knooppunt.
+     Let op: de middentip van een E27-lamp zit ca. 18 mm terug in de
+     huls, dus een kaal draadje alleen maakt geen contact.
+  4. Kap op de body lijmen (secondelijm of 2K). De kap valt met zijn
+     onderrand 0,4 mm over de body heen; de zichtbare naad ligt op 160 mm,
+     precies op de overgang zoals op de foto.
+  5. Rode knop op de naad lijmen: hij zit alleen rechtsvoor en valt om de
+     rechterflank; de achterkant blijft vrij (geen rode band). De onderkant
+     zit op 160,2 mm, de bovenkant op 173,2 mm. De knop steekt 0,8 mm uit
+     (lip), heeft 7 fijne gripgroeven (0,36 mm breed, 0,18 mm diep, 0,72 mm
+     pitch) en een ovale duimdruk met putje; de bovenrand is de lip die
+     0,7 mm onder het wiel zit. De knop is 31,3 mm breed en 19,8 mm diep
+     (x 7,0..38,3; y -21,75..-2,0).
+  6. Lamp erin draaien. Klaar.
+
+VEILIGHEID
+  - Gebruik alleen LED-lampen (weinig warmte).
+  - Een geprinte fitting is niet gecertificeerd voor 230 V: niet
+    onbeheerd laten branden, geen halogeen- of gloeilamp gebruiken.
+  - Netjes bedraden met adereindhulsjes; geen losse koperdraden.
+  - Het vonkwiel is decoratief en niet aan de bedrading gekoppeld.
+
+MATEN
+  Totaal 191,0 mm hoog (body 160, kap 31, wieltop 190,9), voet 70 x 42 mm,
+  wanddikte body 2,6 mm. Kap 70,8 x 42,8 x 31,0 mm (top 64,0 x 38,4 mm).
+  Body 2,33 x zo hoog als breed, kap 0,45 x de breedte, totaal 2,78 x
+  (referentiefoto, zelfde meetmethode: 2,32 / 0,48 / 2,82; de body is bewust
+  25% groter en de fitting is niet meegegroeid).
+  E27-draad: spoed 3,63 mm, kern Ø24,90, buiten Ø27,30, 5 gangen (18 mm).
+  De boring ligt 11,5 mm links van het midden; het wielcentrum op x = +14,4,
+  y = -14,8, z = 182,4 mm (Ø17 x 8,5, top 190,9, vlak -19,05), de knop
+  7,0..38,3 mm en 160,2..173,2 mm hoog (31,3 x 13,0 mm).
+  Boring 26,5 mm diep vanaf de bovenrand (164,5..191 mm); een E27-voet is 22 mm.
+  Kabelinvoer Ø10 met verzinking.
+
+OPNIEUW GENEREREN
+  blender -b --factory-startup -P build_lamp.py
+  (alle maten staan boven in build_lamp.py)
+  blender -b --factory-startup -P render_beauty.py     (renders + .blend)
+  blender -b --factory-startup -P detail_wheel.py      (detailrender)
+  blender -b --factory-startup -P compare.py           (vergelijking + html)
