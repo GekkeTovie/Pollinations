@@ -1,0 +1,224 @@
+{
+  "checks": 43,
+  "passed": 43,
+  "failed": [],
+  "liveTrial": "not applicable: trial note is local (no AI call)",
+  "consoleErrors": [],
+  "results": [
+    {
+      "name": "sign-in goes to enter.pollinations.ai/authorize with code flow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sign-in sends PKCE S256 challenge",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sign-in asks for profile usage scope",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sign-in requests text and image models",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sign-in redirect URI is the app page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "sign-in includes a random state",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "hero headline renders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "signed-in chip shows the shopper",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "idle mirror shows the fit checklist",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "screenshot desktop-hero.jpg under 250 KB",
+      "ok": true,
+      "detail": "113 KB"
+    },
+    {
+      "name": "both photo previews render",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fit choice updates",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "try-on request sent once",
+      "ok": true,
+      "detail": "edits=1"
+    },
+    {
+      "name": "edit uses the free image-edit model",
+      "ok": true,
+      "detail": "microsoft/mai-image-2.7-flash"
+    },
+    {
+      "name": "edit prompt names garment, fit and note",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "edit sends your photo first and garment second",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "verdict call is authenticated and parsed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "verdict card shows headline, score and tip",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "compare slider has before and after images",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "curtain wipe moves",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "history rail has one fitting",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fitting saved to localStorage",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "screenshot desktop.jpg under 250 KB",
+      "ok": true,
+      "detail": "85 KB"
+    },
+    {
+      "name": "saved fitting reopens from the rail",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "screenshot mobile-hero.jpg under 250 KB",
+      "ok": true,
+      "detail": "134 KB"
+    },
+    {
+      "name": "mobile: try-on renders stub result",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile: no horizontal overflow",
+      "ok": true,
+      "detail": "scrollWidth=390 innerWidth=390"
+    },
+    {
+      "name": "mobile: primary button fits the screen",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "screenshot mobile.jpg under 250 KB",
+      "ok": true,
+      "detail": "99 KB"
+    },
+    {
+      "name": "screenshot mobile-counter.jpg under 250 KB",
+      "ok": true,
+      "detail": "92 KB"
+    },
+    {
+      "name": "signed-out visitor sees the sign-in callout",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "try-on button is disabled without photos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "trial note renders without sign-in",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "trial note names the garment and fit",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "trial note makes no network call at all",
+      "ok": true,
+      "detail": "calls=0"
+    },
+    {
+      "name": "trial note offers sign-in for the real try-on",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "trial note is not saved to the rail",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "signed-in try-on waits for both photos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "wrong file type is refused with a message",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "blocked note is flagged before sending",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "blocked note makes no API call",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "editing the note clears the block",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "zero console errors and page errors",
+      "ok": true,
+      "detail": "0"
+    }
+  ]
+}

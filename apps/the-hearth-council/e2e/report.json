@@ -1,0 +1,95 @@
+{
+  "startedAt": "2026-12-23T10:56:43.874Z",
+  "base": "http://127.0.0.1:4176/",
+  "signedInDesktop": {
+    "order": [
+      "ilse",
+      "ansel",
+      "nia",
+      "tobias",
+      "rook",
+      "keeper"
+    ],
+    "costLine": "6 calls · 2,120 prompt + 420 completion tokens · $0.00071 at list prices (openai/gpt-5.4-nano, checked 23 Dec 2026) · paid from your own Pollen.",
+    "firstVoiceCard": "Ilse\n\nTHE FERRYWOMAN\n\n“I would take the morning crossing before you decide. Count what the friendship is really carrying and what it is not. Then name a day and a number out loud, ",
+    "savedShelf": 2,
+    "consoleErrors": [],
+    "ok": true
+  },
+  "signedOut": {
+    "audioGate": "blocked before sign-in; zero requests",
+    "specimen": {
+      "chip": "SPECIMEN COUNCIL · HAND-WRITTEN EXAMPLE",
+      "note": "Specimen council. Written in advance by the author on 23 December 2026 to show how a council reads. No model was called ",
+      "costLine": "Hand-written specimen · 0 model calls · no charge. Sign in to put your own question to the living table."
+    },
+    "consoleErrors": [],
+    "ok": true
+  },
+  "signIn": {
+    "ok": true,
+    "viaAskButton": {
+      "host": "https://enter.pollinations.ai/authorize",
+      "response_type": "code",
+      "code_challenge_method": "S256",
+      "code_challenge_length": 43,
+      "scope": "profile usage",
+      "models": "text,audio",
+      "budget": "3",
+      "expiry": "7",
+      "stateLength": 32,
+      "redirect_uri": "http://127.0.0.1:4176/",
+      "hasSecret": false
+    },
+    "headerButton": {
+      "ok": true,
+      "redirect_uri": "http://127.0.0.1:4176/",
+      "models": "text,audio"
+    }
+  },
+  "mobile": {
+    "smallTapTargets": [],
+    "consoleErrors": [],
+    "ok": true
+  },
+  "anonymousProbe": {
+    "status": 401,
+    "excerpt": "{\"success\":false,\"error\":{\"message\":\"A valid API key is required. Get one at https://enter.pollinations.ai/keys, or buy one with USDC (x402) at https://enter.po"
+  },
+  "liveSignedIn": {
+    "state": "not-tested",
+    "reason": "No Pollinations key is available in this VM. Anonymous calls return 401."
+  },
+  "screenshots": [
+    {
+      "name": "desktop.jpg",
+      "bytes": 87747
+    },
+    {
+      "name": "desktop-council.jpg",
+      "bytes": 108984
+    },
+    {
+      "name": "desktop-council-full.jpg",
+      "bytes": 160261
+    },
+    {
+      "name": "mobile.jpg",
+      "bytes": 104835
+    },
+    {
+      "name": "mobile-form.jpg",
+      "bytes": 103041
+    },
+    {
+      "name": "mobile-council.jpg",
+      "bytes": 115472
+    },
+    {
+      "name": "mobile-council-full.jpg",
+      "bytes": 234569
+    }
+  ],
+  "failures": [],
+  "finishedAt": "2026-12-23T10:56:59.707Z"
+}

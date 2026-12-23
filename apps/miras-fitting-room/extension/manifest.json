@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "Mira's Fitting Room — try it on before you buy",
+  "version": "1.0.0",
+  "description": "Adds a 'Try it on with Mira' button under product photos. Opens a fitting room in the side panel: Mira drapes the garment onto your own photo and gives an honest fit note.",
+  "permissions": ["sidePanel", "storage"],
+  "host_permissions": ["https://gen.pollinations.ai/*", "https://enter.pollinations.ai/*", "https://*/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "side_panel": {
+    "default_path": "panel.html"
+  },
+  "action": {
+    "default_title": "Open Mira's Fitting Room",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

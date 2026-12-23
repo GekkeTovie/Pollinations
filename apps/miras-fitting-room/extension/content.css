@@ -1,0 +1,54 @@
+.mira-tryon-host {
+  margin: 8px 0 12px;
+  display: flex;
+  justify-content: flex-start;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+.mira-tryon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 2px solid #2a211b;
+  border-radius: 999px;
+  background: #f2c14e;
+  color: #2a211b;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #2a211b;
+  transition:
+    transform 0.12s ease,
+    background-color 0.12s ease;
+}
+
+.mira-tryon-btn:hover {
+  background: #f8e2ad;
+  transform: translateY(-1px);
+}
+
+.mira-tryon-btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 #2a211b;
+}
+
+.mira-tryon-btn:focus-visible {
+  outline: 3px solid #d6492f;
+  outline-offset: 2px;
+}
+
+.mira-tryon-btn:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.mira-tryon-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #d6492f;
+  border: 1.5px solid #2a211b;
+  flex: none;
+}

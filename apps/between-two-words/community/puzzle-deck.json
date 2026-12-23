@@ -1,0 +1,910 @@
+{
+  "title": "Between Two Words \u2014 daily map deck",
+  "version": 1,
+  "license": "CC BY 4.0 \u2014 GekkeTovie",
+  "howItWorks": "The deck rotates one map per UTC day, in order, starting at epoch 2026-01-01. Everyone who opens the app on the same UTC date gets the same map. Add a day to the end of the list to extend the deck; keep the order so past days stay the same.",
+  "epoch": "2026-01-01",
+  "difficultyTags": {
+    "gentle": "Everyday words with wide, friendly meanings.",
+    "tricky": "The bridge needs a less obvious word.",
+    "wild": "Distant meanings. Expect surprising bridges."
+  },
+  "days": [
+    {
+      "index": 1,
+      "bridges": [
+        {
+          "id": "d1-b1",
+          "left": "ferry",
+          "right": "moon",
+          "difficulty": "gentle"
+        },
+        {
+          "id": "d1-b2",
+          "left": "library",
+          "right": "campfire",
+          "difficulty": "gentle"
+        },
+        {
+          "id": "d1-b3",
+          "left": "glacier",
+          "right": "violin",
+          "difficulty": "tricky"
+        }
+      ],
+      "buried": {
+        "id": "d1-buried",
+        "word": "lantern",
+        "difficulty": "gentle"
+      }
+    },
+    {
+      "index": 2,
+      "bridges": [
+        {
+          "id": "d2-b1",
+          "left": "bread",
+          "right": "memory",
+          "difficulty": "gentle"
+        },
+        {
+          "id": "d2-b2",
+          "left": "ocean",
+          "right": "clock",
+          "difficulty": "tricky"
+        },
+        {
+          "id": "d2-b3",
+          "left": "detective",
+          "right": "garden",
+          "difficulty": "wild"
+        }
+      ],
+      "buried": {
+        "id": "d2-buried",
+        "word": "anchor",
+        "difficulty": "tricky"
+      }
+    },
+    {
+      "index": 3,
+      "bridges": [
+        {
+          "id": "d3-b1",
+          "left": "wolf",
+          "right": "kitchen",
+          "difficulty": "wild"
+        },
+        {
+          "id": "d3-b2",
+          "left": "telescope",
+          "right": "wine",
+          "difficulty": "tricky"
+        },
+        {
+          "id": "d3-b3",
+          "left": "thunder",
+          "right": "lace",
+          "difficulty": "wild"
+        }
+      ],
+      "buried": {
+        "id": "d3-buried",
+        "word": "compass",
+        "difficulty": "wild"
+      }
+    },
+    {
+      "index": 4,
+      "bridges": [
+        {
+          "id": "d4-b1",
+          "left": "bridge",
+          "right": "silence",
+          "difficulty": "tricky"
+        },
+        {
+          "id": "d4-b2",
+          "left": "lemon",
+          "right": "velvet",
+          "difficulty": "gentle"
+        },
+        {
+          "id": "d4-b3",
+          "left": "rocket",
+          "right": "frog",
+          "difficulty": "gentle"
+        }
+      ],
+      "buried": {
+        "id": "d4-buried",
+        "word": "echo",
+        "difficulty": "tricky"
+      }
+    },
+    {
+      "index": 5,
+      "bridges": [
+        {
+          "id": "d5-b1",
+          "left": "rain",
+          "right": "letter",
+          "difficulty": "gentle"
+        },
+        {
+          "id": "d5-b2",
+          "left": "mountain",
+          "right": "mirror",
+          "difficulty": "tricky"
+        },
+        {
+          "id": "d5-b3",
+          "left": "honey",
+          "right": "steel",
+          "difficulty": "tricky"
+        }
+      ],
+      "buried": {
+        "id": "d5-buried",
+        "word": "ember",
+        "difficulty": "gentle"
+      }
+    },
+    {
+      "index": 6,
+      "bridges": [
+        {
+          "id": "d6-b1",
+          "left": "owl",
+          "right": "algebra",
+          "difficulty": "wild"
+        },
+        {
+          "id": "d6-b2",
+          "left": "harbour",
+          "right": "star",
+          "difficulty": "tricky"
+        },
+        {
+          "id": "d6-b3",
+          "left": "winter",
+          "right": "lemonade",
+          "difficulty": "gentle"
+        }
+      ],
+      "buried": {
+        "id": "d6-buried",
+        "word": "tide",
+        "difficulty": "tricky"
+      }
+    },
+    {
+      "index": 7,
+      "bridges": [
+        {
+          "id": "d7-b1",
+          "left": "cat",
+          "right": "engine",
+          "difficulty": "wild"
+        },
+        {
+          "id": "d7-b2",
+          "left": "tea",
+          "right": "storm",
+          "difficulty": "gentle"
+        },
+        {
+          "id": "d7-b3",
+          "left": "map",
+          "right": "soup",
+          "difficulty": "tricky"
+        }
+      ],
+      "buried": {
+        "id": "d7-buried",
+        "word": "feather",
+        "difficulty": "wild"
+      }
+    },
+    {
+      "index": 8,
+      "bridges": [
+        {
+          "id": "d8-b1",
+          "left": "candle",
+          "right": "railway",
+          "difficulty": "tricky"
+        },
+        {
+          "id": "d8-b2",
+          "left": "salt",
+          "right": "whisper",
+          "difficulty": "wild"
+        },
+        {
+          "id": "d8-b3",
+          "left": "piano",
+          "right": "desert",
+          "difficulty": "tricky"
+        }
+      ],
+      "buried": {
+        "id": "d8-buried",
+        "word": "frost",
+        "difficulty": "tricky"
+      }
+    },
+    {
+      "index": 9,
+      "bridges": [
+        {
+          "id": "d9-b1",
+          "left": "spider",
+          "right": "symphony",
+          "difficulty": "wild"
+        },
+        {
+          "id": "d9-b2",
+          "left": "coffee",
+          "right": "midnight",
+          "difficulty": "gentle"
+        },
+        {
+          "id": "d9-b3",
+          "left": "farmer",
+          "right": "satellite",
+          "difficulty": "wild"
+        }
+      ],
+      "buried": {
+        "id": "d9-buried",
+        "word": "amber",
+        "difficulty": "gentle"
+      }
+    },
+    {
+      "index": 10,
+      "bridges": [
+        {
+          "id": "d10-b1",
+          "left": "desert",
+          "right": "whale",
+          "difficulty": "wild"
+        },
+        {
+          "id": "d10-b2",
+          "left": "button",
+          "right": "battlefield",
+          "difficulty": "wild"
+        },
+        {
+          "id": "d10-b3",
+          "left": "song",
+          "right": "river",
+          "difficulty": "gentle"
+        }
+      ],
+      "buried": {
+        "id": "d10-buried",
+        "word": "orchard",
+        "difficulty": "tricky"
+      }
+    },
+    {
+      "index": 11,
+      "bridges": [
+        {
+          "id": "d11-b1",
+          "left": "knife",
+          "right": "poetry",
+          "difficulty": "wild"
+        },
+        {
+          "id": "d11-b2",
+          "left": "island",
+          "right": "telephone",
+          "difficulty": "tricky"
+        },
+        {
+          "id": "d11-b3",
+          "left": "butter",
+          "right": "orchestra",
+          "difficulty": "tricky"
+        }
+      ],
+      "buried": {
+        "id": "d11-buried",
+        "word": "willow",
+        "difficulty": "wild"
+      }
+    },
+    {
+      "index": 12,
+      "bridges": [
+        {
+          "id": "d12-b1",
+          "left": "ship",
+          "right": "dream",
+          "difficulty": "tricky"
+        },
+        {
+          "id": "d12-b2",
+          "left": "mirror",
+          "right": "market",
+          "difficulty": "gentle"
+        },
+        {
+          "id": "d12-b3",
+          "left": "volcano",
+          "right": "pillow",
+          "difficulty": "tricky"
+        }
+      ],
+      "buried": {
+        "id": "d12-buried",
+        "word": "bell",
+        "difficulty": "tricky"
+      }
+    },
+    {
+      "index": 13,
+      "bridges": [
+        {
+          "id": "d13-b1",
+          "left": "forest",
+          "right": "electricity",
+          "difficulty": "tricky"
+        },
+        {
+          "id": "d13-b2",
+          "left": "grandmother",
+          "right": "hurricane",
+          "difficulty": "wild"
+        },
+        {
+          "id": "d13-b3",
+          "left": "chess",
+          "right": "jungle",
+          "difficulty": "tricky"
+        }
+      ],
+      "buried": {
+        "id": "d13-buried",
+        "word": "cipher",
+        "difficulty": "gentle"
+      }
+    },
+    {
+      "index": 14,
+      "bridges": [
+        {
+          "id": "d14-b1",
+          "left": "shadow",
+          "right": "recipe",
+          "difficulty": "tricky"
+        },
+        {
+          "id": "d14-b2",
+          "left": "whistle",
+          "right": "cathedral",
+          "difficulty": "tricky"
+        },
+        {
+          "id": "d14-b3",
+          "left": "pebble",
+          "right": "galaxy",
+          "difficulty": "wild"
+        }
+      ],
+      "buried": {
+        "id": "d14-buried",
+        "word": "meadow",
+        "difficulty": "tricky"
+      }
+    },
+    {
+      "index": 15,
+      "bridges": [
+        {
+          "id": "d15-b1",
+          "left": "thief",
+          "right": "sunscreen",
+          "difficulty": "wild"
+        },
+        {
+          "id": "d15-b2",
+          "left": "lighthouse",
+          "right": "desert",
+          "difficulty": "gentle"
+        },
+        {
+          "id": "d15-b3",
+          "left": "armour",
+          "right": "picnic",
+          "difficulty": "tricky"
+        }
+      ],
+      "buried": {
+        "id": "d15-buried",
+        "word": "sparrow",
+        "difficulty": "wild"
+      }
+    },
+    {
+      "index": 16,
+      "bridges": [
+        {
+          "id": "d16-b1",
+          "left": "ghost",
+          "right": "invoice",
+          "difficulty": "wild"
+        },
+        {
+          "id": "d16-b2",
+          "left": "butterfly",
+          "right": "hammer",
+          "difficulty": "tricky"
+        },
+        {
+          "id": "d16-b3",
+          "left": "library",
+          "right": "beach",
+          "difficulty": "gentle"
+        }
+      ],
+      "buried": {
+        "id": "d16-buried",
+        "word": "cinnamon",
+        "difficulty": "tricky"
+      }
+    },
+    {
+      "index": 17,
+      "bridges": [
+        {
+          "id": "d17-b1",
+          "left": "train",
+          "right": "ghost",
+          "difficulty": "tricky"
+        },
+        {
+          "id": "d17-b2",
+          "left": "accordion",
+          "right": "pineapple",
+          "difficulty": "wild"
+        },
+        {
+          "id": "d17-b3",
+          "left": "dawn",
+          "right": "auction",
+          "difficulty": "wild"
+        }
+      ],
+      "buried": {
+        "id": "d17-buried",
+        "word": "saddle",
+        "difficulty": "gentle"
+      }
+    },
+    {
+      "index": 18,
+      "bridges": [
+        {
+          "id": "d18-b1",
+          "left": "velvet",
+          "right": "screwdriver",
+          "difficulty": "wild"
+        },
+        {
+          "id": "d18-b2",
+          "left": "monk",
+          "right": "rocket",
+          "difficulty": "wild"
+        },
+        {
+          "id": "d18-b3",
+          "left": "puddle",
+          "right": "crown",
+          "difficulty": "tricky"
+        }
+      ],
+      "buried": {
+        "id": "d18-buried",
+        "word": "nettle",
+        "difficulty": "tricky"
+      }
+    },
+    {
+      "index": 19,
+      "bridges": [
+        {
+          "id": "d19-b1",
+          "left": "key",
+          "right": "ocean",
+          "difficulty": "tricky"
+        },
+        {
+          "id": "d19-b2",
+          "left": "bakery",
+          "right": "philosophy",
+          "difficulty": "wild"
+        },
+        {
+          "id": "d19-b3",
+          "left": "kite",
+          "right": "furnace",
+          "difficulty": "tricky"
+        }
+      ],
+      "buried": {
+        "id": "d19-buried",
+        "word": "marble",
+        "difficulty": "wild"
+      }
+    },
+    {
+      "index": 20,
+      "bridges": [
+        {
+          "id": "d20-b1",
+          "left": "winter",
+          "right": "honey",
+          "difficulty": "gentle"
+        },
+        {
+          "id": "d20-b2",
+          "left": "mayor",
+          "right": "mermaid",
+          "difficulty": "wild"
+        },
+        {
+          "id": "d20-b3",
+          "left": "scissors",
+          "right": "symphony",
+          "difficulty": "tricky"
+        }
+      ],
+      "buried": {
+        "id": "d20-buried",
+        "word": "candlelight",
+        "difficulty": "tricky"
+      }
+    },
+    {
+      "index": 21,
+      "bridges": [
+        {
+          "id": "d21-b1",
+          "left": "wolf",
+          "right": "lullaby",
+          "difficulty": "tricky"
+        },
+        {
+          "id": "d21-b2",
+          "left": "postman",
+          "right": "maze",
+          "difficulty": "tricky"
+        },
+        {
+          "id": "d21-b3",
+          "left": "soup",
+          "right": "sunrise",
+          "difficulty": "gentle"
+        }
+      ],
+      "buried": {
+        "id": "d21-buried",
+        "word": "quarry",
+        "difficulty": "gentle"
+      }
+    },
+    {
+      "index": 22,
+      "bridges": [
+        {
+          "id": "d22-b1",
+          "left": "mirror",
+          "right": "ladder",
+          "difficulty": "tricky"
+        },
+        {
+          "id": "d22-b2",
+          "left": "violin",
+          "right": "mechanic",
+          "difficulty": "wild"
+        },
+        {
+          "id": "d22-b3",
+          "left": "harbour",
+          "right": "church",
+          "difficulty": "tricky"
+        }
+      ],
+      "buried": {
+        "id": "d22-buried",
+        "word": "twilight",
+        "difficulty": "tricky"
+      }
+    },
+    {
+      "index": 23,
+      "bridges": [
+        {
+          "id": "d23-b1",
+          "left": "village",
+          "right": "spaceship",
+          "difficulty": "wild"
+        },
+        {
+          "id": "d23-b2",
+          "left": "silk",
+          "right": "thunder",
+          "difficulty": "tricky"
+        },
+        {
+          "id": "d23-b3",
+          "left": "museum",
+          "right": "campfire",
+          "difficulty": "gentle"
+        }
+      ],
+      "buried": {
+        "id": "d23-buried",
+        "word": "acorn",
+        "difficulty": "wild"
+      }
+    },
+    {
+      "index": 24,
+      "bridges": [
+        {
+          "id": "d24-b1",
+          "left": "moon",
+          "right": "market",
+          "difficulty": "tricky"
+        },
+        {
+          "id": "d24-b2",
+          "left": "teacher",
+          "right": "pirate",
+          "difficulty": "gentle"
+        },
+        {
+          "id": "d24-b3",
+          "left": "iceberg",
+          "right": "guitar",
+          "difficulty": "tricky"
+        }
+      ],
+      "buried": {
+        "id": "d24-buried",
+        "word": "balcony",
+        "difficulty": "tricky"
+      }
+    },
+    {
+      "index": 25,
+      "bridges": [
+        {
+          "id": "d25-b1",
+          "left": "rain",
+          "right": "fireplace",
+          "difficulty": "gentle"
+        },
+        {
+          "id": "d25-b2",
+          "left": "lighthouse",
+          "right": "riverside",
+          "difficulty": "gentle"
+        },
+        {
+          "id": "d25-b3",
+          "left": "dragon",
+          "right": "bicycle",
+          "difficulty": "tricky"
+        }
+      ],
+      "buried": {
+        "id": "d25-buried",
+        "word": "hollow",
+        "difficulty": "gentle"
+      }
+    },
+    {
+      "index": 26,
+      "bridges": [
+        {
+          "id": "d26-b1",
+          "left": "silence",
+          "right": "tornado",
+          "difficulty": "wild"
+        },
+        {
+          "id": "d26-b2",
+          "left": "astronomer",
+          "right": "baker",
+          "difficulty": "tricky"
+        },
+        {
+          "id": "d26-b3",
+          "left": "pocket",
+          "right": "ocean",
+          "difficulty": "gentle"
+        }
+      ],
+      "buried": {
+        "id": "d26-buried",
+        "word": "saffron",
+        "difficulty": "tricky"
+      }
+    },
+    {
+      "index": 27,
+      "bridges": [
+        {
+          "id": "d27-b1",
+          "left": "clock",
+          "right": "garden",
+          "difficulty": "tricky"
+        },
+        {
+          "id": "d27-b2",
+          "left": "raven",
+          "right": "sailboat",
+          "difficulty": "tricky"
+        },
+        {
+          "id": "d27-b3",
+          "left": "snow",
+          "right": "trumpet",
+          "difficulty": "wild"
+        }
+      ],
+      "buried": {
+        "id": "d27-buried",
+        "word": "bramble",
+        "difficulty": "wild"
+      }
+    },
+    {
+      "index": 28,
+      "bridges": [
+        {
+          "id": "d28-b1",
+          "left": "apple",
+          "right": "satellite",
+          "difficulty": "wild"
+        },
+        {
+          "id": "d28-b2",
+          "left": "postcard",
+          "right": "museum",
+          "difficulty": "tricky"
+        },
+        {
+          "id": "d28-b3",
+          "left": "fog",
+          "right": "violin",
+          "difficulty": "tricky"
+        }
+      ],
+      "buried": {
+        "id": "d28-buried",
+        "word": "cobble",
+        "difficulty": "tricky"
+      }
+    },
+    {
+      "index": 29,
+      "bridges": [
+        {
+          "id": "d29-b1",
+          "left": "library",
+          "right": "sea",
+          "difficulty": "gentle"
+        },
+        {
+          "id": "d29-b2",
+          "left": "beekeeper",
+          "right": "storm",
+          "difficulty": "tricky"
+        },
+        {
+          "id": "d29-b3",
+          "left": "ink",
+          "right": "lemon",
+          "difficulty": "gentle"
+        }
+      ],
+      "buried": {
+        "id": "d29-buried",
+        "word": "kettle",
+        "difficulty": "gentle"
+      }
+    },
+    {
+      "index": 30,
+      "bridges": [
+        {
+          "id": "d30-b1",
+          "left": "moth",
+          "right": "factory",
+          "difficulty": "wild"
+        },
+        {
+          "id": "d30-b2",
+          "left": "lullaby",
+          "right": "granite",
+          "difficulty": "wild"
+        },
+        {
+          "id": "d30-b3",
+          "left": "map",
+          "right": "morning",
+          "difficulty": "gentle"
+        }
+      ],
+      "buried": {
+        "id": "d30-buried",
+        "word": "violet",
+        "difficulty": "tricky"
+      }
+    },
+    {
+      "index": 31,
+      "bridges": [
+        {
+          "id": "d31-b1",
+          "left": "piano",
+          "right": "lighthouse",
+          "difficulty": "tricky"
+        },
+        {
+          "id": "d31-b2",
+          "left": "acorn",
+          "right": "railway",
+          "difficulty": "tricky"
+        },
+        {
+          "id": "d31-b3",
+          "left": "storm",
+          "right": "feather",
+          "difficulty": "tricky"
+        }
+      ],
+      "buried": {
+        "id": "d31-buried",
+        "word": "harbour",
+        "difficulty": "wild"
+      }
+    },
+    {
+      "index": 32,
+      "bridges": [
+        {
+          "id": "d32-b1",
+          "left": "orchard",
+          "right": "lantern",
+          "difficulty": "gentle"
+        },
+        {
+          "id": "d32-b2",
+          "left": "mountain",
+          "right": "harbour",
+          "difficulty": "tricky"
+        },
+        {
+          "id": "d32-b3",
+          "left": "thunder",
+          "right": "library",
+          "difficulty": "tricky"
+        }
+      ],
+      "buried": {
+        "id": "d32-buried",
+        "word": "cobweb",
+        "difficulty": "tricky"
+      }
+    }
+  ]
+}

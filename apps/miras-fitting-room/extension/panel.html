@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mira's Fitting Room</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <header class="panel-head">
+      <span class="seal" aria-hidden="true"></span>
+      <div>
+        <h1>Mira&rsquo;s Fitting Room</h1>
+        <p>Try it on before you buy.</p>
+      </div>
+    </header>
+
+    <main class="panel-main">
+      <section class="card" aria-labelledby="signin-title">
+        <h2 id="signin-title" class="card-title">1 · The counter</h2>
+        <div id="auth-area" class="auth-area">
+          <p id="auth-state" class="muted">Checking your Pollinations sign-in…</p>
+          <button id="signin-btn" type="button" class="btn btn-ghost" hidden>Sign in with Pollinations</button>
+          <div id="device-box" class="device-box" hidden>
+            <p>
+              Open the Pollinations approval page and enter this code:
+              <strong id="device-code" class="device-code"></strong>
+            </p>
+            <a id="device-link" class="btn btn-small" href="https://enter.pollinations.ai/device" target="_blank" rel="noreferrer">
+              Open approval page
+            </a>
+            <p id="device-status" class="muted">Waiting for your approval…</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="product-title">
+        <h2 id="product-title" class="card-title">2 · The garment</h2>
+        <p class="muted small">From the product photo you clicked, or pick a garment photo yourself.</p>
+        <div id="product-box" class="photo-box">
+          <img id="product-img" alt="The garment to try on" hidden />
+          <p id="product-status" class="muted">Pick a product photo on a shop page and click “Try it on with Mira”.</p>
+        </div>
+        <label class="file-btn">
+          <input id="product-file" type="file" accept="image/jpeg,image/png,image/webp" />
+          <span>Choose a garment photo</span>
+        </label>
+      </section>
+
+      <section class="card" aria-labelledby="you-title">
+        <h2 id="you-title" class="card-title">3 · You</h2>
+        <p class="muted small">A clear photo of yourself, facing the camera. Grown-ups only. It stays in this browser until you press the button.</p>
+        <div id="you-box" class="photo-box compact">
+          <img id="you-img" alt="Your photo" hidden />
+          <p id="you-status" class="muted">No photo of you yet.</p>
+        </div>
+        <label class="file-btn">
+          <input id="you-file" type="file" accept="image/jpeg,image/png,image/webp" />
+          <span>Choose your photo</span>
+        </label>
+      </section>
+
+      <section class="card" aria-labelledby="fit-title">
+        <h2 id="fit-title" class="card-title">4 · The fit</h2>
+        <label class="field">
+          <span>Garment type</span>
+          <select id="garment">
+            <option value="dress">Dress</option>
+            <option value="shirt">Shirt</option>
+            <option value="blouse">Blouse</option>
+            <option value="jacket" selected>Jacket</option>
+            <option value="coat">Coat</option>
+            <option value="knitwear">Knitwear</option>
+            <option value="trousers">Trousers</option>
+            <option value="skirt">Skirt</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Fit</span>
+          <select id="fit">
+            <option value="slim">Slim, close to the body</option>
+            <option value="true" selected>True, as the label intends</option>
+            <option value="loose">Loose, relaxed drape</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>A note for Mira (optional)</span>
+          <input id="notes" type="text" maxlength="140" placeholder="Keep my glasses. Sleeves to the wrist." />
+        </label>
+        <button id="try-btn" type="button" class="btn btn-big" disabled>Step into the fitting room</button>
+        <p id="error" class="error" role="alert" hidden></p>
+      </section>
+
+      <section id="result-card" class="card result-card" aria-labelledby="result-title" hidden>
+        <h2 id="result-title" class="card-title">Over the curtain</h2>
+        <img id="result-img" alt="The try-on picture" />
+        <div class="verdict">
+          <p id="verdict-kicker" class="kicker"></p>
+          <h3 id="verdict-headline"></h3>
+          <p id="verdict-text"></p>
+          <p id="verdict-tip" class="tip"></p>
+        </div>
+        <p class="muted small">Paid from your own Pollinations balance. One image edit and one text call.</p>
+      </section>
+    </main>
+
+    <script src="panel.js"></script>
+  </body>
+</html>

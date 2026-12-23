@@ -1,0 +1,185 @@
+{
+  "startedAt": "2026-12-23T11:18:40.660Z",
+  "base": "http://127.0.0.1:4177/",
+  "signedOut": {
+    "specimen": {
+      "labelShown": true,
+      "networkCalls": 0
+    },
+    "memo": {
+      "clarificationShown": true,
+      "refusalLocal": true,
+      "gateShown": true,
+      "draftKept": true
+    },
+    "errors": []
+  },
+  "signIn": {
+    "host": "https://enter.pollinations.ai/authorize",
+    "response_type": "code",
+    "code_challenge_method": "S256",
+    "code_challenge_length": 43,
+    "scope": "profile usage",
+    "models": "text",
+    "budget": "3",
+    "expiry": "7",
+    "stateLength": 32,
+    "redirect_uri": "http://127.0.0.1:4177/",
+    "hasSecret": false,
+    "oauthRequests": 0
+  },
+  "signedInDesktop": {
+    "calls": [
+      {
+        "kind": "review",
+        "title": "Apology to a Toaster",
+        "revised": false,
+        "model": "openai/gpt-5.4-nano",
+        "hasAuth": true,
+        "jsonMode": true,
+        "maxTokens": 800,
+        "promptChars": 584
+      },
+      {
+        "kind": "review",
+        "title": "Apology to a Toaster",
+        "revised": true,
+        "model": "openai/gpt-5.4-nano",
+        "hasAuth": true,
+        "jsonMode": true,
+        "maxTokens": 800,
+        "promptChars": 709
+      },
+      {
+        "kind": "review",
+        "title": "A Motto for Paperclips",
+        "revised": false,
+        "model": "openai/gpt-5.4-nano",
+        "hasAuth": true,
+        "jsonMode": true,
+        "maxTokens": 800,
+        "promptChars": 533
+      },
+      {
+        "kind": "review",
+        "title": "Four Steps for Brenda",
+        "revised": false,
+        "model": "openai/gpt-5.4-nano",
+        "hasAuth": true,
+        "jsonMode": true,
+        "maxTokens": 800,
+        "promptChars": 664
+      },
+      {
+        "kind": "review",
+        "title": "Persuade a Pigeon",
+        "revised": false,
+        "model": "openai/gpt-5.4-nano",
+        "hasAuth": true,
+        "jsonMode": true,
+        "maxTokens": 800,
+        "promptChars": 711
+      },
+      {
+        "kind": "review",
+        "title": "One True, One Untrue, One Wish",
+        "revised": false,
+        "model": "openai/gpt-5.4-nano",
+        "hasAuth": true,
+        "jsonMode": true,
+        "maxTokens": 800,
+        "promptChars": 756
+      },
+      {
+        "kind": "weekly",
+        "title": "weekly",
+        "revised": false,
+        "model": "openai/gpt-5.4-nano",
+        "hasAuth": true,
+        "jsonMode": true,
+        "maxTokens": 900,
+        "promptChars": 1436
+      }
+    ],
+    "points": 450,
+    "weeklyReviewShown": true,
+    "stateSurvivedReload": true,
+    "errors": []
+  },
+  "mobile": {
+    "tapTargets": [
+      {
+        "text": "Sign out",
+        "height": 36
+      },
+      {
+        "text": "Send a memo to ORACLE-9",
+        "height": 36
+      },
+      {
+        "text": "Submit to Director ORACLE-9",
+        "height": 69
+      }
+    ],
+    "errors": [],
+    "calls": 1
+  },
+  "anonymousProbe": {
+    "status": 401,
+    "body": "{\"success\":false,\"error\":{\"message\":\"A valid API key is required. Get one at https://enter.pollinations.ai/keys, or buy one with USDC (x402) at https://enter.pollinations.ai/api/x402/keys. From a term"
+  },
+  "liveSignedIn": {
+    "state": "not-tested",
+    "reason": "No Pollinations key is available in this VM. Anonymous calls return 401."
+  },
+  "screenshots": [
+    {
+      "name": "desktop.jpg",
+      "bytes": 124242,
+      "quality": 60
+    },
+    {
+      "name": "desktop-specimen.jpg",
+      "bytes": 87165,
+      "quality": 60
+    },
+    {
+      "name": "desktop-desk.jpg",
+      "bytes": 110656,
+      "quality": 60
+    },
+    {
+      "name": "desktop-review.jpg",
+      "bytes": 102894,
+      "quality": 60
+    },
+    {
+      "name": "desktop-week.jpg",
+      "bytes": 98508,
+      "quality": 60
+    },
+    {
+      "name": "desktop-certificate.jpg",
+      "bytes": 101286,
+      "quality": 60
+    },
+    {
+      "name": "mobile.jpg",
+      "bytes": 51731,
+      "quality": 60
+    },
+    {
+      "name": "mobile-desk.jpg",
+      "bytes": 40473,
+      "quality": 60
+    },
+    {
+      "name": "mobile-review.jpg",
+      "bytes": 42325,
+      "quality": 60
+    }
+  ],
+  "failures": [],
+  "finishedAt": "2026-12-23T11:18:49.407Z",
+  "ok": true
+}

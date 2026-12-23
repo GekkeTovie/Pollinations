@@ -1,0 +1,182 @@
+{
+  "startedAt": "2026-12-23T11:18:53.379Z",
+  "base": "http://127.0.0.1:4187/",
+  "day": "2026-12-23",
+  "signedInDesktop": {
+    "rounds": [
+      {
+        "round": 1,
+        "mode": "line",
+        "score": 8.5,
+        "title": "Toast the last slice of toast at a wedding"
+      },
+      {
+        "round": 2,
+        "mode": "doodle",
+        "score": 7,
+        "title": "A snowman in a hurry"
+      },
+      {
+        "round": 3,
+        "mode": "line",
+        "score": 6,
+        "title": "Convince an umbrella to go out in the sun"
+      },
+      {
+        "round": 4,
+        "mode": "line",
+        "score": 9,
+        "title": "Ask a river to take the long way home"
+      },
+      {
+        "round": 5,
+        "mode": "doodle",
+        "score": 5.5,
+        "title": "A cat wearing trousers, caught in the act"
+      }
+    ],
+    "calls": [
+      {
+        "kind": "judge",
+        "isDoodle": false,
+        "model": "openai/gpt-5.4-nano",
+        "hasAuth": true,
+        "responseFormat": "json_object",
+        "imagePrefix": null,
+        "imageLength": 0,
+        "promptExcerpt": "Trial: Toast the last slice of toast at a wedding\nTask: A short, warm toast. Address the toast directly. One line.\nMode: One Line\nPlayer: Test Guest\nEntry (one line): Dear chair: I meant only to sit, and now I know how much of you was holding me up.\nMark the line out of ten.",
+        "maxTokens": 420
+      },
+      {
+        "kind": "judge",
+        "isDoodle": true,
+        "model": "openai/gpt-5.4-nano",
+        "hasAuth": true,
+        "responseFormat": "json_object",
+        "imagePrefix": "data:image/png;base64,",
+        "imageLength": 48890,
+        "promptExcerpt": "Trial: A snowman in a hurry\nTask: It is late for something warm. Draw it.\nMode: Doodle (a drawing on a slate, shown as an image)\nPlayer: Test Guest\nCaption from the player: It has been on since Tuesday.\nMark the drawing out of ten. Judge what is actually drawn, and mention the caption only if it helps.",
+        "maxTokens": 420
+      },
+      {
+        "kind": "judge",
+        "isDoodle": false,
+        "model": "openai/gpt-5.4-nano",
+        "hasAuth": true,
+        "responseFormat": "json_object",
+        "imagePrefix": null,
+        "imageLength": 0,
+        "promptExcerpt": "Trial: Convince an umbrella to go out in the sun\nTask: It feels redundant. One line to show it another use.\nMode: One Line\nPlayer: Test Guest\nEntry (one line): Sell sand to a sailor: he has seen beaches, but he has never seen this one.\nMark the line out of ten.",
+        "maxTokens": 420
+      },
+      {
+        "kind": "judge",
+        "isDoodle": false,
+        "model": "openai/gpt-5.4-nano",
+        "hasAuth": true,
+        "responseFormat": "json_object",
+        "imagePrefix": null,
+        "imageLength": 0,
+        "promptExcerpt": "Trial: Ask a river to take the long way home\nTask: The river is in a hurry. One line, polite but firm.\nMode: One Line\nPlayer: Test Guest\nEntry (one line): Dear chair, I have written you a small eulogy, which is more than you got from the carpenter.\nMark the line out of ten.",
+        "maxTokens": 420
+      },
+      {
+        "kind": "judge",
+        "isDoodle": true,
+        "model": "openai/gpt-5.4-nano",
+        "hasAuth": true,
+        "responseFormat": "json_object",
+        "imagePrefix": "data:image/png;base64,",
+        "imageLength": 43058,
+        "promptExcerpt": "Trial: A cat wearing trousers, caught in the act\nTask: Draw the exact moment it sees you seeing it.\nMode: Doodle (a drawing on a slate, shown as an image)\nPlayer: Test Guest\nCaption from the player: (none)\nMark the drawing out of ten. Judge what is actually drawn, and mention the caption only if it helps.",
+        "maxTokens": 420
+      }
+    ],
+    "playerTotal": 36,
+    "consoleErrors": [],
+    "ok": true
+  },
+  "signedOut": {
+    "apiCalls": 0,
+    "draftSaved": true,
+    "consoleErrors": [],
+    "ok": true
+  },
+  "signIn": {
+    "endpoint": "https://enter.pollinations.ai/authorize",
+    "response_type": "code",
+    "code_challenge_method": "S256",
+    "code_challenge_length": 43,
+    "scope": "profile usage",
+    "models": "text",
+    "budget": "3",
+    "expiry": "7",
+    "stateLength": 32,
+    "redirect_uri": "http://127.0.0.1:4187/",
+    "hasSecret": false
+  },
+  "mobile": {
+    "checkedTapTargets": 7,
+    "signedOut": {
+      "consoleErrors": [],
+      "ok": true
+    },
+    "signedIn": {
+      "calls": 2,
+      "consoleErrors": [],
+      "ok": true
+    }
+  },
+  "anonymousProbe": {
+    "status": 401,
+    "excerpt": "{\"success\":false,\"error\":{\"message\":\"A valid API key is required. Get one at https://enter.pollinations.ai/keys, or buy one with USDC (x402) at https://enter.po"
+  },
+  "liveSignedIn": {
+    "state": "not-tested",
+    "reason": "No Pollinations key is available in this VM; anonymous calls return 401."
+  },
+  "screenshots": [
+    {
+      "name": "desktop.jpg",
+      "bytes": 106332
+    },
+    {
+      "name": "desktop-hero.jpg",
+      "bytes": 58073
+    },
+    {
+      "name": "desktop-marked.jpg",
+      "bytes": 79041
+    },
+    {
+      "name": "desktop-marked-full.jpg",
+      "bytes": 53278
+    },
+    {
+      "name": "desktop-final.jpg",
+      "bytes": 81162
+    },
+    {
+      "name": "mobile.jpg",
+      "bytes": 104806
+    },
+    {
+      "name": "mobile-specimen.jpg",
+      "bytes": 119227
+    },
+    {
+      "name": "mobile-gate.jpg",
+      "bytes": 101732
+    },
+    {
+      "name": "mobile-marked.jpg",
+      "bytes": 114250
+    },
+    {
+      "name": "mobile-doodle-marked.jpg",
+      "bytes": 90875
+    }
+  ],
+  "failures": [],
+  "finishedAt": "2026-12-23T11:19:11.850Z"
+}

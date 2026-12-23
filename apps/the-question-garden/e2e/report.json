@@ -1,0 +1,247 @@
+{
+  "startedAt": "2026-12-23T10:48:22.408Z",
+  "base": "http://127.0.0.1:41917",
+  "stubbed": {
+    "signIn": {
+      "url": "https://enter.pollinations.ai/authorize",
+      "origin": true,
+      "path": true,
+      "responseType": true,
+      "redirectUri": true,
+      "scope": true,
+      "state": true,
+      "challengeMethod": true,
+      "challenge": true,
+      "models": true,
+      "budget": true,
+      "expiry": true,
+      "noSecret": true
+    }
+  },
+  "liveTrial": {
+    "ok": false,
+    "ms": 732,
+    "notice": "The free trial lane is closed for now. Sign in with Pollinations to keep growing; your garden is still here.\n\nSign in with Pollinations",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 401 ()"
+    ],
+    "pageErrors": []
+  },
+  "checks": [
+    {
+      "name": "landing shows the hero title",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "landing lists six seed packets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "screenshot desktop.jpg under 250 KB",
+      "ok": true,
+      "detail": "95 KB"
+    },
+    {
+      "name": "sign-in goes to authorize with PKCE params",
+      "ok": true,
+      "detail": "{\"origin\":true,\"path\":true,\"responseType\":true,\"redirectUri\":true,\"scope\":true,\"state\":true,\"challengeMethod\":true,\"challenge\":true,\"models\":true,\"budget\":true,\"expiry\":true,\"noSecret\":true}"
+    },
+    {
+      "name": "sign-in stores a PKCE verifier and state in session storage",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "trial gate blocks the third anonymous turn and offers sign-in",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "trial gate made no network call",
+      "ok": true,
+      "detail": "calls=0"
+    },
+    {
+      "name": "seed opener is hand-written and shows a trial note",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "harvest is locked at one question",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Quill replies with one question",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "learner slip is shown on the bench",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "trial counter drops to one turn",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "aha toggle updates the count and the button",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "garden stage and leaves reflect the questions",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "second reply gets a follow-up question",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "trial note says the free turns are used",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "follow-up buttons respect the trial gate",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "trial gate made no network call for the follow-up",
+      "ok": true,
+      "detail": "calls=2"
+    },
+    {
+      "name": "signed-in header shows the user and hides the trial note",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "saved garden resumes after reload with three questions",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stuck sends a smaller question, labelled as such",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fourth question opens Harvest",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "harvest shows three questions and no answers",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "harvest call carried the tab session token",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "takeaway is pressed and the harvest bloom appears",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "token stays in tab storage only (no token in localStorage)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pressings are saved locally",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "screenshot desktop-harvest.jpg under 250 KB",
+      "ok": true,
+      "detail": "106 KB"
+    },
+    {
+      "name": "screenshot desktop-bench.jpg under 250 KB",
+      "ok": true,
+      "detail": "102 KB"
+    },
+    {
+      "name": "desktop has no horizontal overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile landing has no horizontal overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "screenshot mobile-landing-seed.jpg under 250 KB",
+      "ok": true,
+      "detail": "106 KB"
+    },
+    {
+      "name": "mobile gets a stubbed question back",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile lesson has no horizontal overflow",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "screenshot mobile.jpg under 250 KB",
+      "ok": true,
+      "detail": "113 KB"
+    },
+    {
+      "name": "mobile made one stubbed model call (the opener is hand-written)",
+      "ok": true,
+      "detail": "calls=1"
+    },
+    {
+      "name": "stubbed desktop + mobile: zero console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "stubbed desktop + mobile: zero page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "screenshots": {
+    "desktop.jpg": {
+      "bytes": 96903,
+      "quality": 74
+    },
+    "desktop-harvest.jpg": {
+      "bytes": 108184,
+      "quality": 72
+    },
+    "desktop-bench.jpg": {
+      "bytes": 103975,
+      "quality": 72
+    },
+    "mobile-landing-seed.jpg": {
+      "bytes": 108734,
+      "quality": 72
+    },
+    "mobile.jpg": {
+      "bytes": 115667,
+      "quality": 72
+    }
+  },
+  "finishedAt": "2026-12-23T10:48:33.008Z"
+}

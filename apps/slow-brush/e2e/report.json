@@ -1,0 +1,76 @@
+{
+  "checks": [
+    "studio opens and the Vera specimen starts painting by itself",
+    "specimen is labelled as a specimen",
+    "specimen finishes at 4x",
+    "status reports the finish (Finished. 24 strokes in all.)",
+    "canvas has real paint (135 colour buckets, 443 ink samples, 46 warm samples)",
+    "stroke panel lists the script by kind",
+    "studio wall is empty before any live painting",
+    "pressing Paint signed-out opens the sign-in gate",
+    "gate explains Pollinations Pay and the player’s own balance",
+    "no request is made without a key",
+    "sign-in goes to enter.pollinations.ai/authorize",
+    "OAuth uses response_type=code and PKCE S256",
+    "PKCE challenge is a 43-character S256 challenge",
+    "scope is profile usage",
+    "models are limited to text",
+    "budget 3 and expiry 7 are requested",
+    "state token is present",
+    "redirect_uri is this origin and path, without query",
+    "no secret or fragment appears in the sign-in URL",
+    "desktop guest console errors: 0",
+    "signed-in chip shows the session user from sessionStorage",
+    "token lives in sessionStorage only, never localStorage",
+    "one model call was made (1)",
+    "request model is the free text model (openai/gpt-5.4-nano)",
+    "request carries the tab token as a Bearer header",
+    "request asks for JSON object output",
+    "system prompt is Pip Poster’s persona",
+    "user message carries the prompt and seed",
+    "stubbed script is validated and painted to the end",
+    "painting title comes from the model script",
+    "source badge says Live sitting",
+    "stroke panel counts the validated strokes (How the model drew this 6 STROKES The text model wrote a drawing script, not a p)",
+    "finished live painting is hung on the studio wall",
+    "live canvas shows ink and warm paint",
+    "timeline scrub pauses and reports the stroke (Paused. Stroke 3 of 6: polygon (29%))",
+    "resuming and finishing does not duplicate the wall entry",
+    "desktop live console errors: 0",
+    "Moss specimen paints to the end on mobile",
+    "mobile finish reports the stroke count (Finished. 41 strokes in all.)",
+    "no horizontal overflow on mobile (390 <= 390)",
+    "mobile buttons are at least 32px high (24 buttons checked)",
+    "mobile canvas has real paint",
+    "mobile console errors: 0"
+  ],
+  "errors": [],
+  "screenshots": [
+    {
+      "name": "desktop.jpg",
+      "bytes": 104520,
+      "quality": 70
+    },
+    {
+      "name": "desktop-live.jpg",
+      "bytes": 90891,
+      "quality": 70
+    },
+    {
+      "name": "mobile.jpg",
+      "bytes": 40496,
+      "quality": 70
+    },
+    {
+      "name": "mobile-studio.jpg",
+      "bytes": 34007,
+      "quality": 70
+    }
+  ],
+  "probe": {
+    "status": 401,
+    "bodyStart": "{\"success\":false,\"error\":{\"message\":\"A valid API key is required. Get one at https://enter.pollinations.ai/keys, or buy one with USDC (x402)"
+  },
+  "ok": true,
+  "total": 43
+}

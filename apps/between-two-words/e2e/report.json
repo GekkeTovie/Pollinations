@@ -1,0 +1,681 @@
+{
+  "dateKey": "2026-12-23",
+  "dayIndex": 5,
+  "when": "2026-12-23T11:34:55.314Z",
+  "passed": 132,
+  "total": 132,
+  "failures": [],
+  "checks": [
+    {
+      "name": "[desktop signed-out] hero title is shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop signed-out] sign-in buttons are present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop signed-out] map room door heading is shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop signed-out] today’s sheet lists 3 bridges + sealed buried word",
+      "ok": true,
+      "detail": "Bridge 1rain ↔ letterGentle | Bridge 2mountain ↔ mirrorTricky | Bridge 3honey ↔ steelTricky | Buried wordsealed envelopeGentle"
+    },
+    {
+      "name": "[desktop signed-out] first bridge anchors are shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop signed-out] worked example is labelled as not today’s scores",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop signed-out] worked example shows the hand-drawn bridge",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop signed-out] buried example chart is present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop signed-out] three rule cards are shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop signed-out] no embeddings call is made before sign-in",
+      "ok": true,
+      "detail": "calls=0"
+    },
+    {
+      "name": "[desktop signed-out] no horizontal overflow",
+      "ok": true,
+      "detail": "scroll diff=0"
+    },
+    {
+      "name": "[oauth] sign-in navigates to enter.pollinations.ai/authorize",
+      "ok": true,
+      "detail": "https://enter.pollinations.ai/authorize?response_type=code&redirect_uri=http%3A%2F%2F127.0.0.1%3A38805%2F&scope=profile+usage&state=ON0baaUW7_eeabWxKfAbVgvvYUWAr6Yi&code_challenge=y44ArgHOiXba2_iERbjq_4NGrNNSa8MQL5rNgyCWDAU&code_challenge_method=S256&models=text%2Cembedding&budget=3&expiry=7"
+    },
+    {
+      "name": "[oauth] response_type=code and PKCE S256",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[oauth] state is present",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[oauth] scope requests profile + usage",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[oauth] models request text + embedding",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[oauth] redirect_uri is this origin",
+      "ok": true,
+      "detail": "http://127.0.0.1:38805/"
+    },
+    {
+      "name": "[oauth] budget and expiry are set",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[oauth] no secret key in the authorize URL",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[oauth] pending verifier and state match the authorize request",
+      "ok": true,
+      "detail": "verifier length 86"
+    },
+    {
+      "name": "[desktop signed-out] zero console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop signed-out] zero page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile signed-out] hero title is shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile signed-out] door is shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile signed-out] no horizontal overflow",
+      "ok": true,
+      "detail": "scroll diff=0"
+    },
+    {
+      "name": "[mobile signed-out] tap targets are at least 32px high",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile signed-out] zero console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile signed-out] zero page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] first embeddings call batches the day's seven words",
+      "ok": true,
+      "detail": "rain,letter,mountain,mirror,honey,steel,ember"
+    },
+    {
+      "name": "[desktop] batch order matches the deck",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] request uses openai/text-embedding-3-small and the player's bearer token",
+      "ok": true,
+      "detail": "model=openai/text-embedding-3-small auth=Bearer sk_test_smoke_token"
+    },
+    {
+      "name": "[desktop] session name is shown in the masthead",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] board opens on Bridge 1 of 3",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] anchors are printed in the question",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] step ribbon marks Bridge one as current",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] five tries are shown for the bridge",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] anchor word is a free guess with a notice",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] anchor guess uses no try and no request",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] one-letter input is refused locally",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] bridge 1 is crossed with 100 in one try",
+      "ok": true,
+      "detail": "Bridge crossedBest pin: 100 / 100 in 1 try. The ridge held.Next: bridge 2 of 3"
+    },
+    {
+      "name": "[desktop] bridge 1 guess row shows the word, score and label",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] only the new guess word was requested for bridge 1",
+      "ok": true,
+      "detail": "ridgeone"
+    },
+    {
+      "name": "[desktop] advances to Bridge 2 of 3",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] a word that hugs one anchor scores 0 and reads Off the path",
+      "ok": true,
+      "detail": "banktwo0/100Off the path · best so far"
+    },
+    {
+      "name": "[desktop] one try is used after the weak guess",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop bridge round] no horizontal overflow",
+      "ok": true,
+      "detail": "scroll diff=0"
+    },
+    {
+      "name": "[desktop] a repeated guess is free and makes no request",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] chart draws every bridge pin",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] bridge 2 is crossed with 100 in two tries",
+      "ok": true,
+      "detail": "Bridge crossedBest pin: 100 / 100 in 2 tries. The ridge held.Next: bridge 3 of 3"
+    },
+    {
+      "name": "[desktop] a partial bridge word scores 30 and reads Cool",
+      "ok": true,
+      "detail": "coolthree30/100Cool — nearer one bank · best so far"
+    },
+    {
+      "name": "[desktop] bridge 3 closes after five tries with best 30",
+      "ok": true,
+      "detail": "Bridge closedNo pin reached 72. Best pin: 30 / 100 — 30 points count towards your map.Dig for the buried word"
+    },
+    {
+      "name": "[desktop] bridge 3 uses all five tries",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] advances to the buried word round",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] buried chart shows the ring map",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] sealed word is not printed while open",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] a far guess reads Glacial at 10",
+      "ok": true,
+      "detail": "far10/100Glacialclosest yet"
+    },
+    {
+      "name": "[desktop] first dig is marked closest yet",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] a warm guess reads Warm at 66",
+      "ok": true,
+      "detail": "warm66/100Warmclosest yet"
+    },
+    {
+      "name": "[desktop] warm guess becomes rank 1 and closest yet",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] earlier dig is re-ranked to 2 of 2",
+      "ok": true,
+      "detail": "warm66/100Warmclosest yet | far10/100Glacialrank 2 of 2"
+    },
+    {
+      "name": "[desktop] blazing guess does not solve the round",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] finding the sealed word scores 60 in 4 digs",
+      "ok": true,
+      "detail": "Found itember in 4 digs — 60 points.Unroll the final map"
+    },
+    {
+      "name": "[desktop] sealed word is revealed on the chart after solving",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop buried round] no horizontal overflow",
+      "ok": true,
+      "detail": "scroll diff=0"
+    },
+    {
+      "name": "[desktop] final map is dated and numbered",
+      "ok": true,
+      "detail": "Final map · Day 5 · 2026-12-23"
+    },
+    {
+      "name": "[desktop] total is 290 / 400 (100 + 100 + 30 + 60)",
+      "ok": true,
+      "detail": "290 / 400"
+    },
+    {
+      "name": "[desktop] tally lists four legs with results",
+      "ok": true,
+      "detail": "Bridge 1rain ↔ letterCrossed Gentle1 / 5100 | Bridge 2mountain ↔ mirrorCrossed Tricky2 / 5100 | Bridge 3honey ↔ steelClosed Tricky5 / 530 | Buried worddug upFound4 / 760"
+    },
+    {
+      "name": "[desktop] tally shows the buried word points",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] share grid has tries, marks and no answers",
+      "ok": true,
+      "detail": "\"Between Two Words · 2026-12-23\\nBridge 1 🟫⬜⬜⬜⬜ 100 ✓\\nBridge 2 🟫🟫⬜⬜⬜ 100 ✓\\nBridge 3 🟫🟫🟫🟫🟫 30\\nBuried   🟦🟦🟦🟦⬜⬜⬜ 60 ✓\\nMap total: 290 / 400\""
+    },
+    {
+      "name": "[desktop] share grid hides the answers",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] stats record 1 map, best 290, streak 1",
+      "ok": true,
+      "detail": "1, 290, 290, 1, 1"
+    },
+    {
+      "name": "[desktop] copy result button reports success",
+      "ok": true,
+      "detail": "Copied to clipboard"
+    },
+    {
+      "name": "[desktop] clipboard holds the share grid",
+      "ok": true,
+      "detail": "\"Between Two Words · 2026-12-23\\nBridge 1 🟫⬜⬜⬜⬜ 100 ✓\\nBridge 2 🟫🟫⬜⬜⬜ 100 ✓\\nBridge 3 🟫🟫🟫🟫🟫 30\\nBuried   🟦🟦🟦🟦⬜⬜⬜ 60 ✓\\nMap total: 290 / 400\""
+    },
+    {
+      "name": "[desktop final map] no horizontal overflow",
+      "ok": true,
+      "detail": "scroll diff=0"
+    },
+    {
+      "name": "[desktop] saved day is marked done and stats recorded once",
+      "ok": true,
+      "detail": "phase=done stats=1"
+    },
+    {
+      "name": "[desktop] vectors cache holds the day words and guesses",
+      "ok": true,
+      "detail": "18 cached"
+    },
+    {
+      "name": "[desktop] no unexpected Pollinations endpoint was called",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] reload restores the final map",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] reload makes no new embeddings call",
+      "ok": true,
+      "detail": "before=12 after=12"
+    },
+    {
+      "name": "[desktop] reload does not double-count the day",
+      "ok": true,
+      "detail": "1, 290, 290, 1, 1"
+    },
+    {
+      "name": "[desktop final map after reload] no horizontal overflow",
+      "ok": true,
+      "detail": "scroll diff=0"
+    },
+    {
+      "name": "[desktop] zero console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[desktop] zero page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] first embeddings call batches the day's seven words",
+      "ok": true,
+      "detail": "rain,letter,mountain,mirror,honey,steel,ember"
+    },
+    {
+      "name": "[mobile] batch order matches the deck",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] request uses openai/text-embedding-3-small and the player's bearer token",
+      "ok": true,
+      "detail": "model=openai/text-embedding-3-small auth=Bearer sk_test_smoke_token"
+    },
+    {
+      "name": "[mobile] session name is shown in the masthead",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] board opens on Bridge 1 of 3",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] anchors are printed in the question",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] step ribbon marks Bridge one as current",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] five tries are shown for the bridge",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] anchor word is a free guess with a notice",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] anchor guess uses no try and no request",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] one-letter input is refused locally",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] bridge 1 is crossed with 100 in one try",
+      "ok": true,
+      "detail": "Bridge crossedBest pin: 100 / 100 in 1 try. The ridge held.Next: bridge 2 of 3"
+    },
+    {
+      "name": "[mobile] bridge 1 guess row shows the word, score and label",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] only the new guess word was requested for bridge 1",
+      "ok": true,
+      "detail": "ridgeone"
+    },
+    {
+      "name": "[mobile] advances to Bridge 2 of 3",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] a word that hugs one anchor scores 0 and reads Off the path",
+      "ok": true,
+      "detail": "banktwo0/100Off the path · best so far"
+    },
+    {
+      "name": "[mobile] one try is used after the weak guess",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile bridge round] no horizontal overflow",
+      "ok": true,
+      "detail": "scroll diff=0"
+    },
+    {
+      "name": "[mobile] a repeated guess is free and makes no request",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] chart draws every bridge pin",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] bridge 2 is crossed with 100 in two tries",
+      "ok": true,
+      "detail": "Bridge crossedBest pin: 100 / 100 in 2 tries. The ridge held.Next: bridge 3 of 3"
+    },
+    {
+      "name": "[mobile] a partial bridge word scores 30 and reads Cool",
+      "ok": true,
+      "detail": "coolthree30/100Cool — nearer one bank · best so far"
+    },
+    {
+      "name": "[mobile] bridge 3 closes after five tries with best 30",
+      "ok": true,
+      "detail": "Bridge closedNo pin reached 72. Best pin: 30 / 100 — 30 points count towards your map.Dig for the buried word"
+    },
+    {
+      "name": "[mobile] bridge 3 uses all five tries",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] advances to the buried word round",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] buried chart shows the ring map",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] sealed word is not printed while open",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] a far guess reads Glacial at 10",
+      "ok": true,
+      "detail": "far10/100Glacialclosest yet"
+    },
+    {
+      "name": "[mobile] first dig is marked closest yet",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] a warm guess reads Warm at 66",
+      "ok": true,
+      "detail": "warm66/100Warmclosest yet"
+    },
+    {
+      "name": "[mobile] warm guess becomes rank 1 and closest yet",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] earlier dig is re-ranked to 2 of 2",
+      "ok": true,
+      "detail": "warm66/100Warmclosest yet | far10/100Glacialrank 2 of 2"
+    },
+    {
+      "name": "[mobile] blazing guess does not solve the round",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] finding the sealed word scores 60 in 4 digs",
+      "ok": true,
+      "detail": "Found itember in 4 digs — 60 points.Unroll the final map"
+    },
+    {
+      "name": "[mobile] sealed word is revealed on the chart after solving",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile buried round] no horizontal overflow",
+      "ok": true,
+      "detail": "scroll diff=0"
+    },
+    {
+      "name": "[mobile] final map is dated and numbered",
+      "ok": true,
+      "detail": "Final map · Day 5 · 2026-12-23"
+    },
+    {
+      "name": "[mobile] total is 290 / 400 (100 + 100 + 30 + 60)",
+      "ok": true,
+      "detail": "290 / 400"
+    },
+    {
+      "name": "[mobile] tally lists four legs with results",
+      "ok": true,
+      "detail": "Bridge 1rain ↔ letterCrossed Gentle1 / 5100 | Bridge 2mountain ↔ mirrorCrossed Tricky2 / 5100 | Bridge 3honey ↔ steelClosed Tricky5 / 530 | Buried worddug upFound4 / 760"
+    },
+    {
+      "name": "[mobile] tally shows the buried word points",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] share grid has tries, marks and no answers",
+      "ok": true,
+      "detail": "\"Between Two Words · 2026-12-23\\nBridge 1 🟫⬜⬜⬜⬜ 100 ✓\\nBridge 2 🟫🟫⬜⬜⬜ 100 ✓\\nBridge 3 🟫🟫🟫🟫🟫 30\\nBuried   🟦🟦🟦🟦⬜⬜⬜ 60 ✓\\nMap total: 290 / 400\""
+    },
+    {
+      "name": "[mobile] share grid hides the answers",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] stats record 1 map, best 290, streak 1",
+      "ok": true,
+      "detail": "1, 290, 290, 1, 1"
+    },
+    {
+      "name": "[mobile] copy result button reports success",
+      "ok": true,
+      "detail": "Copied to clipboard"
+    },
+    {
+      "name": "[mobile] clipboard holds the share grid",
+      "ok": true,
+      "detail": "\"Between Two Words · 2026-12-23\\nBridge 1 🟫⬜⬜⬜⬜ 100 ✓\\nBridge 2 🟫🟫⬜⬜⬜ 100 ✓\\nBridge 3 🟫🟫🟫🟫🟫 30\\nBuried   🟦🟦🟦🟦⬜⬜⬜ 60 ✓\\nMap total: 290 / 400\""
+    },
+    {
+      "name": "[mobile final map] no horizontal overflow",
+      "ok": true,
+      "detail": "scroll diff=0"
+    },
+    {
+      "name": "[mobile] buttons are at least 32px high",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] zero console errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "[mobile] zero page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "liveProbes": {
+    "oauthDiscovery": {
+      "status": 200,
+      "authorizationEndpoint": "https://enter.pollinations.ai/authorize",
+      "tokenEndpoint": "https://enter.pollinations.ai/api/oauth/token"
+    },
+    "keylessEmbeddings": {
+      "status": 401,
+      "message": "A valid API key is required. Get one at https://enter.pollinations.ai/keys, or buy one with USDC (x402) at https://enter.pollinations.ai/api/x402/keys. From a t"
+    }
+  }
+}

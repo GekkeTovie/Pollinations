@@ -1,0 +1,33 @@
+{
+  "name": "between-two-words",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Between Two Words: a daily map game played with embeddings. Find the word that sits between two words, and dig out the buried word. Built on Pollinations for quest #23936.",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 3006",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4186",
+    "test": "vitest run",
+    "typecheck": "tsc -b --pretty false",
+    "e2e": "node e2e/smoke.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
+    "@fontsource-variable/fraunces": "^5.3.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}
