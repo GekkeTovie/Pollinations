@@ -1,0 +1,54 @@
+# Pollinations quests progress (2026-12-23)
+
+All work is on branch `freebuff/a8d5c0ee74306d73dba6cb64` of `GekkeTovie/Pollinations` (public).
+Nothing has been submitted, posted or opened as a PR. `#24048` and `#23979` were not touched.
+
+## App quests (9) — live on Vercel, public repos, English UI
+
+Each repo has: README with "Open for the community", community file(s), unit tests (vitest), typecheck,
+production build, Playwright smoke test (`e2e/smoke.mjs`) at desktop 1280×900 and phone 390×844 with
+zero console/page errors, and screenshots in `docs/screenshots/`.
+
+Live check after deploy (2026-12-23, clean browser, desktop + phone): HTTP 200, zero console errors,
+zero page errors, no horizontal overflow. Screenshots: `docs/live/<slug>-desktop.jpg` and `-mobile.jpg`.
+
+| Quest | App | Repo | Live | Live check | What was proven live vs stubbed |
+| --- | --- | --- | --- | --- | --- |
+| #23943 | Mira's Fitting Room | https://github.com/GekkeTovie/miras-fitting-room | https://miras-fitting-room.vercel.app | 200, 0 errors, 0 overflow (both) | Live: UI, image validation, drag/drop, OAuth redirect (PKCE), exact `/v1/images/edits` request body, localStorage rail, MV3 extension files pass `node --check`. Stubbed: image edit + verdict responses (no Pollinations key here). Not tested: real signed-in try-on, extension on real shop pages. |
+| #23942 | Tape & Gavel | https://github.com/GekkeTovie/tape-and-gavel | https://tape-and-gavel.vercel.app | 200, 0 errors, 0 overflow (both) | Live: specimen transcript, desk-check flow, OAuth redirect (models text,audio), request shapes, source whitelist. Stubbed: chat + Exa MCP replies. Not tested: real key/Exa search/transcription. |
+| #23941 | The Question Garden | https://github.com/GekkeTovie/the-question-garden | https://the-question-garden.vercel.app | 200, 0 errors, 0 overflow (both) | Live: seed packets, guard logic (48 unit tests), specimen, OAuth redirect. Stubbed: chat replies. Not tested: real signed-in lesson. |
+| #23940 | The Hearth Council | https://github.com/GekkeTovie/the-hearth-council | https://the-hearth-council.vercel.app | 200, 0 errors, 0 overflow (both) | Live: specimen council, seat picker, OAuth redirect, request order. Stubbed: chat + TTS. Not tested: real signed-in council and audio playback. |
+| #23939 | Bramble's Parlour | https://github.com/GekkeTovie/brambles-parlour | https://brambles-parlour.vercel.app | 200, 0 errors, 0 overflow (both) | Live: specimen sitting, canvas doodle + PNG export, scoreboard, OAuth redirect. Stubbed: judge replies. Not tested: real signed-in vision judging. |
+| #23938 | The Prompt Office | https://github.com/GekkeTovie/the-prompt-office | https://the-prompt-office.vercel.app | 200, 0 errors, 0 overflow (both) | Live: specimen memo, local refusal, draft persistence, OAuth redirect, stubbed full week flow. Stubbed: chat replies. Not tested: real signed-in marking. |
+| #23937 | Slow Brush | https://github.com/GekkeTovie/slow-brush | https://slow-brush.vercel.app | 200, 0 errors, 0 overflow (both) | Live: specimen paints stroke by stroke on canvas (non-blank pixels), timeline scrub, studio wall, OAuth redirect. Stubbed: model-written scripts. Not tested: real signed-in sitting. |
+| #23936 | Between Two Words | https://github.com/GekkeTovie/between-two-words | https://between-two-words.vercel.app | 200, 0 errors, 0 overflow (both) | Live: landing rules/example, deck (32 days), OAuth redirect (models text,embedding), stubbed full day with deterministic vectors. Not tested: real embeddings scoring/calibration. |
+| #23934 | The Rarity Room | https://github.com/GekkeTovie/the-rarity-room | https://the-rarity-room.vercel.app | 200, 0 errors, 0 overflow (both) | Live: specimen sitting (292/500), local archive, share card, OAuth redirect, stubbed signed-in night (validity + 24-answer panel). Not tested: real signed-in night. |
+
+Important finding: anonymous `gen.pollinations.ai` calls (chat, images, embeddings, audio) return HTTP 401
+from this VM, and fresh text prompts did too. So no keyless live model trial exists here. Every app gives
+signed-out visitors a clearly labelled hand-written specimen/local note (zero network) and gates live
+model calls behind Pollinations Pay sign-in. All real model calls in browser tests were stubbed with
+intercepted responses shaped like the API. A real signed-in run on any app still needs one live check
+with Merlijn's account.
+
+## Code quests (6) — fork GekkeTovie/pollinations-fixes
+
+Base of fork `main`: 2026-12-15 (`0cfe19b`). Upstream `main` is 2026-12-23 (`59874c1`). Each report notes
+upstream drift and whether the patch applies cleanly there.
+
+Branch status: only #23271 is pushed to the fork (`quest/23271-header-badge-labels`, commit `c876f2b`,
+compare link https://github.com/GekkeTovie/pollinations-fixes/compare/main...quest/23271-header-badge-labels).
+The other five patchsets are complete and public in this repo under `code-quests/<n>/` (files/, patch.diff,
+report.md); pushing them to the fork needs a git credential because the API tool rejected the large file
+sets. See `code-quests/PUBLISHED.md` for the exact status and apply commands.
+
+| Quest | Branch | Our angle vs open PRs | Evidence | Open |
+| --- | --- | --- | --- | --- |
+| #23900 | NOT PUSHED — patchset in code-quests/23900 (local branch quest/23900-polli-completion) | Completion engine walks the live command tree + live model names by modality; `--quest-credit` composes with `--type`, `--json`, search, voices, stats. Tested in real bash and fish; zsh syntax + function stub. | tsc clean; vitest 683 passed, 1 skipped; build ok; biome clean; bash/fish/zsh checks in report. | Fork base; upstream CLI is 0.1.133 — `patch-upstream.diff` (rebased, tests pass) is in code-quests/23900. Lockfile refresh after rebase. |
+| #23902 | NOT PUSHED — patchset in code-quests/23902 (local branch quest/23902-agent-types-runner) | Types in `@pollinations/sdk/agent`; runner executes `agent.ts` in Node, enforces 16/8/64 limits, origin guard, tests read runtime constants so they cannot drift. | SDK: 380 pass, tsc, tsup build clean. CLI: 671 pass, 1 skipped, tsc, build clean. 20 new tests. Biome clean. | Fork base; SDK/CLI versions moved upstream; lockfiles omitted on branch. |
+| #23901 | NOT PUSHED — patchset in code-quests/23901 (local branch quest/23901-mcp-catalog-tools) | Generated, checked-in tool snapshot from the servers' own registrations (148 tools, 15 servers, incl. Composio + Computer); drift-guarded; catalog cacheable. | generator --check ok; shared 858 pass; gen catalog 3, proxy 92, composio 18 pass; typecheck + biome clean. | Fork base; upstream `/mcp` block byte-identical. |
+| #23903 | NOT PUSHED — patchset in code-quests/23903 (local branch quest/23903-media-expires-at) | Same `expiresAt` field on upload, MediaUpload RPC, ffmpeg + visuals MCP, computer assets publish; expiry from stored R2 clock; extend hint in docs. | media 151 pass, ffmpeg 23, visuals 10, computer 34; biome clean; 14/15 hunks apply cleanly on upstream. | Fork base; one description hunk needs a one-line rebase upstream. |
+| #23271 | PUSHED: quest/23271-header-badge-labels (c876f2b) | Header Discord/GitHub badges: compact count shown ("5.3K") now also in the accessible name (WCAG 2.5.3); only axe violation on home + /apps gone. No open PR touches SiteHeader. | vitest 284 pass; tsc + build ok; biome clean; axe live 1 violation -> 0 local (desktop/phone, light/dark); 10 before/after screenshots. | Fork base; not tested on a Cloudflare preview. |
+| #19174 | NOT PUSHED — patchset in code-quests/19174 (local branch quest/19174-pricing-mcp) | New free MCP server `pricing` (estimate_call_cost, compare_model_costs, plan_budget) on the public model catalog; nothing like it in the catalog or the 7 open PRs. | pricing 15 pass, gen proxy 95, shared 855, site 7 pass; gen tsc clean; biome clean; live catalog sanity numbers in report. | Fork base; all insertion anchors exist upstream; not deployed. |
+
+No AI attribution in commits, READMEs or UI. Commits as GekkeTovie.
