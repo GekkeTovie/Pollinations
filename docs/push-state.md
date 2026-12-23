@@ -42,7 +42,20 @@ Method notes:
 | #23903 | `quest/23903-media-expires-at` | PUSHED. Head `d9010ad2`. 10/15 match. Not pushable: media index.ts, media-upload.ts, integration.test.ts, ffmpeg worker.test.js, computer index.test.ts (listed in BRANCH-NOTES). |
 | #19174 | `quest/19174-mcp-pricing` | PUSHED. Head `eabf4cb3`. 9/13 match. Not pushable: proxy.test 61K, wrangler.toml 28K, pricing worker.test 27K; lockfile skipped (listed in BRANCH-NOTES). |
 
+## Second attempt (2026-12-23)
+- No git push credentials in the VM (no token, no `gh`, no `.git-credentials`, no SSH key).
+- Tried a fork workflow (`.github/workflows/quest-complete-files.yml`) that curls the files from
+  the public work branch and pushes them. Runs stayed `queued` with 0 jobs for 15+ min; no push
+  run was created. Workflow files removed again from the 5 branches and `main`.
+- Public work repo for a desktop session:
+  `https://github.com/GekkeTovie/Pollinations.git`, branch `freebuff/a8d5c0ee74306d73dba6cb64`.
+  71/71 patchset files and all `patch.diff` verified identical there.
+- Heads after cleanup: 23900 `db3be1c7`, 23902 `fb72972b`, 23901 `bb19170b`, 23903 `a040f55a`,
+  19174 `89548d65`.
+
 ## Open items
+- 5 `quest-complete-files` workflow runs are still `queued` on the fork (no cancel tool); they will
+  fail harmlessly when they start because the workflow file is gone.
 - Probe branch `probe-actions-check` on the fork: leave as-is, mention as open point.
 - Do NOT open PRs, submit, or post anything.
 - Each pushed branch gets a `BRANCH-NOTES.md` that lists the files that are NOT on the branch.

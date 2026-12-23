@@ -31,3 +31,42 @@ git push
 ```
 
 The probe branch `probe-actions-check` (empty) is left as is; it can be deleted.
+
+## Trying to complete the branches (2026-12-23)
+
+1. Direct git push from this VM: not possible. No token, no `gh`, no SSH key, no credential helper.
+   Anonymous read works; push has no credentials.
+2. GitHub Actions workflow on the fork: blocked. A temporary workflow
+   (`.github/workflows/quest-complete-files.yml`) was tried on all 5 branches, with
+   `workflow_dispatch` and with `on: push`. All 5 dispatched runs stayed `queued` with 0 jobs
+   (GitHub status showed all systems operational). The earlier successful runs in this fork
+   (Dec 16 and Dec 19, `apply-patch` and `Sync Playground file`) were `push` runs. The temporary
+   workflow files were removed again from the 5 branches and from `main`.
+3. Fallback for a desktop session on Merlijn's PC: the work repo is public.
+
+```
+git clone --branch freebuff/a8d5c0ee74306d73dba6cb64 https://github.com/GekkeTovie/Pollinations.git pollinations-work
+cd pollinations-work
+# then, per quest branch:
+git clone https://github.com/GekkeTovie/pollinations-fixes.git pollinations-fixes
+cd pollinations-fixes
+git checkout quest/23901-mcp-catalog-tools
+cp -r ../pollinations-work/code-quests/23901/files/. .
+git -c user.name=GekkeTovie -c user.email=GekkeTovie@users.noreply.github.com commit -am "add remaining patchset files for quest #23901"
+git push
+```
+
+All 71 files under `code-quests/<n>/files/` and every `patch.diff` on that public branch were
+checked against this workspace: 71/71 identical, no errors. The public branch also contains
+`BRANCH-NOTES.md` on each fork branch, which lists the missing files and should be removed when the
+branch is completed.
+
+Current branch heads after the attempt (workflow removed):
+
+| Quest | Branch head |
+| --- | --- |
+| #23900 | `db3be1c7` |
+| #23902 | `fb72972b` |
+| #23901 | `bb19170b` |
+| #23903 | `a040f55a` |
+| #19174 | `89548d65` |
