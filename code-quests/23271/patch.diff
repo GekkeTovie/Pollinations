@@ -1,0 +1,195 @@
+diff --git a/pollinations.ai/src/ui/site/SiteHeader.test.tsx b/pollinations.ai/src/ui/site/SiteHeader.test.tsx
+index 1b578a5..ce14446 100644
+--- a/pollinations.ai/src/ui/site/SiteHeader.test.tsx
++++ b/pollinations.ai/src/ui/site/SiteHeader.test.tsx
+@@ -1,5 +1,12 @@
++import { formatCount } from "@pollinations/ui";
++import { renderToStaticMarkup } from "react-dom/server";
+ import { beforeEach, describe, expect, it, vi } from "vitest";
+-import { SiteHeader } from "./SiteHeader";
++import {
++    discordDrawerLabel,
++    discordOnlineLabel,
++    githubStarsLabel,
++    SiteHeader,
++} from "./SiteHeader";
+ 
+ const hooks = vi.hoisted(() => ({
+     state: [] as unknown[],
+@@ -20,9 +27,13 @@ vi.mock("@tanstack/react-router", () => ({
+     Link: "a",
+     useRouterState: () => "/apps",
+ }));
++const community = vi.hoisted(() => ({
++    discordOnline: null as number | null,
++    repoStars: null as number | null,
++}));
+ vi.mock("../../data/community", () => ({
+-    useDiscordPresence: () => ({ data: null }),
+-    useRepoStars: () => ({ data: null }),
++    useDiscordPresence: () => ({ data: community.discordOnline }),
++    useRepoStars: () => ({ data: community.repoStars }),
+ }));
+ vi.mock("./useHideOnScroll", () => ({
+     useHideOnScroll: () => true,
+@@ -36,8 +47,15 @@ const render = () => {
+ 
+ beforeEach(() => {
+     hooks.state = [];
++    community.discordOnline = null;
++    community.repoStars = null;
+ });
+ 
++const renderMarkup = () => {
++    hooks.position = 0;
++    return renderToStaticMarkup(<SiteHeader />);
++};
++
+ describe("site navigation accessibility", () => {
+     it("reveals a scroll-hidden header while focus stays inside it", () => {
+         expect(render().props.className).toContain("-translate-y-full");
+@@ -57,4 +75,50 @@ describe("site navigation accessibility", () => {
+         });
+         expect(render().props.className).toContain("-translate-y-full");
+     });
++
++    it("puts the visible compact count first in the Discord and GitHub badge names", () => {
++        community.discordOnline = 1137;
++        community.repoStars = 5395;
++        const markup = renderMarkup();
++
++        expect(markup).toContain('aria-label="Star us on GitHub: 5.3K stars"');
++        expect(markup).toContain('title="Star us on GitHub (5,395 stars)"');
++        expect(markup).toMatch(/<span>5\.3K<\/span>/);
++
++        expect(markup).toContain(
++            'aria-label="Join the Discord: 1.1K online now"',
++        );
++        expect(markup).toContain(
++            'title="Join the Discord (1,137 users online now)"',
++        );
++        expect(markup).toMatch(/1\.1K online/);
++    });
++});
++
++describe("header social label builders", () => {
++    it("includes the compact count that the badge shows", () => {
++        expect(githubStarsLabel(5395)).toBe("Star us on GitHub: 5.3K stars");
++        expect(githubStarsLabel(5395)).toContain(formatCount(5395));
++        expect(discordOnlineLabel(1137)).toBe(
++            "Join the Discord: 1.1K online now",
++        );
++        expect(discordOnlineLabel(1137)).toContain(
++            `${formatCount(1137)} online`,
++        );
++        expect(discordDrawerLabel(1137)).toBe("Discord: 1.1K online now");
++        expect(discordDrawerLabel(1137)).toContain("1.1K online");
++    });
++
++    it("leaves short counts unchanged", () => {
++        expect(githubStarsLabel(850)).toBe("Star us on GitHub: 850 stars");
++        expect(discordOnlineLabel(999)).toBe(
++            "Join the Discord: 999 online now",
++        );
++        expect(discordOnlineLabel(999)).toContain("999 online");
++        expect(discordDrawerLabel(999)).toBe("Discord: 999 online now");
++    });
++
++    it("falls back to the visible label name when no count is known", () => {
++        expect(discordDrawerLabel(null)).toBe("Discord");
++    });
+ });
+diff --git a/pollinations.ai/src/ui/site/SiteHeader.tsx b/pollinations.ai/src/ui/site/SiteHeader.tsx
+index 3fd3a13..66d4d5c 100644
+--- a/pollinations.ai/src/ui/site/SiteHeader.tsx
++++ b/pollinations.ai/src/ui/site/SiteHeader.tsx
+@@ -75,7 +75,7 @@ function MenuUtilities({
+                 className="site-drawer-social-link"
+             >
+                 <GitHubIcon className="h-4 w-4 shrink-0" />
+-                <span className="site-drawer-social-label">{GITHUB.label}</span>
++                <span className="site-drawer-social-label">{GITHUB.label}</span>{" "}
+                 {displayedRepoStars !== null && (
+                     <Chip intent="neutral" size="sm">
+                         {displayedRepoStars} stars
+@@ -88,17 +88,13 @@ function MenuUtilities({
+                 target="_blank"
+                 rel="noopener noreferrer"
+                 onClick={close}
+-                aria-label={
+-                    discordOnline === null
+-                        ? "Discord"
+-                        : `Discord: ${discordOnline.toLocaleString()} users online now`
+-                }
++                aria-label={discordDrawerLabel(discordOnline)}
+                 className="site-drawer-social-link"
+             >
+                 <DiscordIcon className="h-4 w-4 shrink-0" />
+                 <span className="site-drawer-social-label">
+                     {DISCORD.label}
+-                </span>
++                </span>{" "}
+                 {discordOnline !== null && (
+                     <SocialCount as="span" network="discord" showIcon={false}>
+                         {formatCount(discordOnline)} online
+@@ -126,11 +122,31 @@ function MenuUtilities({
+     );
+ }
+ 
++// The visible text of a badge is its compact count ("5.3K", "1.1K online").
++// WCAG 2.5.3 (Label in Name) asks that speech input can say what the eye
++// reads, so the accessible name repeats that compact count verbatim, outside
++// of any parentheses (assistive tech and audits ignore parentheticals when
++// they look for the visible label). The tooltip keeps the exact total.
++export function githubStarsLabel(stars: number): string {
++    return `Star us on GitHub: ${formatCount(stars)} stars`;
++}
++
++export function discordOnlineLabel(online: number): string {
++    return `Join the Discord: ${formatCount(online)} online now`;
++}
++
++export function discordDrawerLabel(online: number | null): string {
++    return online === null
++        ? "Discord"
++        : `Discord: ${formatCount(online)} online now`;
++}
++
+ function GitHubStarsButton({ stars }: { stars: number | null }) {
+     if (stars === null) return null;
+ 
+     const displayedStars = formatCount(stars);
+-    const label = `Star us on GitHub (${stars.toLocaleString()} stars)`;
++    const label = githubStarsLabel(stars);
++    const tooltip = `Star us on GitHub (${stars.toLocaleString()} stars)`;
+ 
+     return (
+         <SocialCount
+@@ -139,7 +155,7 @@ function GitHubStarsButton({ stars }: { stars: number | null }) {
+             target="_blank"
+             rel="noopener noreferrer"
+             aria-label={label}
+-            title={label}
++            title={tooltip}
+         >
+             <span>{displayedStars}</span>
+             <StarIcon filled className="h-2.5 w-2.5" />
+@@ -150,7 +166,8 @@ function GitHubStarsButton({ stars }: { stars: number | null }) {
+ function DiscordLiveButton({ online }: { online: number | null }) {
+     if (online === null) return null;
+ 
+-    const label = `Join the Discord (${online.toLocaleString()} users online now)`;
++    const label = discordOnlineLabel(online);
++    const tooltip = `Join the Discord (${online.toLocaleString()} users online now)`;
+ 
+     return (
+         <SocialCount
+@@ -159,7 +176,7 @@ function DiscordLiveButton({ online }: { online: number | null }) {
+             target="_blank"
+             rel="noopener noreferrer"
+             aria-label={label}
+-            title={label}
++            title={tooltip}
+         >
+             {formatCount(online)} online
+             <LiveDot />

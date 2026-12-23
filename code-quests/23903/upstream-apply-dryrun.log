@@ -1,0 +1,29 @@
+checking file apps/mcp/computer/README.md
+checking file apps/mcp/computer/src/assets.ts
+checking file apps/mcp/computer/src/index.test.ts
+checking file apps/mcp/computer/src/index.ts
+checking file apps/mcp/computer/src/server.ts
+checking file apps/mcp/ffmpeg/worker.js
+Hunk #2 FAILED at 282.
+1 out of 2 hunks FAILED
+checking file apps/mcp/ffmpeg/worker.test.js
+checking file apps/mcp/visuals/worker.js
+checking file apps/mcp/visuals/worker.test.js
+checking file gen.pollinations.ai/src/docs/mcp.md
+Hunk #1 succeeded at 193 (offset 2 lines).
+Hunk #2 succeeded at 210 (offset 2 lines).
+Hunk #3 succeeded at 272 (offset 11 lines).
+Hunk #4 succeeded at 315 (offset 15 lines).
+checking file gen.pollinations.ai/src/docs/media-storage.md
+checking file media.pollinations.ai/README.md
+checking file media.pollinations.ai/src/index.ts
+Hunk #2 succeeded at 343 (offset 6 lines).
+Hunk #3 succeeded at 541 (offset 6 lines).
+Hunk #4 succeeded at 1110 (offset 6 lines).
+checking file media.pollinations.ai/src/media-upload.ts
+checking file media.pollinations.ai/test/integration.test.ts
+Hunk #4 succeeded at 601 (offset 9 lines).
+Hunk #5 succeeded at 747 (offset 9 lines).
+Hunk #6 succeeded at 798 (offset 9 lines).
+Hunk #7 succeeded at 1036 (offset 9 lines).
+PATCH_EXIT=1

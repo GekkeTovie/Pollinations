@@ -1,0 +1,1198 @@
+diff --git a/packages/polli-cli/README.md b/packages/polli-cli/README.md
+index 4033d90..2712468 100644
+--- a/packages/polli-cli/README.md
++++ b/packages/polli-cli/README.md
+@@ -94,7 +94,10 @@ polli models                 # all models
+ polli models --type image    # filter (text, decision, image, audio, video, 3d, embedding, realtime)
+ polli models flux --source community   # search; --reliability all adds unhealthy community models
+ polli models --type audio --voices     # voices per model
++polli models --quest-credit  # only models quest credit can pay for (not paid-only)
++polli models --type image --quest-credit --json   # composes with --type, --json, --stats
+ polli models --stats         # health + perf (last 60m)
++polli completion bash|zsh|fish   # print a tab-completion script
+ polli docs                   # full API reference in the terminal
+ polli docs /image            # one endpoint
+ polli docs --open            # open in browser
+@@ -102,6 +105,23 @@ polli quests                 # your quests with claim state (requires login)
+ polli quests --claimed       # already-completed and earned quest status
+ ```
+ 
++### Tab completion
++
++`polli completion bash|zsh|fish` prints a small script. Commands, options, fixed option values (`--type`, `--source`, the `gen` modalities) and live model names for `--model` (matching the `gen` subcommand) are completed. The script asks `polli __complete` on every Tab, so it follows the live command tree and model catalog after you upgrade `polli`; you install it once.
++
++```bash
++# bash
++echo 'source <(polli completion bash)' >> ~/.bashrc && source ~/.bashrc
++# zsh
++echo 'source <(polli completion zsh)' >> ~/.zshrc && source ~/.zshrc
++# or as an autoloaded function on your fpath
++polli completion zsh > "${fpath[1]}/_polli"
++# fish
++polli completion fish > ~/.config/fish/completions/polli.fish
++```
++
++`polli completion --help` shows the same install lines.
++
+ ## Account
+ 
+ Two kinds of keys:
+diff --git a/packages/polli-cli/package-lock.json b/packages/polli-cli/package-lock.json
+index b2d5bf8..3de969e 100644
+--- a/packages/polli-cli/package-lock.json
++++ b/packages/polli-cli/package-lock.json
+@@ -1,12 +1,12 @@
+ {
+   "name": "@pollinations/cli",
+-  "version": "0.1.117",
++  "version": "0.1.118",
+   "lockfileVersion": 3,
+   "requires": true,
+   "packages": {
+     "": {
+       "name": "@pollinations/cli",
+-      "version": "0.1.117",
++      "version": "0.1.118",
+       "license": "MIT",
+       "dependencies": {
+         "@agentclientprotocol/sdk": "^2.4.0",
+diff --git a/packages/polli-cli/package.json b/packages/polli-cli/package.json
+index 73a3d3f..ba53f60 100644
+--- a/packages/polli-cli/package.json
++++ b/packages/polli-cli/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "@pollinations/cli",
+-  "version": "0.1.117",
++  "version": "0.1.118",
+   "description": "The Pollinations CLI — for humans, AI agents, and everything in between",
+   "type": "module",
+   "bin": {
+diff --git a/packages/polli-cli/src/commands/completion.ts b/packages/polli-cli/src/commands/completion.ts
+new file mode 100644
+index 0000000..481f156
+--- /dev/null
++++ b/packages/polli-cli/src/commands/completion.ts
+@@ -0,0 +1,90 @@
++import chalk from "chalk";
++import { Argument, Command } from "commander";
++import {
++    type CompletionResult,
++    completeWords,
++    completionScript,
++    formatCompletion,
++    installLines,
++    SUPPORTED_SHELLS,
++    type SupportedShell,
++} from "../lib/completion.js";
++import { fail } from "../lib/output.js";
++
++/**
++ * `polli __complete <cword> -- <words...>`
++ *
++ * Internal protocol used by the shell scripts: one suggestion per line and a
++ * final directive line (`:0` plain, `:4` no space). Exits 0 silently when
++ * there is nothing to suggest, so the shell falls back to file names.
++ */
++export function completeCommand(root: Command): Command {
++    const command = new Command("__complete")
++        .description("Internal: print completion suggestions")
++        .argument("<cword>", "Zero-based index of the word being completed")
++        .argument("[words...]", "Words typed so far, including the current one")
++        .allowUnknownOption(true)
++        .allowExcessArguments(true)
++        .action(async (cwordArg: string, wordsArg: string[] = []) => {
++            const cword = Number.parseInt(cwordArg, 10);
++            // Word 0 is the program name (`polli`). When the caller did not
++            // pass words (or cword is 0), keep the current word as word 0.
++            const words = wordsArg.length > 0 ? wordsArg : ["polli", ""];
++            const index = Number.isNaN(cword)
++                ? words.length - 1
++                : Math.min(Math.max(cword, 0), words.length - 1);
++            const result = await completeWords(root, words, index);
++            process.stdout.write(`${formatCompletion(result)}\n`);
++        });
++    // Hidden from help: this is an internal protocol, not a user command.
++    (command as unknown as { _hidden: boolean })._hidden = true;
++    return command;
++}
++
++/**
++ * `polli completion bash|zsh|fish`
++ *
++ * Prints a small completion script. The script asks `polli __complete` for
++ * suggestions on every Tab, so commands, options and live model names stay
++ * current after upgrades without reinstalling it.
++ */
++export function completionCommand(root: Command): Command {
++    const command = new Command("completion")
++        .description("Print a tab-completion script for bash, zsh or fish")
++        .addArgument(
++            new Argument(
++                "[shell]",
++                "Shell to print a completion script for",
++            ).choices([...SUPPORTED_SHELLS]),
++        )
++        .addHelpText("after", `\n${chalk.dim(installLines())}`)
++        .action((shell: string | undefined) => {
++            if (!shell) {
++                command.help();
++                return;
++            }
++            if (!SUPPORTED_SHELLS.includes(shell as SupportedShell)) {
++                fail(
++                    `Unsupported shell: ${shell}. Choose one of: ${SUPPORTED_SHELLS.join(", ")}`,
++                );
++            }
++            process.stdout.write(completionScript(shell as SupportedShell));
++        });
++    // Keep a reference so the engine can walk the live tree in tests and in
++    // the hidden __complete command.
++    void root;
++    return command;
++}
++
++/** Exposed for tests: the protocol body without writing to stdout. */
++export async function completeForTest(
++    root: Command,
++    argv: string[],
++): Promise<CompletionResult> {
++    const cword = Number.parseInt(argv[0] ?? "", 10);
++    const words = argv.length > 1 ? argv.slice(1) : ["polli", ""];
++    const index = Number.isNaN(cword)
++        ? words.length - 1
++        : Math.min(Math.max(cword, 0), words.length - 1);
++    return completeWords(root, words, index);
++}
+diff --git a/packages/polli-cli/src/commands/models.test.ts b/packages/polli-cli/src/commands/models.test.ts
+index 08e5fd0..39659fc 100644
+--- a/packages/polli-cli/src/commands/models.test.ts
++++ b/packages/polli-cli/src/commands/models.test.ts
+@@ -114,3 +114,108 @@ it("labels video model health rows as video, not their image event type", async
+         /example-video-model\s+video\s+10/,
+     );
+ });
++
++it("--quest-credit keeps only models quest credit can pay for and composes with --type and --json", async () => {
++    const freeImage = { name: "zimage", category: "image" };
++    const paidImage = {
++        name: "paid-image",
++        category: "image",
++        paid_only: true,
++    };
++    const freeText = { name: "openai/gpt-5.4-nano", category: "text" };
++    const fetch = vi.fn(async (_url: string) =>
++        Response.json([freeImage, paidImage, freeText]),
++    );
++    vi.stubGlobal("fetch", fetch);
++    const write = vi
++        .spyOn(process.stdout, "write")
++        .mockImplementation(() => true);
++    setOutputMode("json");
++
++    await modelsCommand.parseAsync(
++        ["image", "--type", "image", "--quest-credit"],
++        { from: "user" },
++    );
++
++    expect(String(fetch.mock.calls[0][0])).toMatch(/\/models\?query=image$/);
++    expect(JSON.parse(String(write.mock.calls[0][0]))).toEqual([freeImage]);
++
++    write.mockClear();
++    await modelsCommand.parseAsync(["--quest-credit"], { from: "user" });
++    expect(String(fetch.mock.calls[1][0])).toMatch(/\/models\?$/);
++    expect(JSON.parse(String(write.mock.calls[0][0]))).toEqual([
++        freeImage,
++        freeText,
++    ]);
++});
++
++it("--quest-credit keeps only quest models when combined with --voices", async () => {
++    const fetch = vi.fn(async (_url: string) =>
++        Response.json([
++            { name: "tts-free", category: "audio", voices: ["alloy"] },
++            {
++                name: "tts-paid",
++                category: "audio",
++                voices: ["alloy"],
++                paid_only: true,
++            },
++        ]),
++    );
++    vi.stubGlobal("fetch", fetch);
++    vi.spyOn(process.stdout, "write").mockImplementation(() => true);
++    setOutputMode("json");
++
++    await modelsCommand.parseAsync(
++        ["--type", "audio", "--voices", "--quest-credit"],
++        { from: "user" },
++    );
++    expect(fetch).toHaveBeenCalledTimes(1);
++    expect(String(fetch.mock.calls[0][0])).toMatch(/\/models\?$/);
++});
++
++it("--quest-credit narrows --stats to models quest credit can pay for", async () => {
++    const rows = [
++        {
++            model: "free-image",
++            event_type: "generate.image",
++            total_requests: 10,
++            is_rollup: true,
++        },
++        {
++            model: "paid-image",
++            event_type: "generate.image",
++            total_requests: 10,
++            is_rollup: true,
++        },
++    ];
++    const fetch = vi.fn(async (url: string) =>
++        String(url).includes("/models/status")
++            ? Response.json({ data: rows })
++            : Response.json([
++                  { name: "free-image", category: "image" },
++                  {
++                      name: "paid-image",
++                      category: "image",
++                      paid_only: true,
++                  },
++              ]),
++    );
++    vi.stubGlobal("fetch", fetch);
++    const write = vi
++        .spyOn(process.stdout, "write")
++        .mockImplementation(() => true);
++    setOutputMode("json");
++
++    await modelsCommand.parseAsync(["--stats", "--quest-credit"], {
++        from: "user",
++    });
++
++    expect(fetch.mock.calls.map(([url]) => String(url))).toContainEqual(
++        expect.stringMatching(/\/models\?reliability=all$/),
++    );
++    expect(JSON.parse(String(write.mock.calls[0][0]))).toEqual([rows[0]]);
++});
++
++it("--help documents --quest-credit", () => {
++    expect(modelsCommand.helpInformation()).toContain("--quest-credit");
++});
+diff --git a/packages/polli-cli/src/commands/models.ts b/packages/polli-cli/src/commands/models.ts
+index f5502ee..afa32b3 100644
+--- a/packages/polli-cli/src/commands/models.ts
++++ b/packages/polli-cli/src/commands/models.ts
+@@ -98,6 +98,10 @@ export const modelsCommand = new Command("models")
+         ).choices(["reliable", "all"]),
+     )
+     .option("--voices", "List each model's voices")
++    .option(
++        "--quest-credit",
++        "Only list models that quest credit can pay for (not paid-only)",
++    )
+     .option(
+         "--verbose",
+         "Show additional details (publisher, context length, pricing)",
+@@ -119,7 +123,8 @@ export const modelsCommand = new Command("models")
+             (await gen<ModelEntry[]>(`/models?${params}`)).filter(
+                 (m) =>
+                     (opts.type === "all" || m.category === opts.type) &&
+-                    (!opts.voices || m.voices?.length),
++                    (!opts.voices || m.voices?.length) &&
++                    (!opts.questCredit || !m.paid_only),
+             );
+ 
+         if (opts.stats) {
+@@ -139,7 +144,10 @@ export const modelsCommand = new Command("models")
+                 // Video and 3D share image events; category and search belong
+                 // to the catalog rather than the billing event type.
+                 const filtered =
+-                    opts.type !== "all" || params.size || opts.voices;
++                    opts.type !== "all" ||
++                    params.size ||
++                    opts.voices ||
++                    opts.questCredit;
+                 // /models leaves out community models that fail health
+                 // checks, and those are the ones stats are for.
+                 if (!opts.reliability) params.set("reliability", "all");
+diff --git a/packages/polli-cli/src/index.ts b/packages/polli-cli/src/index.ts
+index a09924a..bf624bc 100644
+--- a/packages/polli-cli/src/index.ts
++++ b/packages/polli-cli/src/index.ts
+@@ -5,6 +5,7 @@ import { Command } from "commander";
+ import { acpCommand } from "./commands/acp.js";
+ import { agentsCommand } from "./commands/agents.js";
+ import { authCommand, whoamiCommand } from "./commands/auth.js";
++import { completeCommand, completionCommand } from "./commands/completion.js";
+ import { docsCommand } from "./commands/docs.js";
+ import { earningsCommand } from "./commands/earnings.js";
+ import { createGenCommand } from "./commands/gen/index.js";
+@@ -58,7 +59,11 @@ program
+         }
+     })
+     .hook("postAction", (_command, action) => {
+-        if (action.name() !== "update") return notifyUpdate(pkg);
++        // Update checks must not delay or pollute completion output.
++        const name = action.name();
++        if (name === "update" || name === "__complete" || name === "completion")
++            return;
++        return notifyUpdate(pkg);
+     });
+ 
+ // Auth & account
+@@ -91,6 +96,8 @@ program.addCommand(uploadCommand);
+ program.addCommand(modelsCommand);
+ program.addCommand(mcpCommand);
+ program.addCommand(docsCommand);
++program.addCommand(completionCommand(program));
++program.addCommand(completeCommand(program));
+ 
+ // Self-update
+ program.addCommand(updateCommand);
+diff --git a/packages/polli-cli/src/lib/completion.test.ts b/packages/polli-cli/src/lib/completion.test.ts
+new file mode 100644
+index 0000000..4478733
+--- /dev/null
++++ b/packages/polli-cli/src/lib/completion.test.ts
+@@ -0,0 +1,400 @@
++import { execFileSync } from "node:child_process";
++import { Command } from "commander";
++import { afterEach, describe, expect, it, vi } from "vitest";
++import { completeCommand, completionCommand } from "../commands/completion.js";
++import { createGenCommand } from "../commands/gen/index.js";
++import { modelsCommand } from "../commands/models.js";
++import {
++    completeWords,
++    completionScript,
++    formatCompletion,
++    installLines,
++    modalityFor,
++    modelMatches,
++    modelNamesFor,
++    PLAIN_DIRECTIVE,
++    SUPPORTED_SHELLS,
++} from "./completion.js";
++import { setOutputMode } from "./output.js";
++
++const MODELS = [
++    { name: "black-forest-labs/flux.2-klein", category: "image" },
++    { name: "openai/gpt-image-1-mini", category: "image", paid_only: true },
++    { name: "openai/gpt-5.4-nano", category: "text" },
++    { name: "openai/gpt-6-luna", category: "text", paid_only: false },
++    { name: "mistralai/mistral-large-4", category: "text" },
++    { name: "openai/gpt-audio", category: "text" },
++    { name: "openai/tts-1", category: "audio" },
++    {
++        name: "openai/whisper-large-v3",
++        category: "audio",
++        supported_endpoints: ["/v1/audio/transcriptions"],
++    },
++    {
++        name: "microsoft/mai-transcribe-2.5",
++        category: "audio",
++        supported_endpoints: ["/v1/audio/transcriptions"],
++    },
++    { name: "alibaba/wan-2.7", category: "video" },
++    { name: "openai/text-embedding-3-small", category: "embedding" },
++    { name: "sandflow/sand3d-instant-v1", category: "3d" },
++];
++
++function buildTree() {
++    const program = new Command("polli")
++        .option("--json", "Output as JSON")
++        .option("--key <key>", "Override stored API key");
++    program.addCommand(createGenCommand());
++    program.addCommand(modelsCommand);
++    program.addCommand(completionCommand(program));
++    program.addCommand(completeCommand(program));
++    return program;
++}
++
++const tree = buildTree();
++const suggest = (words: string[], cword = words.length - 1, models = MODELS) =>
++    completeWords(tree, words, cword, { fetchModels: async () => models });
++
++afterEach(() => {
++    vi.restoreAllMocks();
++    vi.unstubAllGlobals();
++    setOutputMode("human");
++});
++
++describe("completeWords", () => {
++    it("lists top-level commands and hides the internal __complete", async () => {
++        const result = await suggest(["polli", ""]);
++        expect(result.directive).toBe(PLAIN_DIRECTIVE);
++        expect(result.suggestions).toEqual(["completion", "gen", "models"]);
++        expect(result.suggestions).not.toContain("__complete");
++    });
++
++    it("completes gen subcommands and filters by prefix", async () => {
++        expect((await suggest(["polli", "gen", "im"])).suggestions).toEqual([
++            "image",
++        ]);
++        expect((await suggest(["polli", "gen", ""])).suggestions).toEqual(
++            expect.arrayContaining([
++                "text",
++                "chat",
++                "image",
++                "audio",
++                "video",
++                "3d",
++                "embeddings",
++                "decide",
++                "transcribe",
++                "isolate",
++                "audio-stems",
++                "voice-change",
++            ]),
++        );
++    });
++
++    it("completes command aliases too", async () => {
++        expect((await suggest(["polli", "gen", "iso"])).suggestions).toContain(
++            "isolate",
++        );
++    });
++
++    it("completes long options and keeps global options on subcommands", async () => {
++        const models = await suggest(["polli", "models", "--"]);
++        expect(models.suggestions).toEqual(
++            expect.arrayContaining([
++                "--quest-credit",
++                "--type",
++                "--json",
++                "--key",
++                "--help",
++            ]),
++        );
++        const gen = await suggest(["polli", "gen", "image", "--"]);
++        expect(gen.suggestions).toEqual(
++            expect.arrayContaining(["--model", "--output", "--json", "--key"]),
++        );
++    });
++
++    it("drops a boolean switch that is already on the line but keeps value options", async () => {
++        const result = await suggest(["polli", "models", "--json", "--"]);
++        expect(result.suggestions).not.toContain("--json");
++        expect(result.suggestions).toContain("--key");
++        const typed = await suggest([
++            "polli",
++            "models",
++            "--type",
++            "image",
++            "--",
++        ]);
++        expect(typed.suggestions).toContain("--type");
++    });
++
++    it("completes fixed option values from the command tree", async () => {
++        const typeChoices = [
++            ...(modelsCommand.options.find((o) => o.long === "--type")
++                ?.argChoices ?? []),
++        ].sort((a, b) => a.localeCompare(b));
++        expect(typeChoices.length).toBeGreaterThanOrEqual(9);
++        const type = await suggest(["polli", "models", "--type", ""]);
++        expect(type.suggestions).toEqual(typeChoices);
++        expect(
++            (await suggest(["polli", "models", "--type", "im"])).suggestions,
++        ).toEqual(["image"]);
++        expect(
++            (await suggest(["polli", "models", "--source", "com"])).suggestions,
++        ).toEqual(["community"]);
++    });
++
++    it("completes --option=value inline", async () => {
++        expect(
++            (await suggest(["polli", "models", "--type=im"])).suggestions,
++        ).toEqual(["--type=image"]);
++        expect(
++            (await suggest(["polli", "gen", "image", "--model=flux"]))
++                .suggestions,
++        ).toEqual(["--model=black-forest-labs/flux.2-klein"]);
++    });
++
++    it("completes the shell argument of polli completion", async () => {
++        expect(
++            (await suggest(["polli", "completion", ""])).suggestions,
++        ).toEqual(["bash", "fish", "zsh"]);
++        expect(
++            (await suggest(["polli", "completion", "z"])).suggestions,
++        ).toEqual(["zsh"]);
++    });
++
++    it("completes live --model names by the gen command modality", async () => {
++        const image = await suggest(["polli", "gen", "image", "--model", ""]);
++        expect(image.suggestions).toEqual([
++            "black-forest-labs/flux.2-klein",
++            "openai/gpt-image-1-mini",
++        ]);
++        const text = await suggest(["polli", "gen", "text", "--model", ""]);
++        expect(text.suggestions).toEqual([
++            "mistralai/mistral-large-4",
++            "openai/gpt-5.4-nano",
++            "openai/gpt-6-luna",
++            "openai/gpt-audio",
++        ]);
++        const video = await suggest(["polli", "gen", "video", "--model", ""]);
++        expect(video.suggestions).toEqual(["alibaba/wan-2.7"]);
++        const embed = await suggest([
++            "polli",
++            "gen",
++            "embeddings",
++            "--model",
++            "",
++        ]);
++        expect(embed.suggestions).toEqual(["openai/text-embedding-3-small"]);
++    });
++
++    it("works after other options and after a value option has been used", async () => {
++        const result = await suggest([
++            "polli",
++            "gen",
++            "image",
++            "--json",
++            "--model",
++            "flux",
++        ]);
++        expect(result.suggestions).toEqual(["black-forest-labs/flux.2-klein"]);
++        const used = await suggest([
++            "polli",
++            "gen",
++            "image",
++            "--model",
++            "zimage",
++            "--output",
++            "",
++        ]);
++        expect(used.suggestions).toEqual([]);
++    });
++
++    it("matches the model name after the publisher slash", async () => {
++        expect(modelMatches("openai/gpt-5.4-nano", "gpt")).toBe(true);
++        expect(modelMatches("openai/gpt-5.4-nano", "openai")).toBe(true);
++        expect(modelMatches("openai/gpt-5.4-nano", "flux")).toBe(false);
++        const result = await suggest(["polli", "gen", "text", "--model=gpt-6"]);
++        expect(result.suggestions).toEqual(["--model=openai/gpt-6-luna"]);
++    });
++
++    it("offers speech-to-text models for gen transcribe and falls back to audio without endpoint data", async () => {
++        const stt = await suggest([
++            "polli",
++            "gen",
++            "transcribe",
++            "--model",
++            "",
++        ]);
++        expect(stt.suggestions).toEqual([
++            "microsoft/mai-transcribe-2.5",
++            "openai/whisper-large-v3",
++        ]);
++        expect(
++            modelNamesFor("transcribe", "audio", [
++                { name: "openai/tts-1", category: "audio" },
++            ]),
++        ).toEqual(["openai/tts-1"]);
++        expect(modelNamesFor("image", "image", [])).toEqual([]);
++    });
++
++    it("returns no suggestions when the catalog is offline, without throwing", async () => {
++        const result = await completeWords(
++            tree,
++            ["polli", "gen", "image", "--model", ""],
++            4,
++            {
++                fetchModels: async () => {
++                    throw new Error("offline");
++                },
++            },
++        );
++        expect(result).toEqual({ suggestions: [], directive: PLAIN_DIRECTIVE });
++    });
++
++    it("ignores an out-of-range cword by clamping to the words it has", async () => {
++        expect((await suggest(["polli", "gen", "im"], 9)).suggestions).toEqual([
++            "image",
++        ]);
++        expect((await suggest(["polli", ""], 9)).suggestions).toContain(
++            "models",
++        );
++    });
++
++    it("formats the protocol as one suggestion per line and a final directive", () => {
++        expect(
++            formatCompletion({ suggestions: ["a", "b"], directive: ":0" }),
++        ).toBe("a\nb\n:0");
++        expect(formatCompletion({ suggestions: [], directive: ":0" })).toBe(
++            ":0",
++        );
++    });
++
++    it("maps gen command names to model categories", () => {
++        expect(modalityFor(["gen", "image"])).toBe("image");
++        expect(modalityFor(["gen", "chat"])).toBe("text");
++        expect(modalityFor(["gen", "3d"])).toBe("3d");
++        expect(modalityFor(["gen", "embeddings"])).toBe("embedding");
++        expect(modalityFor(["models"])).toBeNull();
++    });
++});
++
++describe("command wiring", () => {
++    it("polli completion <shell> prints a script that passes a syntax check", () => {
++        for (const shell of SUPPORTED_SHELLS) {
++            const script = completionScript(shell);
++            expect(script).toContain("__complete");
++            if (shell === "bash") {
++                expect(script).toContain(
++                    "complete -o default -F _polli_completion polli",
++                );
++                expect(script).toContain(
++                    'cur="' + "$" + '{COMP_WORDS[COMP_CWORD]}"',
++                );
++                expect(() =>
++                    execFileSync("bash", ["-n"], { input: script }),
++                ).not.toThrow();
++            }
++            if (shell === "zsh") {
++                expect(script.startsWith("#compdef polli")).toBe(true);
++                expect(script).toContain("compdef _polli_completion polli");
++                expect(script).toContain("compadd --");
++            }
++            if (shell === "fish") {
++                expect(script).toContain(
++                    "complete -c polli -f -a '(__polli_complete)'",
++                );
++                expect(script).toContain("commandline -opc");
++                expect(script).toContain("commandline -ct");
++            }
++        }
++    });
++
++    it("polli completion --help shows an install line for each shell", () => {
++        const command = tree.commands.find((c) => c.name() === "completion");
++        let help = "";
++        command?.configureOutput({
++            writeOut: (str) => {
++                help += str;
++            },
++        });
++        command?.outputHelp();
++        expect(help).toContain("polli completion bash");
++        expect(help).toContain("polli completion zsh");
++        expect(help).toContain("polli completion fish");
++        expect(help).toContain("~/.config/fish/completions/polli.fish");
++        expect(installLines()).toContain("~/.bashrc");
++    });
++
++    it("polli completion bash writes the script to stdout", async () => {
++        const output: string[] = [];
++        vi.spyOn(process.stdout, "write").mockImplementation(
++            (chunk: string | Uint8Array) => {
++                output.push(String(chunk));
++                return true;
++            },
++        );
++        const program = new Command("polli");
++        const command = completionCommand(program);
++        program.addCommand(command);
++        await command.parseAsync(["bash"], { from: "user" });
++        expect(output.join("")).toContain(
++            "complete -o default -F _polli_completion polli",
++        );
++    });
++
++    it("polli __complete prints suggestions and the directive for words after --", async () => {
++        const output: string[] = [];
++        vi.spyOn(process.stdout, "write").mockImplementation(
++            (chunk: string | Uint8Array) => {
++                output.push(String(chunk));
++                return true;
++            },
++        );
++        const program = new Command("polli");
++        program.addCommand(createGenCommand());
++        program.addCommand(modelsCommand);
++        program.addCommand(completeCommand(program));
++        const command = program.commands.find((c) => c.name() === "__complete");
++        expect(command).toBeDefined();
++        await command?.parseAsync(
++            ["3", "--", "polli", "models", "--type", ""],
++            { from: "user" },
++        );
++        const typeChoices = [
++            ...(modelsCommand.options.find((o) => o.long === "--type")
++                ?.argChoices ?? []),
++        ].sort((a, b) => a.localeCompare(b));
++        expect(output.join("").trim().split("\n")).toEqual([
++            ...typeChoices,
++            ":0",
++        ]);
++    });
++
++    it("polli __complete completes live model names through the API", async () => {
++        const fetchMock = vi.fn(async (_input: RequestInfo | URL) =>
++            Response.json(MODELS),
++        );
++        vi.stubGlobal("fetch", fetchMock);
++        const output: string[] = [];
++        vi.spyOn(process.stdout, "write").mockImplementation(
++            (chunk: string | Uint8Array) => {
++                output.push(String(chunk));
++                return true;
++            },
++        );
++        const program = new Command("polli");
++        program.addCommand(createGenCommand());
++        program.addCommand(completeCommand(program));
++        const command = program.commands.find((c) => c.name() === "__complete");
++        await command?.parseAsync(
++            ["5", "--", "polli", "gen", "text", "--model", "gpt-6"],
++            { from: "user" },
++        );
++        expect(String(fetchMock.mock.calls[0]?.[0])).toMatch(/\/models/);
++        expect(output.join("").trim().split("\n")).toEqual([
++            "openai/gpt-6-luna",
++            ":0",
++        ]);
++    });
++});
+diff --git a/packages/polli-cli/src/lib/completion.ts b/packages/polli-cli/src/lib/completion.ts
+new file mode 100644
+index 0000000..24e757b
+--- /dev/null
++++ b/packages/polli-cli/src/lib/completion.ts
+@@ -0,0 +1,436 @@
++import type { Command, Option } from "commander";
++import { gen } from "./api.js";
++
++/**
++ * Completion engine for the polli CLI.
++ *
++ * The shell scripts printed by `polli completion <shell>` stay tiny: they
++ * forward the words typed so far to `polli __complete` and read back one
++ * suggestion per line plus a final directive line (`:0` plain, `:4` no space
++ * after the match). All logic lives here, so completions follow the live
++ * command tree and live model list after every upgrade without reinstalling
++ * the script.
++ */
++
++export interface ModelInfo {
++    name: string;
++    category?: string;
++    paid_only?: boolean;
++    supported_endpoints?: string[];
++}
++
++export interface CompleteOptions {
++    /** Fetch the live model catalog. Defaults to GET /models on the Pollinations API. */
++    fetchModels?: () => Promise<ModelInfo[]>;
++}
++
++export const NOSPACE_DIRECTIVE = ":4";
++export const PLAIN_DIRECTIVE = ":0";
++
++/** Command names under `gen`, mapped to the model category their --model uses. */
++const GEN_MODALITY: Record<string, string> = {
++    text: "text",
++    chat: "text",
++    image: "image",
++    audio: "audio",
++    video: "video",
++    "3d": "3d",
++    embeddings: "embedding",
++    decide: "decision",
++    transcribe: "audio",
++    "audio-isolate": "audio",
++    isolate: "audio",
++    "audio-stems": "audio",
++    "audio-voice-change": "audio",
++    "voice-change": "audio",
++};
++
++function isHidden(command: Command): boolean {
++    return (command as unknown as { _hidden?: boolean })._hidden === true;
++}
++
++function findOption(command: Command, name: string): Option | undefined {
++    return command.options.find(
++        (option) => option.long === name || option.short === name,
++    );
++}
++
++function findOptionAnywhere(
++    root: Command,
++    command: Command,
++    name: string,
++): Option | undefined {
++    return findOption(command, name) ?? findOption(root, name);
++}
++
++/** True for the gen command whose --model takes speech-to-text models. */
++export function isTranscribeCommand(commandName: string): boolean {
++    return commandName === "transcribe";
++}
++
++/** The model category for `--model` on a command path such as ["gen", "image"]. */
++export function modalityFor(path: readonly string[]): string | null {
++    if (path.length < 2) return null;
++    return GEN_MODALITY[path[path.length - 1]] ?? null;
++}
++
++/** Model names that fit a gen command, in catalog order. */
++export function modelNamesFor(
++    commandName: string,
++    modality: string,
++    models: readonly ModelInfo[],
++): string[] {
++    const byCategory = models.filter(
++        (model) =>
++            typeof model.name === "string" &&
++            model.name.length > 0 &&
++            model.category === modality,
++    );
++    if (isTranscribeCommand(commandName)) {
++        const stt = byCategory.filter((model) =>
++            model.supported_endpoints?.includes("/v1/audio/transcriptions"),
++        );
++        // Older catalog responses omit supported_endpoints; then any audio
++        // model is a better hint than nothing.
++        if (stt.length > 0) return stt.map((model) => model.name);
++    }
++    return byCategory.map((model) => model.name);
++}
++
++/** Match a full model id or just its name after the publisher slash (`gpt` -> `openai/gpt-...`). */
++export function modelMatches(name: string, prefix: string): boolean {
++    if (name.startsWith(prefix)) return true;
++    if (prefix.length === 0) return true;
++    const slash = name.indexOf("/");
++    return slash >= 0 && name.slice(slash + 1).startsWith(prefix);
++}
++
++function uniqueSorted(values: string[]): string[] {
++    return [...new Set(values)].sort((a, b) => a.localeCompare(b));
++}
++
++interface ResolvedContext {
++    command: Command;
++    path: string[];
++    /** Option whose value is the current word (set when the previous word expects one). */
++    valueOption: Option | null;
++    usedOptions: Set<string>;
++}
++
++function resolveContext(
++    root: Command,
++    words: readonly string[],
++    cword: number,
++): ResolvedContext {
++    let command = root;
++    const path: string[] = [];
++    const usedOptions = new Set<string>();
++    let pendingValue: Option | null = null;
++    let valueOption: Option | null = null;
++
++    for (let index = 1; index < cword; index += 1) {
++        const token = words[index];
++        if (valueOption) {
++            valueOption = null;
++            continue;
++        }
++        if (pendingValue) {
++            pendingValue = null;
++            continue;
++        }
++        if (token === undefined) continue;
++        if (token === "--") break;
++        if (token.startsWith("-") && token !== "-") {
++            const eq = token.indexOf("=");
++            const name = eq >= 0 ? token.slice(0, eq) : token;
++            const option = findOptionAnywhere(root, command, name);
++            if (option) usedOptions.add(option.long ?? option.short ?? name);
++            if (
++                option &&
++                (option.required || option.optional) &&
++                eq < 0 &&
++                index + 1 === cword
++            ) {
++                // The word being completed is this option's value.
++                valueOption = option;
++            }
++            continue;
++        }
++        const subcommand = command.commands.find(
++            (candidate) =>
++                candidate.name() === token ||
++                candidate.aliases().includes(token),
++        );
++        if (subcommand) {
++            command = subcommand;
++            path.push(subcommand.name());
++        }
++    }
++
++    return { command, path, valueOption, usedOptions };
++}
++
++async function fetchModelNames(options: CompleteOptions): Promise<ModelInfo[]> {
++    const fetcher =
++        options.fetchModels ??
++        (() =>
++            gen<ModelInfo[]>("/models").then((models) =>
++                Array.isArray(models) ? models : [],
++            ));
++    try {
++        const models = await fetcher();
++        return Array.isArray(models) ? models : [];
++    } catch {
++        // Completions must never break the prompt when offline or slow.
++        return [];
++    }
++}
++
++async function optionValues(
++    option: Option,
++    context: ResolvedContext,
++    prefix: string,
++    options: CompleteOptions,
++): Promise<string[]> {
++    if (option.argChoices?.length) {
++        return option.argChoices.filter((choice) => choice.startsWith(prefix));
++    }
++    if (option.long === "--model") {
++        const modality = modalityFor(context.path);
++        if (!modality) return [];
++        const models = await fetchModelNames(options);
++        return modelNamesFor(context.command.name(), modality, models).filter(
++            (name) => modelMatches(name, prefix),
++        );
++    }
++    return [];
++}
++
++function commandSuggestions(command: Command, prefix: string): string[] {
++    return uniqueSorted(
++        command.commands
++            .filter((candidate) => !isHidden(candidate))
++            .flatMap((candidate) => [candidate.name(), ...candidate.aliases()])
++            .filter((name) => name.startsWith(prefix)),
++    );
++}
++
++function argumentSuggestions(command: Command, prefix: string): string[] {
++    const argument = command.registeredArguments[0];
++    if (!argument?.argChoices?.length) return [];
++    return argument.argChoices.filter((choice) => choice.startsWith(prefix));
++}
++
++function optionSuggestions(
++    root: Command,
++    context: ResolvedContext,
++    prefix: string,
++): string[] {
++    const all = [
++        ...context.command.options,
++        ...(context.command === root ? [] : root.options),
++    ].filter(
++        (option) =>
++            !(option as unknown as { hidden?: boolean }).hidden &&
++            option.long !== undefined &&
++            option.long.startsWith(prefix),
++    );
++    const names = all
++        .map((option) => option.long ?? "")
++        .filter(
++            (name) =>
++                name.length > 0 &&
++                name.startsWith(prefix) &&
++                !isUsedBoolean(root, context, name),
++        );
++    const suggestions = [...names];
++    if ("--help".startsWith(prefix)) suggestions.push("--help");
++    if ("-h".startsWith(prefix)) suggestions.push("-h");
++    return uniqueSorted(suggestions);
++}
++
++function isUsedBoolean(
++    root: Command,
++    context: ResolvedContext,
++    name: string,
++): boolean {
++    const option = findOptionAnywhere(root, context.command, name);
++    if (!option) return false;
++    // Boolean switches have no reason to appear twice. Value options can
++    // repeat (for example --image, --model), so keep them.
++    if (option.required || option.optional) return false;
++    return context.usedOptions.has(option.long ?? option.short ?? name);
++}
++
++export interface CompletionResult {
++    suggestions: string[];
++    /** `:0` = plain completion, `:4` = do not append a space. */
++    directive: string;
++}
++
++/**
++ * Suggest completions for the word at `cword` in `words` (word 0 is `polli`).
++ * Pure apart from the optional live model fetch.
++ */
++export async function completeWords(
++    root: Command,
++    words: readonly string[],
++    cword: number,
++    options: CompleteOptions = {},
++): Promise<CompletionResult> {
++    const index =
++        Number.isInteger(cword) && cword >= 0
++            ? Math.min(cword, Math.max(words.length - 1, 0))
++            : words.length - 1;
++    const context = resolveContext(root, words, index);
++    const current = words[index] ?? "";
++    let suggestions: string[] = [];
++
++    const inline = /^(--?[^=]+)=(.*)$/.exec(current);
++    if (inline) {
++        const option = findOptionAnywhere(root, context.command, inline[1]);
++        if (option) {
++            const values = await optionValues(
++                option,
++                context,
++                inline[2],
++                options,
++            );
++            suggestions = values.map((value) => `${inline[1]}=${value}`);
++        }
++    } else if (context.valueOption) {
++        suggestions = await optionValues(
++            context.valueOption,
++            context,
++            current,
++            options,
++        );
++    } else if (current.startsWith("-")) {
++        suggestions = optionSuggestions(root, context, current);
++    } else {
++        const commands = commandSuggestions(context.command, current);
++        const args = argumentSuggestions(context.command, current);
++        suggestions = [...commands, ...args];
++    }
++
++    return {
++        suggestions: uniqueSorted(suggestions),
++        directive: PLAIN_DIRECTIVE,
++    };
++}
++
++/** Render the `polli __complete` protocol: one suggestion per line, then `:0`. */
++export function formatCompletion(result: CompletionResult): string {
++    return [...result.suggestions, result.directive].join("\n");
++}
++
++export type SupportedShell = "bash" | "zsh" | "fish";
++export const SUPPORTED_SHELLS: readonly SupportedShell[] = [
++    "bash",
++    "zsh",
++    "fish",
++];
++
++/** Install lines shown under `polli completion --help`. */
++export function installLines(): string {
++    return [
++        "Install tab completion:",
++        "  bash:  echo 'source <(polli completion bash)' >> ~/.bashrc && source ~/.bashrc",
++        "  zsh:   echo 'source <(polli completion zsh)' >> ~/.zshrc && source ~/.zshrc",
++        '  zsh (fpath):  polli completion zsh > "' +
++            "$" +
++            '{fpath[1]}/_polli"   # then restart zsh',
++        "  fish:  polli completion fish > ~/.config/fish/completions/polli.fish",
++        "  The scripts call `polli __complete` on every Tab, so commands, options",
++        "  and live model names stay current after `polli` upgrades.",
++    ].join("\n");
++}
++
++/** The completion script for a shell. Each script forwards words to `polli __complete`. */
++export function completionScript(shell: SupportedShell): string {
++    if (shell === "bash") {
++        return `# polli bash completion
++# Install: echo 'source <(polli completion bash)' >> ~/.bashrc
++
++_polli_completion() {
++    local cur cword out line directive
++    local -a lines
++    COMPREPLY=()
++    cur="\${COMP_WORDS[COMP_CWORD]}"
++    cword=\${COMP_CWORD}
++    out=$(command polli __complete "\${cword}" -- "\${COMP_WORDS[@]:0:\${cword}}" "\${cur}" 2>/dev/null) || return 0
++    lines=()
++    while IFS= read -r line; do
++        lines+=("\${line}")
++    done <<< "\${out}"
++    if [ "\${#lines[@]}" -lt 2 ]; then
++        return 0
++    fi
++    directive="\${lines[\${#lines[@]}-1]}"
++    unset 'lines[\${#lines[@]}-1]'
++    COMPREPLY=("\${lines[@]}")
++    if [ "\${directive}" = ":4" ]; then
++        compopt -o nospace 2>/dev/null || true
++    fi
++    return 0
++}
++
++complete -o default -F _polli_completion polli
++`;
++    }
++    if (shell === "zsh") {
++        return `#compdef polli
++# polli zsh completion
++# Install: echo 'source <(polli completion zsh)' >> ~/.zshrc
++#    or:  polli completion zsh > "\${fpath[1]}/_polli"   (then restart zsh)
++
++_polli_completion() {
++    local -a lines
++    local directive
++    lines=("\${(@f)$(command polli __complete $((CURRENT - 1)) -- "\${words[@]}" 2>/dev/null)}")
++    directive="\${lines[-1]}"
++    if [[ "\${directive}" != ":0" && "\${directive}" != ":4" ]]; then
++        return 1
++    fi
++    lines[-1]=()
++    if (( \${#lines} == 0 )); then
++        return 1
++    fi
++    if [[ "\${directive}" == ":4" ]]; then
++        compadd -S '' -- "\${lines[@]}"
++    else
++        compadd -- "\${lines[@]}"
++    fi
++}
++
++if [[ -n "\${ZSH_VERSION:-}" ]]; then
++    if (( \${+functions[compdef]} )); then
++        compdef _polli_completion polli 2>/dev/null || true
++    fi
++fi
++`;
++    }
++    return `# polli fish completion
++# Install: polli completion fish > ~/.config/fish/completions/polli.fish
++
++function __polli_complete
++    set -l tokens (commandline -opc)
++    set -l cur (commandline -ct)
++    set -l out (command polli __complete (count $tokens) -- $tokens "$cur" 2>/dev/null)
++    set -l lines (string split \\n -- $out)
++    if test (count $lines) -lt 2
++        return 0
++    end
++    set -l directive $lines[-1]
++    if test "$directive" != ":0" -a "$directive" != ":4"
++        return 0
++    end
++    set -e lines[-1]
++    for line in $lines
++        printf '%s\\n' $line
++    end
++end
++
++complete -c polli -f -a '(__polli_complete)'
++`;
++}

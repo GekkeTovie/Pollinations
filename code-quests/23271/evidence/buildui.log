@@ -1,0 +1,156 @@
+
+> pollinations.ai@1.0.0 build:ui
+> npm run build --prefix ../packages/sdk && npm run build --prefix ../packages/ui
+
+
+> @pollinations/sdk@5.1.0-alpha.57 build
+> tsup
+
+CLI Building entry: src/index.ts
+CLI Using tsconfig: tsconfig.json
+CLI tsup v9.0.0
+CLI Using tsup config: /tmp/q23271/repo/packages/sdk/tsup.config.ts
+CLI Building entry: src/index.ts, src/react/index.ts
+CLI Using tsconfig: tsconfig.json
+CLI tsup v9.0.0
+CLI Using tsup config: /tmp/q23271/repo/packages/sdk/tsup.config.ts
+CLI Target: es2022
+CLI Target: es2022
+IIFE Build start
+CLI Cleaning output folder
+ESM Build start
+CJS Build start
+IIFE dist/index.browser.min.js     36.85 KB
+IIFE dist/index.browser.min.js.map 242.61 KB
+IIFE ⚡️ Build success in 75ms
+ESM dist/index.js           77.57 KB
+ESM dist/react/index.js     101.22 KB
+ESM dist/index.js.map       228.27 KB
+ESM dist/react/index.js.map 277.07 KB
+ESM ⚡️ Build success in 108ms
+CJS dist/index.cjs           80.27 KB
+CJS dist/react/index.cjs     103.96 KB
+CJS dist/index.cjs.map       233.70 KB
+CJS dist/react/index.cjs.map 278.04 KB
+CJS ⚡️ Build success in 170ms
+DTS Build start
+DTS ⚡️ Build success in 2709ms
+DTS dist/index.d.ts              35.23 KB
+DTS dist/react/index.d.ts        10.51 KB
+DTS dist/realtime-DrSIGhXV.d.ts  53.51 KB
+DTS dist/index.d.cts             35.23 KB
+DTS dist/react/index.d.cts       10.51 KB
+DTS dist/realtime-DrSIGhXV.d.cts 53.51 KB
+
+> @pollinations/ui@0.1.0-alpha.64 build
+> npm run build:palette && npm run build:js && npm run build:css && npm run build:fonts && npm run build:brand && npm run build:licenses
+
+
+> @pollinations/ui@0.1.0-alpha.64 build:palette
+> node scripts/gen-theme-palette.mjs
+
+wrote /tmp/q23271/repo/packages/ui/src/theme-palette.json
+
+> @pollinations/ui@0.1.0-alpha.64 build:js
+> tsup
+
+CLI Building entry: {"index":"src/index.ts","auth/index":"src/modules/auth/index.ts","auth/sdk":"src/modules/auth/sdk.ts","app-user-menu/sdk":"src/modules/app-user-menu/sdk.ts","gen/index":"src/modules/gen/index.ts","wallet/index":"src/modules/wallet/index.ts","markdown":"src/markdown.ts"}
+CLI Using tsconfig: tsconfig.json
+CLI Building entry: {"index":"src/index.ts"}
+CLI Using tsconfig: tsconfig.json
+CLI Building entry: {"connect":"src/browser/connect.tsx"}
+CLI Using tsconfig: tsconfig.json
+CLI tsup v9.0.0
+CLI Using tsup config: /tmp/q23271/repo/packages/ui/tsup.config.ts
+CLI tsup v9.0.0
+CLI Using tsup config: /tmp/q23271/repo/packages/ui/tsup.config.ts
+CLI tsup v9.0.0
+CLI Using tsup config: /tmp/q23271/repo/packages/ui/tsup.config.ts
+CLI Target: es2022
+CLI Target: es2022
+IIFE Build start
+CLI Target: es2022
+IIFE Build start
+CLI Cleaning output folder
+ESM Build start
+IIFE dist/index.browser.min.js     324.21 KB
+IIFE dist/index.browser.min.js.map 1.23 MB
+IIFE ⚡️ Build success in 351ms
+IIFE dist/connect.js     405.61 KB
+IIFE dist/connect.js.map 1.84 MB
+IIFE ⚡️ Build success in 509ms
+DTS Build start
+ESM dist/index.js                 129.08 KB
+ESM dist/auth/index.js            14.90 KB
+ESM dist/chunk-WNL3T6RK.js        16.08 KB
+ESM dist/auth/sdk.js              3.48 KB
+ESM dist/chunk-VZMDFFYB.js        48.67 KB
+ESM dist/app-user-menu/sdk.js     8.06 KB
+ESM dist/gen/index.js             140.20 KB
+ESM dist/chunk-YEW4AGBQ.js        4.87 KB
+ESM dist/chunk-Q2YZ4BWV.js        2.98 KB
+ESM dist/chunk-ICTBZSIG.js        2.48 KB
+ESM dist/wallet/index.js          1.03 KB
+ESM dist/chunk-22PPB4OB.js        8.70 KB
+ESM dist/markdown.js              7.70 KB
+ESM dist/chunk-U5UFBSJ7.js        5.45 KB
+ESM dist/chunk-A3YCVXH5.js        1.53 KB
+ESM dist/chunk-TGWRDOZK.js        2.01 KB
+ESM dist/chunk-N4N75IBL.js        5.24 KB
+ESM dist/chunk-VYRBB3FQ.js        8.71 KB
+ESM dist/chunk-ZUTPYYNE.js        1.32 KB
+ESM dist/chunk-XEVHLQTY.js        40.57 KB
+ESM dist/index.js.map             249.47 KB
+ESM dist/auth/index.js.map        28.57 KB
+ESM dist/chunk-WNL3T6RK.js.map    32.34 KB
+ESM dist/auth/sdk.js.map          6.60 KB
+ESM dist/chunk-VZMDFFYB.js.map    15.08 KB
+ESM dist/app-user-menu/sdk.js.map 14.46 KB
+ESM dist/gen/index.js.map         28.81 KB
+ESM dist/chunk-YEW4AGBQ.js.map    11.08 KB
+ESM dist/chunk-Q2YZ4BWV.js.map    6.14 KB
+ESM dist/chunk-ICTBZSIG.js.map    5.41 KB
+ESM dist/wallet/index.js.map      1.22 KB
+ESM dist/chunk-22PPB4OB.js.map    17.26 KB
+ESM dist/markdown.js.map          14.59 KB
+ESM dist/chunk-U5UFBSJ7.js.map    11.38 KB
+ESM dist/chunk-A3YCVXH5.js.map    2.93 KB
+ESM dist/chunk-TGWRDOZK.js.map    4.62 KB
+ESM dist/chunk-N4N75IBL.js.map    11.40 KB
+ESM dist/chunk-VYRBB3FQ.js.map    17.76 KB
+ESM dist/chunk-ZUTPYYNE.js.map    3.45 KB
+ESM dist/chunk-XEVHLQTY.js.map    47.32 KB
+ESM ⚡️ Build success in 624ms
+[plugin dts] Entry "index.d.ts" still references private shared type exports with no public re-export: NoRawBusyProps, TileModality. rollup-plugin-dts will not invent new public exports for these types. Re-export them from a public entry to avoid downstream TS2742 errors.
+[plugin dts] Entry "wallet/index.d.ts" still references private shared type exports with no public re-export: ChipProps. rollup-plugin-dts will not invent new public exports for these types. Re-export them from a public entry to avoid downstream TS2742 errors.
+DTS ⚡️ Build success in 8105ms
+DTS dist/index.d.ts             48.88 KB
+DTS dist/markdown.d.ts          869.00 B
+DTS dist/app-user-menu/sdk.d.ts 1.46 KB
+DTS dist/auth/index.d.ts        5.07 KB
+DTS dist/auth/sdk.d.ts          1.66 KB
+DTS dist/gen/index.d.ts         5.15 KB
+DTS dist/wallet/index.d.ts      2.60 KB
+DTS dist/Dialog-Dz74aA84.d.ts   2.94 KB
+DTS dist/Button-DEuuwtgP.d.ts   2.20 KB
+DTS dist/index-DzTTHwzv.d.ts    8.58 KB
+DTS dist/Chip-4cc4bI4W.d.ts     722.00 B
+
+> @pollinations/ui@0.1.0-alpha.64 build:css
+> tailwindcss -i src/styles/index.css -o dist/styles.css --minify && node -e "const fs=require('fs');fs.cpSync('src/styles/theme.css','dist/theme.css');fs.writeFileSync('dist/app.css',fs.readFileSync('src/styles/app.css','utf8').replaceAll('@pollinations/ui/styles.css','./styles.css'))"
+
+≈ tailwindcss v4.3.5
+
+Done in 164ms
+
+> @pollinations/ui@0.1.0-alpha.64 build:fonts
+> node -e "require('fs').cpSync('src/fonts','dist/fonts',{recursive:true})"
+
+
+> @pollinations/ui@0.1.0-alpha.64 build:brand
+> node -e "require('fs').cpSync('src/brand','dist/brand',{recursive:true})"
+
+
+> @pollinations/ui@0.1.0-alpha.64 build:licenses
+> node -e "require('fs').cpSync('src/licenses','dist/licenses',{recursive:true})"
+

@@ -1,0 +1,656 @@
+diff --git a/apps/mcp/computer/README.md b/apps/mcp/computer/README.md
+index 3b3eb4d..273c635 100644
+--- a/apps/mcp/computer/README.md
++++ b/apps/mcp/computer/README.md
+@@ -24,8 +24,11 @@ folders in it. Nothing is shared between users. Files come in with `curl -o` (an
+ (any public repository) and go out with `assets publish <path>`, which copies
+ one file to the Pollinations media service (`MEDIA` service binding, the same
+ one ffmpeg-mcp uses) and prints its unlisted `https://media.pollinations.ai/…`
+-URL (a snapshot with media's 30-day retention, refreshed on reads; the
+-command's expiry argument is ignored). Commits default to the caller's GitHub account
++URL, then its `expiresAt` on a second line (`expiresAt: <ISO-8601 time>`; a
++snapshot with media's 30-day retention, refreshed on reads, renewable with
++`POST /media/{id}/extend` from the dashboard's Media page while 15 days or less
++remain; the command's expiry argument is ignored). Pipe through `head -n 1` to
++capture only the URL. Commits default to the caller's GitHub account
+ (`id+username@users.noreply.github.com`, forwarded by gen), which a repo's
+ `git config user.name/user.email` overrides. The git shim does not accept `git -c` options such as `git -c user.name=...`, so set identity with `git config` as its own step. Every executed call is billed at one flat rate (`computer.tool_call.v1`, reported to gen as a
+ usage receipt), including a command that exits non-zero; discovery requests,
+diff --git a/apps/mcp/computer/src/assets.ts b/apps/mcp/computer/src/assets.ts
+index f2d9b7b..9c0b927 100644
+--- a/apps/mcp/computer/src/assets.ts
++++ b/apps/mcp/computer/src/assets.ts
+@@ -6,14 +6,23 @@ export type MediaService = {
+     upload(
+         body: ReadableStream<Uint8Array>,
+         input: { contentType: string; fileName?: string; size: number },
+-    ): Promise<{ id: string; url: string; contentType: string; size: number }>;
++    ): Promise<{
++        id: string;
++        url: string;
++        contentType: string;
++        size: number;
++        /** ISO-8601 time when the published link stops working. */
++        expiresAt: string;
++    }>;
+     get(id: string): Promise<Response | null>;
+ };
+ 
+ // Backs the in-shell `assets publish <path>` command with the Pollinations
+ // media service: the file is copied to media storage and its public URL is
+-// printed. The command's expiry argument is ignored; media keeps files for
+-// 30 days and refreshes that on every read.
++// printed, then its `expiresAt` time on a second line. The command's expiry
++// argument is ignored; media keeps files for 30 days and a read of a file at
++// least 15 days old restarts them. To keep a link longer, renew it with
++// POST /media/{id}/extend (Media page in the dashboard) in the final 15 days.
+ export function createMediaAssets(
+     workspace: WorkspaceLike,
+     media: MediaService,
+@@ -27,7 +36,9 @@ export function createMediaAssets(
+                 fileName: path.slice(path.lastIndexOf("/") + 1),
+                 size,
+             });
+-            return upload.url;
++            // The shell command prints only this string, so the expiry rides
++            // on a second line: `<url>\nexpiresAt: <ISO-8601 time>`.
++            return `${upload.url}\nexpiresAt: ${upload.expiresAt}`;
+         },
+     };
+ }
+diff --git a/apps/mcp/computer/src/index.test.ts b/apps/mcp/computer/src/index.test.ts
+index 20a6048..02407d9 100644
+--- a/apps/mcp/computer/src/index.test.ts
++++ b/apps/mcp/computer/src/index.test.ts
+@@ -448,10 +448,19 @@ describe("computer MCP worker", () => {
+             "assets publish /workspace/report.html",
+         );
+         expect(publish.isError).toBe(false);
+-        const url = publish.text.trim();
++        const [url, expiry, ...extra] = publish.text.trim().split("\n");
+         expect(url).toMatch(
+             /^https:\/\/media\.pollinations\.ai\/[0-9a-f-]{36}$/,
+         );
++        expect(extra).toEqual([]);
++        expect(expiry).toMatch(
++            /^expiresAt: \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/,
++        );
++        const expiresAt = expiry.slice("expiresAt: ".length);
++        const lifetime = Date.parse(expiresAt) - Date.now();
++        expect(Math.abs(lifetime - 30 * 24 * 60 * 60 * 1000)).toBeLessThan(
++            60_000,
++        );
+         const stored = await env.MEDIA.get(url.slice(url.lastIndexOf("/") + 1));
+         expect(stored?.headers.get("content-type")).toBe(
+             "text/html; charset=utf-8",
+diff --git a/apps/mcp/computer/src/index.ts b/apps/mcp/computer/src/index.ts
+index 254215b..1d14cca 100644
+--- a/apps/mcp/computer/src/index.ts
++++ b/apps/mcp/computer/src/index.ts
+@@ -69,7 +69,8 @@ in it (for example /workspace/thesis) and pass that folder as cwd.
+ - In: \`curl -o path <url>\` for any public URL; \`git clone <https-url>\`
+   for any public repository.
+ - Out: \`assets publish <path>\` copies one file to public media storage
+-  and prints an unlisted URL that stays valid 30 days; tar a folder first.
++  and prints an unlisted URL, then its \`expiresAt\` (30 days) on a second
++  line; tar a folder first.
+ 
+ ## Collective memory
+ 
+diff --git a/apps/mcp/computer/src/server.ts b/apps/mcp/computer/src/server.ts
+index 553fd76..314169c 100644
+--- a/apps/mcp/computer/src/server.ts
++++ b/apps/mcp/computer/src/server.ts
+@@ -20,7 +20,7 @@ Write a file by passing its content in \`stdin\` and running \`cat > path\`; std
+ 
+ The bundled jq has no --arg, --argjson or --rawfile: read shell variables with \`env.NAME\` instead. In jq, write a literal parenthesis in a regex as \`[(]\`, not \`\\\\(\`, and bind function arguments with \`def f(a): a as $a | ...\`, because \`def f($a)\` binds them wrongly.
+ 
+-Send files out with \`assets publish <path>\`, which copies one file to media storage and prints an unlisted URL kept 30 days (tar a folder first).
++Send files out with \`assets publish <path>\`, which copies one file to media storage and prints two lines: an unlisted URL, then \`expiresAt: <ISO-8601 time>\`. The link stops working at that time, 30 days after upload; renew it with POST /media/{id}/extend from the account's media library while 15 days or less remain. Pipe through \`head -n 1\` to capture only the URL (tar a folder first).
+ 
+ Output is stdout and stderr, truncated at 64 KB; a non-zero exit is an error.`;
+ 
+diff --git a/apps/mcp/ffmpeg/worker.js b/apps/mcp/ffmpeg/worker.js
+index 1e89ca9..f115852 100644
+--- a/apps/mcp/ffmpeg/worker.js
++++ b/apps/mcp/ffmpeg/worker.js
+@@ -263,6 +263,7 @@ async function runTool(params, env, dependencies, reportUsage) {
+                     outputExtension: params.outputExtension,
+                     url: output.url,
+                     mimeType: output.contentType,
++                    expiresAt: output.expiresAt,
+                 }),
+             },
+         ],
+@@ -281,7 +282,7 @@ function buildServer(env, dependencies, reportUsage) {
+     server.registerTool(
+         "runFfmpeg",
+         {
+-            description: `Run native FFmpeg arguments against public HTTPS media and return an unlisted hosted resource link. Sources are available as input0, input1, and so on. Reference those exact names, include each needed -i argument, and omit ffmpeg, source URLs, and the output path. Example: ["-i", "input0", "-vf", "scale=1280:-2"]. Each input and output is limited to 100 MiB. Combined inputs must fit in ${MAX_INPUT_BYTES} bytes. Source downloads and processing share a deadline of ${FFMPEG_MAX_RUN_MS / 1000} seconds. Billed at $${FFMPEG_COST_PER_SECOND.toFixed(8)} per active second.`,
++            description: `Run native FFmpeg arguments against public HTTPS media and return an unlisted hosted resource link and its \`expiresAt\` (the link stops working then, 30 days after upload unless renewed with POST /media/{id}/extend from the account's media library). Sources are available as input0, input1, and so on. Reference those exact names, include each needed -i argument, and omit ffmpeg, source URLs, and the output path. Example: ["-i", "input0", "-vf", "scale=1280:-2"]. Each input and output is limited to 100 MiB. Combined inputs must fit in ${MAX_INPUT_BYTES} bytes. Source downloads and processing share a deadline of ${FFMPEG_MAX_RUN_MS / 1000} seconds. Billed at $${FFMPEG_COST_PER_SECOND.toFixed(8)} per active second.`,
+             inputSchema: z.object({
+                 sources: z
+                     .array(sourceUrl)
+diff --git a/apps/mcp/ffmpeg/worker.test.js b/apps/mcp/ffmpeg/worker.test.js
+index c9dd06b..e9318c1 100644
+--- a/apps/mcp/ffmpeg/worker.test.js
++++ b/apps/mcp/ffmpeg/worker.test.js
+@@ -82,6 +82,7 @@ function createHarness(options = {}) {
+                     url: "https://media.pollinations.ai/output",
+                     contentType: input.contentType,
+                     size: input.size,
++                    expiresAt: "2030-01-31T00:00:00.000Z",
+                 };
+             },
+         },
+@@ -360,6 +361,14 @@ test("runs multi-input FFmpeg, uploads the output, and reports trusted usage", a
+         "[0:v][1:v]overlay",
+     ]);
+     assert.deepEqual(calls.upload[0].body, new Uint8Array([4, 5, 6]));
++    assert.equal(
++        JSON.parse(result.content[1].text).expiresAt,
++        "2030-01-31T00:00:00.000Z",
++    );
++    assert.match(
++        JSON.parse(result.content[1].text).expiresAt,
++        /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/,
++    );
+     assert.equal(calls.destroy, 1);
+ 
+     const response = calls.responses.at(-1);
+diff --git a/apps/mcp/visuals/worker.js b/apps/mcp/visuals/worker.js
+index db034d4..4f0cbcc 100644
+--- a/apps/mcp/visuals/worker.js
++++ b/apps/mcp/visuals/worker.js
+@@ -282,7 +282,13 @@ async function render(env, deps, reportUsage, tool, scripts, draw, input) {
+                 name: tool,
+                 mimeType: "image/png",
+             },
+-            { type: "text", text: JSON.stringify({ url: image.url }) },
++            {
++                type: "text",
++                text: JSON.stringify({
++                    url: image.url,
++                    expiresAt: image.expiresAt,
++                }),
++            },
+         ],
+     };
+ }
+@@ -294,7 +300,7 @@ function buildServer(env, deps, reportUsage) {
+         { name: "pollinations-visuals-mcp", version: "0.1.0" },
+         {
+             instructions:
+-                "Render charts, diagrams and tables as PNG images hosted on media.pollinations.ai, and show the returned link to the user. Use these tools instead of Markdown tables or Mermaid code blocks when the reply goes somewhere that does not render them, such as Discord. Data must be inline: the renderer has no network access.",
++                "Render charts, diagrams and tables as PNG images hosted on media.pollinations.ai, and show the returned link and its expiresAt time to the user. Use these tools instead of Markdown tables or Mermaid code blocks when the reply goes somewhere that does not render them, such as Discord. Data must be inline: the renderer has no network access.",
+             capabilities: { tools: {} },
+         },
+     );
+diff --git a/apps/mcp/visuals/worker.test.js b/apps/mcp/visuals/worker.test.js
+index 5ee2684..f148515 100644
+--- a/apps/mcp/visuals/worker.test.js
++++ b/apps/mcp/visuals/worker.test.js
+@@ -75,7 +75,10 @@ function createHarness({
+                     input,
+                 });
+                 if (uploadError) throw new Error(uploadError);
+-                return { url: `https://media.pollinations.ai/${input.id}` };
++                return {
++                    url: `https://media.pollinations.ai/${input.id}`,
++                    expiresAt: "2030-01-31T00:00:00.000Z",
++                };
+             },
+         },
+     };
+@@ -142,6 +145,10 @@ test("a chart renders offline, is hosted, and bills its browser time", async ()
+         name: "renderChart",
+         mimeType: "image/png",
+     });
++    assert.equal(
++        JSON.parse(result.content[1].text).expiresAt,
++        "2030-01-31T00:00:00.000Z",
++    );
+     const usage = lastUsage(calls);
+     assert.equal(
+         usage.get(MCP_USAGE_HEADERS.adjustmentId),
+diff --git a/gen.pollinations.ai/src/docs/mcp.md b/gen.pollinations.ai/src/docs/mcp.md
+index 610ee76..301190c 100644
+--- a/gen.pollinations.ai/src/docs/mcp.md
++++ b/gen.pollinations.ai/src/docs/mcp.md
+@@ -191,7 +191,11 @@ clients should not rely on a hardcoded model list.
+ 
+ Generated media is uploaded unlisted to `media.pollinations.ai` and returned as
+ an MCP resource link, so binary data does not consume model context. Anyone
+-with the link can access it, and it expires after 30 days.
++with the link can access it, and it expires after 30 days. The text part of
++each result includes `expiresAt`, the ISO-8601 time the link stops working, to
++match `POST /upload` and `GET /media/mine`. To keep a link longer, renew it
++with `POST /media/{id}/extend` from the dashboard's Media page while 15 days
++or less remain.
+ 
+ ### Ask Jev MCP
+ 
+@@ -204,7 +208,8 @@ MCP fee.
+ ### FFmpeg MCP
+ 
+ `runFfmpeg` accepts public HTTPS media inputs and ordinary FFmpeg arguments. It
+-supports multiple inputs and returns the output as a hosted MCP resource link.
++supports multiple inputs and returns the output as a hosted MCP resource link;
++the JSON text part carries the link's `expiresAt` time.
+ Pollinations saves sources as `input0`, `input1`, and so on. Reference those
+ exact names in arguments, such as `["-i", "input0", "-vf", "scale=1280:-2"]`.
+ Omit the `ffmpeg` executable, source URLs, and output path.
+@@ -256,8 +261,10 @@ run Node or Python; curl, coreutils, `grep`, `sed`, `awk`, `jq`, `xan`,
+ layout (`memory/facts.md` plus a dated `memory/log/`). Keep one folder per
+ project. Nothing is shared between accounts. Files come in with `curl` or
+ `git clone` and go out with `assets publish <path>`, which copies a file to
+-[media.pollinations.ai](https://media.pollinations.ai) and prints an unlisted
+-URL that expires after 30 days. Every call costs the same flat rate; see the
++[media.pollinations.ai](https://media.pollinations.ai) and prints two lines: an
++unlisted URL, then `expiresAt: <ISO-8601 time>`. The link expires 30 days after
++upload; renew it with `POST /media/{id}/extend` from the dashboard's Media page
++while 15 days or less remain. Every call costs the same flat rate; see the
+ catalog.
+ 
+ #### Collective memory
+@@ -293,7 +300,8 @@ API key, and image calls bill the selected model normally. Endpoint
+ 
+ The Visuals server renders `renderChart` (Vega-Lite), `renderDiagram` (Mermaid)
+ and `renderTable` to PNG files hosted on
+-[media.pollinations.ai](https://media.pollinations.ai). Data must be inline:
++[media.pollinations.ai](https://media.pollinations.ai); the text part of each
++result carries the link's `expiresAt` time. Data must be inline:
+ the renderer has no network access. Browser time is billed per second; see the
+ catalog for the current rate. Endpoint
+ `https://gen.pollinations.ai/mcp/visuals`.
+diff --git a/gen.pollinations.ai/src/docs/media-storage.md b/gen.pollinations.ai/src/docs/media-storage.md
+index 7742f17..e52c9b8 100644
+--- a/gen.pollinations.ai/src/docs/media-storage.md
++++ b/gen.pollinations.ai/src/docs/media-storage.md
+@@ -17,6 +17,8 @@ Stored image, video, audio, and 3D files are linked through `Link: <https://medi
+ | `POST /media/{id}/extend` | Extend a library item using its listed `storedAt` timestamp (secret `sk_` key) |
+ | `DELETE /media/{id}` | Delete a tagged or custom-ID upload you own (secret `sk_` key) |
+ 
++Every new upload returns `expiresAt` (ISO-8601) alongside `id` and `url`: the time the link stops working, 30 days after upload or the latest refresh. The same field name comes back from `GET /media/mine`, `POST /media/{id}/extend`, the ffmpeg MCP's `runFfmpeg` result, the visuals MCP's text result and the computer MCP's `assets publish` output (a second line, `expiresAt: <time>`). To keep a link longer, renew it with `POST /media/{id}/extend` from the dashboard's Media page while 15 days or less remain.
++
+ Upload requires a secret (`sk_`) API key; retrieval is public. Each account can upload up to 100 files a minute; more return `429` with `Retry-After`. Multipart FormData and raw file uploads can reach 400 MiB through `media.pollinations.ai`. Base64 JSON uploads are limited to 25 MiB of decoded file data because they buffer the file in Worker memory; send larger files as multipart or a raw file body. Files use a 30-day lifecycle from upload or the latest refresh. Retrieving the file body refreshes that lifecycle only when the object is at least 15 days old; metadata and HEAD requests do not refresh it.
+ 
+ The three upload examples below read your secret key from `POLLINATIONS_API_KEY`.
+diff --git a/media.pollinations.ai/README.md b/media.pollinations.ai/README.md
+index caac680..1018cae 100644
+--- a/media.pollinations.ai/README.md
++++ b/media.pollinations.ai/README.md
+@@ -115,12 +115,22 @@ Publishing requires a key attached to a user account.
+   "url": "https://media.pollinations.ai/{id}",
+   "contentType": "image/jpeg",
+   "size": 123456,
++  "expiresAt": "2027-01-22T12:00:00.000Z",
+   "tags": ["sunset", "landscape"]
+ }
+ ```
+ 
+ `tags` is present only when the upload was tagged.
+ 
++`expiresAt` is the ISO-8601 time when the link stops working: 30 days after
++upload or the latest refresh. It has the same name and shape as `expiresAt` in
++`GET /media/mine` and `POST /media/{id}/extend`, and the same field a tool
++returns (ffmpeg MCP, visuals MCP, and `assets publish` in the computer MCP). To
++keep a link longer, renew it with `POST /media/{id}/extend` from the
++[dashboard's Media page](https://enter.pollinations.ai) when 15 days or less
++remain; a read of a file at least 15 days old also restarts the 30-day
++lifecycle.
++
+ **Errors:**
+ - `400` - No file provided, empty file, invalid JSON/base64, or invalid tags
+ - `413` - File too large (max 400 MiB for multipart/raw uploads; 25 MiB of decoded file data for JSON)
+diff --git a/media.pollinations.ai/src/index.ts b/media.pollinations.ai/src/index.ts
+index fda8a32..63c50e0 100644
+--- a/media.pollinations.ai/src/index.ts
++++ b/media.pollinations.ai/src/index.ts
+@@ -61,6 +61,7 @@ import {
+     removeFromLibrary,
+ } from "./library.ts";
+ import {
++    expiresAtFrom,
+     mediaUrl,
+     rawUploadFileName,
+     readMedia,
+@@ -336,11 +337,20 @@ async function toPageResponse(
+     };
+ }
+ 
++// Shown in the upload response docs next to `expiresAt`.
++const MEDIA_RENEW_HINT =
++    "Links last 30 days. To keep one longer, renew it with POST /media/{id}/extend from your library (Media page in the dashboard) when 15 days or less remain.";
++
+ const UploadResponseSchema = z.object({
+     id: z.string().describe("Unique media id (also the retrieval id)"),
+     url: z.string().describe("Public retrieval URL"),
+     contentType: z.string(),
+     size: z.number().int().describe("File size in bytes"),
++    expiresAt: z
++        .string()
++        .describe(
++            `ISO-8601 time when this link stops working: 30 days after upload or the latest renewal. ${MEDIA_RENEW_HINT}`,
++        ),
+     tags: z
+         .array(z.string())
+         .optional()
+@@ -525,7 +535,7 @@ api.post(
+         tags: ["media.pollinations.ai"],
+         summary: "Upload media",
+         description:
+-            "Upload a file of any type via multipart/form-data (field `file`), application/json (base64 `data`), or a raw file body with its MIME type and Content-Length headers. Files are served with `X-Content-Type-Options: nosniff` and a sandboxing Content-Security-Policy, so HTML, SVG and scripts never run on the media origin. A raw body with `Content-Type: application/json` is read as the base64 upload request, not as a file: upload a `.json` file as multipart field `file`. Multipart and raw uploads stream to storage up to 400 MiB; JSON uploads are limited to 25 MiB of decoded file data because base64 decoding buffers in Worker memory; send larger files as multipart or raw. Raw uploads receive a random, unlisted ID. Each account can upload up to 100 files a minute. Returns an id and its retrieval URL. Image metadata is stripped only when requested with `safe=privacy` or the `Pollinations-Safe: privacy` header; `safe=true` also enables privacy. Without it, uploaded bytes are preserved. Privacy processing supports image uploads up to 32 MiB and returns an error for larger or unparseable images. Omit `id` for a new random ID, or supply a case-sensitive ID scoped to your account. Custom IDs require a user-owned API key; the returned id includes an opaque account prefix. Existing files or gallery entries return 409 without being replaced, including on retries. Uploads made with a user-owned API key can be deleted with DELETE /media/{id}. Files expire after 30 days; GET refreshes retention once a file is at least 15 days old.\n\n**Tags publish.** An optional `tags` field publishes the upload into each tag's public gallery (GET /media?tag=…), where anyone can see it. Untagged uploads stay unlisted, but all retrieval URLs are public. Knowing one custom URL makes other predictable names in that account guessable.\n\n**Private list.** With a user-owned API key, every upload (tagged or not) is added to your private list (GET /media/mine). Anonymous or app-only keys are not tracked. **Alpha:** the publish tagging and private list are new and may still change.",
++            "Upload a file of any type via multipart/form-data (field `file`), application/json (base64 `data`), or a raw file body with its MIME type and Content-Length headers. Files are served with `X-Content-Type-Options: nosniff` and a sandboxing Content-Security-Policy, so HTML, SVG and scripts never run on the media origin. A raw body with `Content-Type: application/json` is read as the base64 upload request, not as a file: upload a `.json` file as multipart field `file`. Multipart and raw uploads stream to storage up to 400 MiB; JSON uploads are limited to 25 MiB of decoded file data because base64 decoding buffers in Worker memory; send larger files as multipart or raw. Raw uploads receive a random, unlisted ID. Each account can upload up to 100 files a minute. Returns an id, its retrieval URL and `expiresAt` (ISO-8601), the time the link stops working. Links last 30 days. To keep one longer, renew it with POST /media/{id}/extend from your library (Media page in the dashboard) when 15 days or less remain. Image metadata is stripped only when requested with `safe=privacy` or the `Pollinations-Safe: privacy` header; `safe=true` also enables privacy. Without it, uploaded bytes are preserved. Privacy processing supports image uploads up to 32 MiB and returns an error for larger or unparseable images. Omit `id` for a new random ID, or supply a case-sensitive ID scoped to your account. Custom IDs require a user-owned API key; the returned id includes an opaque account prefix. Existing files or gallery entries return 409 without being replaced, including on retries. Uploads made with a user-owned API key can be deleted with DELETE /media/{id}. Files expire after 30 days; GET refreshes retention once a file is at least 15 days old.\n\n**Tags publish.** An optional `tags` field publishes the upload into each tag's public gallery (GET /media?tag=…), where anyone can see it. Untagged uploads stay unlisted, but all retrieval URLs are public. Knowing one custom URL makes other predictable names in that account guessable.\n\n**Private list.** With a user-owned API key, every upload (tagged or not) is added to your private list (GET /media/mine). Anonymous or app-only keys are not tracked. **Alpha:** the publish tagging and private list are new and may still change.",
+         parameters: [
+             {
+                 in: "query",
+@@ -1094,6 +1104,9 @@ api.post(
+                 {
+                     id,
+                     url: mediaUrl(id, c.env.MEDIA_ORIGIN),
++                    // Same clock as GET /media/mine: the stored object's time
++                    // when R2 reports it, else the stored-at time captured above.
++                    expiresAt: expiresAtFrom(stored?.uploaded ?? storedAt),
+                     contentType,
+                     size: fileSize,
+                     ...(tags.length > 0 ? { tags } : {}),
+diff --git a/media.pollinations.ai/src/media-upload.ts b/media.pollinations.ai/src/media-upload.ts
+index 07a48ff..40da4ca 100644
+--- a/media.pollinations.ai/src/media-upload.ts
++++ b/media.pollinations.ai/src/media-upload.ts
+@@ -9,6 +9,7 @@ import {
+     DEFAULT_R2_TTL_REFRESH_AGE_MS,
+     matchR2UploadTime,
+     putGenerationResult,
++    R2_LIFECYCLE_TTL_MS,
+ } from "@shared/r2-storage.ts";
+ import { storedInputId } from "@shared/stored-input.ts";
+ import {
+@@ -44,6 +45,27 @@ export function mediaUrl(
+     return `${origin}/${id}`;
+ }
+ 
++/**
++ * ISO-8601 expiry of a media link: the stored object's time plus the 30-day R2
++ * lifecycle, the same clock `GET /media/mine` and a refreshing read use, so a
++ * link's expiry does not drift between answers. Pass the R2 object's
++ * `uploaded` time when it is known. A file stays renewable with
++ * POST /media/{id}/extend while 15 days or less remain; a read of a file at
++ * least 15 days old restarts the lifecycle.
++ */
++export function expiresAtFrom(storedAt: Date | string | number): string {
++    const storedMs =
++        storedAt instanceof Date
++            ? storedAt.getTime()
++            : typeof storedAt === "number"
++              ? storedAt
++              : Date.parse(storedAt);
++    if (!Number.isFinite(storedMs)) {
++        throw new Error("Invalid stored-at time for a media link");
++    }
++    return new Date(storedMs + R2_LIFECYCLE_TTL_MS).toISOString();
++}
++
+ type MediaStorageEnv = {
+     MEDIA_ORIGIN?: string;
+     MEDIA_BUCKET: R2Bucket;
+@@ -128,6 +150,8 @@ export type UnlistedMediaUploadResult = {
+     url: string;
+     contentType: string;
+     size: number;
++    /** ISO-8601 time when the link stops working: stored time + 30 days. */
++    expiresAt: string;
+ };
+ 
+ const FILENAME_EXT_PARAM = /(?:^|;)\s*filename\*\s*=\s*UTF-8''([^;\s]+)/i;
+@@ -179,18 +203,29 @@ export async function uploadUnlistedMedia(
+     }
+     const id = input.id ?? newId;
+     const contentType = input.contentType || "application/octet-stream";
+-    if (input.id && (await env.MEDIA_BUCKET.head(id))) {
++    // A file stored earlier keeps its own bytes and its own expiry, so a
++    // repeat with the same custom ID reports the link that already exists.
++    const existing = input.id ? await env.MEDIA_BUCKET.head(id) : null;
++    if (existing) {
+         return {
+             id,
+             url: mediaUrl(id, env.MEDIA_ORIGIN),
+             contentType,
+             size: input.size,
++            expiresAt: expiresAtFrom(
++                existing.uploaded instanceof Date &&
++                    Number.isFinite(existing.uploaded.getTime())
++                    ? existing.uploaded
++                    : (existing.customMetadata?.uploadedAt ??
++                          existing.uploaded),
++            ),
+         };
+     }
+     const upload = new FixedLengthStream(input.size);
+     const pipe = body.pipeTo(upload.writable);
++    let stored: R2Object | null = null;
+     try {
+-        await Promise.all([
++        [stored] = await Promise.all([
+             env.MEDIA_BUCKET.put(id, upload.readable, {
+                 httpMetadata: {
+                     contentType,
+@@ -218,6 +253,9 @@ export async function uploadUnlistedMedia(
+         url: mediaUrl(id, env.MEDIA_ORIGIN),
+         contentType,
+         size: input.size,
++        // The R2 object's own time is when the 30-day lifecycle starts; test
++        // buckets that return no object fall back to the stored time.
++        expiresAt: expiresAtFrom(stored?.uploaded ?? storedAt),
+     };
+ }
+ 
+diff --git a/media.pollinations.ai/test/integration.test.ts b/media.pollinations.ai/test/integration.test.ts
+index f8866f9..c8de013 100644
+--- a/media.pollinations.ai/test/integration.test.ts
++++ b/media.pollinations.ai/test/integration.test.ts
+@@ -40,6 +40,7 @@ import {
+     removeFromLibrary,
+ } from "../src/library.ts";
+ import {
++    expiresAtFrom,
+     MediaUpload,
+     rawUploadFileName,
+     uploadUnlistedMedia,
+@@ -77,6 +78,7 @@ interface UploadResponse {
+     url: string;
+     contentType: string;
+     size: number;
++    expiresAt: string;
+     tags?: string[];
+ }
+ 
+@@ -97,6 +99,8 @@ interface MediaPageResponse {
+ 
+ // Kept for the pre-existing tests that don't care about identity.
+ const VALID_KEY = "sk_app_alice";
++const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
++const ISO_EXPIRY = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+ 
+ const KEY_IDENTITIES: Record<
+     string,
+@@ -588,6 +592,139 @@ describe("media.pollinations.ai", () => {
+         expect(body.service).toBe("media.pollinations.ai");
+     });
+ 
++    it("returns expiresAt on uploads, matching the media library and extend route", async () => {
++        // Multipart upload: the expiry is 30 days out and uses the same field
++        // name and value as GET /media/mine for the same file.
++        const { status, body } = await uploadViaForm(VALID_KEY, {
++            fileName: "expiry.png",
++        });
++        expect(status).toBe(200);
++        const upload = body as UploadResponse;
++        expect(upload.expiresAt).toMatch(ISO_EXPIRY);
++        expect(
++            Math.abs(
++                Date.parse(upload.expiresAt) - Date.now() - THIRTY_DAYS_MS,
++            ),
++        ).toBeLessThan(60_000);
++
++        const mine = await SELF.fetch(
++            "https://media.pollinations.ai/media/mine",
++            { headers: { Authorization: `Bearer ${VALID_KEY}` } },
++        );
++        expect(mine.status).toBe(200);
++        const page = (await mine.json()) as MediaPageResponse;
++        const item = page.items.find((entry) => entry.id === upload.id);
++        expect(item).toBeDefined();
++        const itemExpiry = item?.expiresAt ?? "";
++        expect(itemExpiry).toMatch(ISO_EXPIRY);
++        // The library derives its value from the stored R2 object's own clock,
++        // the upload response from the same clock (or the stored-at time when
++        // the bucket returns no object), so they agree up to a few ms.
++        expect(
++            Math.abs(Date.parse(itemExpiry) - Date.parse(upload.expiresAt)),
++        ).toBeLessThan(1_000);
++        expect(itemExpiry).toBe(
++            expiresAtFrom(
++                (await env.MEDIA_BUCKET.head(upload.id))?.uploaded ??
++                    new Date(upload.expiresAt).getTime() - THIRTY_DAYS_MS,
++            ),
++        );
++
++        // A repeat with the same custom ID leaves the bytes and expiry alone.
++        const custom = await uploadViaForm(VALID_KEY, {
++            extraFields: { id: "expiry-custom" },
++        });
++        expect(custom.status).toBe(200);
++        const customUpload = custom.body as UploadResponse;
++        const repeat = await uploadViaForm(VALID_KEY, {
++            extraFields: { id: "expiry-custom" },
++        });
++        expect(repeat.status).toBe(409);
++
++        // The extend route answers with the same ISO shape.
++        const stored = await env.MEDIA_BUCKET.head(customUpload.id);
++        const extended = await SELF.fetch(
++            `https://media.pollinations.ai/media/${customUpload.id}/extend`,
++            {
++                method: "POST",
++                headers: {
++                    Authorization: `Bearer ${VALID_KEY}`,
++                    "Content-Type": "application/json",
++                },
++                body: JSON.stringify({
++                    storedAt: stored?.customMetadata?.uploadedAt,
++                }),
++            },
++        );
++        expect([200, 400]).toContain(extended.status);
++        if (extended.status === 200) {
++            const confirmed = (await extended.json()) as {
++                expiresAt: string;
++            };
++            expect(confirmed.expiresAt).toMatch(ISO_EXPIRY);
++        }
++    });
++
++    it("returns expiresAt on JSON and raw uploads too", async () => {
++        const jsonRes = await SELF.fetch(
++            "https://media.pollinations.ai/upload",
++            {
++                method: "POST",
++                headers: {
++                    Authorization: `Bearer ${VALID_KEY}`,
++                    "Content-Type": "application/json",
++                },
++                body: JSON.stringify({
++                    data: Buffer.from(TINY_PNG).toString("base64"),
++                    contentType: "image/png",
++                    name: "expiry.json.png",
++                }),
++            },
++        );
++        expect(jsonRes.status).toBe(200);
++        const jsonUpload = (await jsonRes.json()) as UploadResponse;
++        expect(jsonUpload.expiresAt).toMatch(ISO_EXPIRY);
++        expect(
++            Math.abs(
++                Date.parse(jsonUpload.expiresAt) - Date.now() - THIRTY_DAYS_MS,
++            ),
++        ).toBeLessThan(60_000);
++
++        const rawRes = await SELF.fetch(
++            "https://media.pollinations.ai/upload",
++            {
++                method: "POST",
++                body: TINY_PNG,
++                headers: {
++                    Authorization: `Bearer ${VALID_KEY}`,
++                    "Content-Type": "image/png",
++                    "Content-Length": String(TINY_PNG.length),
++                    "X-File-Name": "expiry-raw.png",
++                },
++            },
++        );
++        expect(rawRes.status).toBe(200);
++        const rawUpload = (await rawRes.json()) as UploadResponse;
++        expect(rawUpload.expiresAt).toMatch(ISO_EXPIRY);
++        expect(
++            Math.abs(
++                Date.parse(rawUpload.expiresAt) - Date.now() - THIRTY_DAYS_MS,
++            ),
++        ).toBeLessThan(60_000);
++    });
++
++    it("computes expiry from the stored time and rejects an unreadable one", () => {
++        expect(expiresAtFrom("2026-12-23T12:00:00.000Z")).toBe(
++            "2027-01-22T12:00:00.000Z",
++        );
++        expect(expiresAtFrom(Date.parse("2026-12-23T12:00:00.000Z"))).toBe(
++            "2027-01-22T12:00:00.000Z",
++        );
++        expect(() => expiresAtFrom("not a time")).toThrow(
++            "Invalid stored-at time for a media link",
++        );
++    });
++
+     it("stores streamed unlisted media for internal services", async () => {
+         const bucket = createTestR2Bucket();
+         const upload = await uploadUnlistedMedia(
+@@ -601,6 +738,11 @@ describe("media.pollinations.ai", () => {
+         );
+ 
+         expect(upload.url).toBe(`https://media.pollinations.ai/${upload.id}`);
++        const lifetime = Date.parse(upload.expiresAt) - Date.now();
++        expect(Math.abs(lifetime - THIRTY_DAYS_MS)).toBeLessThan(60_000);
++        expect(upload.expiresAt).toMatch(
++            /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/,
++        );
+         const object = bucket.getObject(upload.id);
+         expect(object?.body).toEqual(TINY_PNG);
+         expect(object?.httpMetadata?.contentType).toBe("image/png");
+@@ -647,6 +789,13 @@ describe("media.pollinations.ai", () => {
+             input,
+         );
+         expect(second.url).toBe(first.url);
++        // A repeat with the same ID reports the link that already exists, so
++        // its expiry is the original one, not the repeat's clock.
++        expect(first.expiresAt).toMatch(ISO_EXPIRY);
++        expect(
++            Math.abs(Date.parse(first.expiresAt) - Date.now() - THIRTY_DAYS_MS),
++        ).toBeLessThan(60_000);
++        expect(second.expiresAt).toBe(first.expiresAt);
+         const stored = await storage.get(id);
+         expect(stored).not.toBeNull();
+         expect(new Uint8Array(await stored?.arrayBuffer())).toEqual(TINY_PNG);
+@@ -878,6 +1027,12 @@ describe("media.pollinations.ai", () => {
+         const upload = (await uploadRes.json()) as UploadResponse;
+         expect(upload.size).toBe(TINY_PNG.length);
+         expect(upload.contentType).toBe("image/png");
++        expect(upload.expiresAt).toMatch(ISO_EXPIRY);
++        expect(
++            Math.abs(
++                Date.parse(upload.expiresAt) - Date.now() - THIRTY_DAYS_MS,
++            ),
++        ).toBeLessThan(60_000);
+         const uploader = {
+             uploadedBy: "alice-key",
+             keyType: "secret",

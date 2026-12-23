@@ -1,0 +1,967 @@
+{
+  "version": 1,
+  "title": "The Rarity Room — question deck",
+  "note": "30 midnight sittings of five open questions, each with marking notes. The app picks a sitting by UTC date: sitting index = days since 1970-01-01 (UTC) modulo 30. Every player on the same UTC day gets the same sitting. CC BY 4.0, GekkeTovie.",
+  "sittings": [
+    {
+      "id": "sitting-01",
+      "title": "The Pocket",
+      "theme": "Small things carried on a person",
+      "questions": [
+        {
+          "id": "s01q1",
+          "prompt": "Name something a Victorian gentleman might keep in his pocket.",
+          "markingNotes": "Any plausible pocket item (watch, handkerchief, coin, key, pipe, card case). Jokes that name no object are invalid."
+        },
+        {
+          "id": "s01q2",
+          "prompt": "Name a food that is better cold than hot.",
+          "markingNotes": "Any edible food reasonably eaten cold (cheese, fruit, cake, sandwich, ice cream). Non-foods are invalid."
+        },
+        {
+          "id": "s01q3",
+          "prompt": "Name a colour that is also a surname.",
+          "markingNotes": "A word that is both a colour and a real surname (Brown, Green, White, Black, Gray, Gold, Rose). Invented words are invalid."
+        },
+        {
+          "id": "s01q4",
+          "prompt": "Name a tool with a handle.",
+          "markingNotes": "A hand tool or utensil with a handle (hammer, saw, shovel, broom, knife, axe, pan). Machines without a handle are invalid."
+        },
+        {
+          "id": "s01q5",
+          "prompt": "Name a word that sounds the same as a letter of the alphabet.",
+          "markingNotes": "A word that is a homophone of letters (bee, sea, eye, queue, why, are, you, tea, pea). Partial if the link is unclear."
+        }
+      ]
+    },
+    {
+      "id": "sitting-02",
+      "title": "The Kitchen at Midnight",
+      "theme": "What the cook left out",
+      "questions": [
+        {
+          "id": "s02q1",
+          "prompt": "Name something you would find in a Victorian kitchen.",
+          "markingNotes": "A plausible kitchen object or fixture (range, kettle, larder, copper pan, icebox, sink). No imaginary objects."
+        },
+        {
+          "id": "s02q2",
+          "prompt": "Name a dish that is served in a bowl.",
+          "markingNotes": "Any food normally served in a bowl (soup, porridge, stew, cereal, salad, noodles). A bowl itself is invalid."
+        },
+        {
+          "id": "s02q3",
+          "prompt": "Name an ingredient that makes a dish taste salty without using salt.",
+          "markingNotes": "Any salty ingredient (anchovy, soy sauce, bacon, cheese, olive, seaweed, stock). Pure salt is invalid."
+        },
+        {
+          "id": "s02q4",
+          "prompt": "Name a fruit you would not want to bite into whole.",
+          "markingNotes": "A fruit with a stone, rind or thorn (lemon, coconut, pineapple, mango stone, durian). Partial if the reason is unclear."
+        },
+        {
+          "id": "s02q5",
+          "prompt": "Name something a cook does with a spoon that is not stirring.",
+          "markingNotes": "A plausible use of a spoon (tasting, basting, serving, measuring, scooping, scraping). Stirring is invalid."
+        }
+      ]
+    },
+    {
+      "id": "sitting-03",
+      "title": "The Sea",
+      "theme": "The harbour and beyond it",
+      "questions": [
+        {
+          "id": "s03q1",
+          "prompt": "Name a sea creature with more than four arms.",
+          "markingNotes": "An animal of the sea with more than four limbs or arms (octopus, squid, cuttlefish, jellyfish, crab, lobster, starfish). Fish are invalid."
+        },
+        {
+          "id": "s03q2",
+          "prompt": "Name something a sailor might see at sea that is not another ship.",
+          "markingNotes": "A plausible sight (whale, lighthouse, buoy, storm, island, gull, debris). Ships are invalid."
+        },
+        {
+          "id": "s03q3",
+          "prompt": "Name a thing tied in a knot.",
+          "markingNotes": "An object commonly tied in a knot (rope, shoelace, necktie, ribbon, hair, sail). Partial if the knot is only decorative."
+        },
+        {
+          "id": "s03q4",
+          "prompt": "Name a word sailors use that lands know nothing about.",
+          "markingNotes": "A real nautical term or borrowed word (port, starboard, bow, stern, ahoy, galley, head, knot). Ordinary words are invalid."
+        },
+        {
+          "id": "s03q5",
+          "prompt": "Name something that floats that is not a boat.",
+          "markingNotes": "An object that reasonably floats (wood, cork, buoy, driftwood, barrel, Li-lo, leaf). Living swimmers only count as partial."
+        }
+      ]
+    },
+    {
+      "id": "sitting-04",
+      "title": "The Post Office",
+      "theme": "Letters, stamps and queues",
+      "questions": [
+        {
+          "id": "s04q1",
+          "prompt": "Name something you put on a letter before posting it.",
+          "markingNotes": "A plausible mailing item (stamp, address, wax seal, envelope, name). Contents of the letter itself are invalid."
+        },
+        {
+          "id": "s04q2",
+          "prompt": "Name a reason someone sends a telegram instead of a letter.",
+          "markingNotes": "A plausible reason to telegram (urgency, death, birth, arrival, shorter cost). Telegrams themselves are invalid."
+        },
+        {
+          "id": "s04q3",
+          "prompt": "Name a word with two consecutive identical letters.",
+          "markingNotes": "Any English word with a double letter (letter, book, coffee, happy, summer, balloon). Partial if the letters sit across a hyphen."
+        },
+        {
+          "id": "s04q4",
+          "prompt": "Name something that comes in a roll.",
+          "markingNotes": "An object sold or wound in a roll (stamps, tape, ribbon, bandage, toilet paper, film). Partial if only loosely rolled."
+        },
+        {
+          "id": "s04q5",
+          "prompt": "Name a place a postman might have to deliver to.",
+          "markingNotes": "A plausible destination (house, castle, farm, lighthouse, shop, embassy). Partial if it names only a person."
+        }
+      ]
+    },
+    {
+      "id": "sitting-05",
+      "title": "The Attic",
+      "theme": "Boxes, dust and forgotten things",
+      "questions": [
+        {
+          "id": "s05q1",
+          "prompt": "Name something stored in an attic.",
+          "markingNotes": "A plausible stored object (trunk, portrait, chair, toys, books, lamps, luggage). Built-in attic features like rafters are partial."
+        },
+        {
+          "id": "s05q2",
+          "prompt": "Name a word for a container used for storage.",
+          "markingNotes": "A container word (box, trunk, chest, crate, drawer, jar, tin, basket, case). Partial if the container is for transport only."
+        },
+        {
+          "id": "s05q3",
+          "prompt": "Name something that gathers dust.",
+          "markingNotes": "An object or surface on which dust gathers (shelf, book, lamp, ornament, frame, floor). People are invalid."
+        },
+        {
+          "id": "s05q4",
+          "prompt": "Name a toy a Victorian child might have owned.",
+          "markingNotes": "A plausible 19th-century toy (hoop, spinning top, doll, tin soldier, rocking horse, kite, marbles). Modern electronics are invalid."
+        },
+        {
+          "id": "s05q5",
+          "prompt": "Name a job that involves climbing a ladder.",
+          "markingNotes": "A trade that uses a ladder (roofer, painter, window cleaner, chimney sweep, electrician, firefighter). Partial if climbing is rare."
+        }
+      ]
+    },
+    {
+      "id": "sitting-06",
+      "title": "The Garden After Rain",
+      "theme": "Smells, puddles and growing things",
+      "questions": [
+        {
+          "id": "s06q1",
+          "prompt": "Name something that smells good after rain.",
+          "markingNotes": "A natural thing with a pleasant after-rain smell (earth, grass, leaves, flowers, wet stone, petrichor). Partial if it is not normally pleasant."
+        },
+        {
+          "id": "s06q2",
+          "prompt": "Name a garden creature with no legs.",
+          "markingNotes": "A legless garden creature (worm, slug, snail). Insects are invalid."
+        },
+        {
+          "id": "s06q3",
+          "prompt": "Name a flower whose name is also an ordinary English word.",
+          "markingNotes": "A flower that is a common word (rose, lily, daisy, pansy, buttercup, violet, iris). Partial if the word is only a name."
+        },
+        {
+          "id": "s06q4",
+          "prompt": "Name something a gardener plants in autumn.",
+          "markingNotes": "A bulb, seed or tree commonly planted in autumn (tulip, daffodil, garlic, onions, snowdrop, fruit tree). Spring sowing only is invalid."
+        },
+        {
+          "id": "s06q5",
+          "prompt": "Name a thing a puddle can reflect.",
+          "markingNotes": "Something a puddle can reflect (sky, moon, lamp, tree, face, cloud, window). Something that cannot be mirrored is invalid."
+        }
+      ]
+    },
+    {
+      "id": "sitting-07",
+      "title": "The Train Window",
+      "theme": "Things that pass in a moment",
+      "questions": [
+        {
+          "id": "s07q1",
+          "prompt": "Name something you might see from a train window.",
+          "markingNotes": "A plausible view from a train (field, cow, station, church, river, bridge, house, sky). Objects inside the carriage are partial."
+        },
+        {
+          "id": "s07q2",
+          "prompt": "Name a capital city that contains a river.",
+          "markingNotes": "A capital city with a river running through it (London, Paris, Vienna, Cairo, Rome, Prague). Partial if the river is only on the edge."
+        },
+        {
+          "id": "s07q3",
+          "prompt": "Name something a ticket inspector does.",
+          "markingNotes": "A plausible inspector action (punch, check, inspect, fine, stamp, ask). Driving the train is invalid."
+        },
+        {
+          "id": "s07q4",
+          "prompt": "Name a word used for a group of cows.",
+          "markingNotes": "A collective noun for cattle (herd, drove, kine, team, fold). Partial if it names a different animal."
+        },
+        {
+          "id": "s07q5",
+          "prompt": "Name a sound a train makes.",
+          "markingNotes": "A plausible train sound (whistle, clack, chug, hiss, rumble, toot, screech). Partial if not clearly train-specific."
+        }
+      ]
+    },
+    {
+      "id": "sitting-08",
+      "title": "The Bakery",
+      "theme": "Flour, crust and early mornings",
+      "questions": [
+        {
+          "id": "s08q1",
+          "prompt": "Name a thing a baker needs before sunrise.",
+          "markingNotes": "A baker's need at work (flour, yeast, oven, dough, water, butter, salt, tray). Partial if it is a personal need like sleep."
+        },
+        {
+          "id": "s08q2",
+          "prompt": "Name a pastry with a filling.",
+          "markingNotes": "A filled pastry (pie, tart, turnover, eclair, doughnut, strudel, pasty, bun). Plain bread is invalid."
+        },
+        {
+          "id": "s08q3",
+          "prompt": "Name a bread shape.",
+          "markingNotes": "A bread shape or type (loaf, roll, baguette, bun, bloomer, cob, baton). Partial if it is a sweet cake."
+        },
+        {
+          "id": "s08q4",
+          "prompt": "Name something that rises in an oven.",
+          "markingNotes": "Something that rises while baking (bread, cake, souffle, pastry, buns, muffins). Something that melts only is invalid."
+        },
+        {
+          "id": "s08q5",
+          "prompt": "Name a topping for a slice of toast.",
+          "markingNotes": "A plausible toast topping (butter, jam, honey, cheese, marmite, beans, egg). Partial if it would soak through and fail."
+        }
+      ]
+    },
+    {
+      "id": "sitting-09",
+      "title": "The Music Hall",
+      "theme": "Songs, turns and footlights",
+      "questions": [
+        {
+          "id": "s09q1",
+          "prompt": "Name an instrument you would hear in a Victorian music hall.",
+          "markingNotes": "A plausible hall instrument (piano, fiddle, banjo, drum, concertina, trumpet, cornet). Electric instruments are partial."
+        },
+        {
+          "id": "s09q2",
+          "prompt": "Name a song everyone knows the first line of.",
+          "markingNotes": "A widely known song. Partial if the song is real but obscure or invented."
+        },
+        {
+          "id": "s09q3",
+          "prompt": "Name a word for someone who tells jokes on stage.",
+          "markingNotes": "A performer word (comedian, comic, funny man, joker, clown, patterer). Partial if it means a writer only."
+        },
+        {
+          "id": "s09q4",
+          "prompt": "Name something an audience does after a good act.",
+          "markingNotes": "A plausible audience reaction (clap, cheer, whistle, encore, stamp, laugh). Leaving is invalid."
+        },
+        {
+          "id": "s09q5",
+          "prompt": "Name a word that rhymes with 'stage'.",
+          "markingNotes": "A real rhyme (cage, page, rage, wage, sage, gauge, age). Partial if the rhyme is imperfect."
+        }
+      ]
+    },
+    {
+      "id": "sitting-10",
+      "title": "The Library",
+      "theme": "Shelves, silence and margins",
+      "questions": [
+        {
+          "id": "s10q1",
+          "prompt": "Name something you might find inside a library book that is not text.",
+          "markingNotes": "A plausible inserted thing (bookmark, pressed flower, note, stamp, ticket, sketch, photograph). The cover is partial."
+        },
+        {
+          "id": "s10q2",
+          "prompt": "Name a book that is famous for being long.",
+          "markingNotes": "A genuinely long well-known book (War and Peace, Moby-Dick, Les Miserables, The Iliad, Ulysses, Don Quixote). Partial if only moderately long."
+        },
+        {
+          "id": "s10q3",
+          "prompt": "Name a word that means a person who loves books.",
+          "markingNotes": "A real word (bibliophile, bookworm, reader, booklover, scholar). Partial if it means a writer."
+        },
+        {
+          "id": "s10q4",
+          "prompt": "Name a device used to keep books in order on shelves.",
+          "markingNotes": "A real device or system (ladder, bookend, catalogue, Dewey number, label, spine). Furniture without a sorting use is partial."
+        },
+        {
+          "id": "s10q5",
+          "prompt": "Name a sound you make in a library.",
+          "markingNotes": "A plausible quiet or reading sound (whisper, page turn, cough, sneeze, chair scrape, sigh). Shouting is invalid."
+        }
+      ]
+    },
+    {
+      "id": "sitting-11",
+      "title": "The Weather",
+      "theme": "Sky, wind and forecasts",
+      "questions": [
+        {
+          "id": "s11q1",
+          "prompt": "Name a cloud that brings rain.",
+          "markingNotes": "A rain-bearing cloud (nimbus, cumulonimbus, stratus, cumulus, storm cloud). Clear-sky names are invalid."
+        },
+        {
+          "id": "s11q2",
+          "prompt": "Name a word for heavy rain.",
+          "markingNotes": "A real word for heavy rain (downpour, deluge, torrent, cloudburst, pouring, teeming). Drizzle is invalid."
+        },
+        {
+          "id": "s11q3",
+          "prompt": "Name something people do before a storm.",
+          "markingNotes": "A plausible preparation (gather laundry, close shutters, buy candles, charge phone, stack sandbags). Waiting is partial."
+        },
+        {
+          "id": "s11q4",
+          "prompt": "Name a country where it snows.",
+          "markingNotes": "A country with regular snowfall (Norway, Canada, Russia, Japan, Switzerland, Chile). Tropical countries are invalid."
+        },
+        {
+          "id": "s11q5",
+          "prompt": "Name a word that describes very cold wind.",
+          "markingNotes": "A real cold-wind word (bitter, biting, cutting, icy, piercing, raw). Warm words are invalid."
+        }
+      ]
+    },
+    {
+      "id": "sitting-12",
+      "title": "The Odd Jobs",
+      "theme": "Trades with strange tools",
+      "questions": [
+        {
+          "id": "s12q1",
+          "prompt": "Name a job title containing the word 'maker'.",
+          "markingNotes": "A real job title ending in maker (watchmaker, dressmaker, cabinetmaker, bookmaker, shoemaker, hatmaker). Invented titles are invalid."
+        },
+        {
+          "id": "s12q2",
+          "prompt": "Name a tool a cobbler uses.",
+          "markingNotes": "A cobbler's tool (awl, last, hammer, needle, knife, wax, anvil). A sewing machine is partial."
+        },
+        {
+          "id": "s12q3",
+          "prompt": "Name a job where you work with your hands.",
+          "markingNotes": "A manual occupation (carpenter, plumber, potter, mason, baker, surgeon, farmer). Office work is invalid."
+        },
+        {
+          "id": "s12q4",
+          "prompt": "Name something a chimney sweep carries.",
+          "markingNotes": "A sweep's equipment (brush, rods, soot bag, cloth, vacuum, torch). A ladder is partial."
+        },
+        {
+          "id": "s12q5",
+          "prompt": "Name a job that mostly happens at night.",
+          "markingNotes": "A night-shift job (baker, watchman, nurse, lighthouse keeper, taxi driver, astronomer, miner). A job that only sometimes runs late is partial."
+        }
+      ]
+    },
+    {
+      "id": "sitting-13",
+      "title": "The Market",
+      "theme": "Stalls, bargains and noise",
+      "questions": [
+        {
+          "id": "s13q1",
+          "prompt": "Name something sold by weight at a market.",
+          "markingNotes": "A food usually sold by weight (cheese, meat, fruit, vegetables, sugar, grain, sweets). A fixed-price item is partial."
+        },
+        {
+          "id": "s13q2",
+          "prompt": "Name a word for a seller of second-hand goods.",
+          "markingNotes": "A real word (dealer, trader, merchant, pawnbroker, tout, junkman, broker). A maker is partial."
+        },
+        {
+          "id": "s13q3",
+          "prompt": "Name a coin that is no longer used.",
+          "markingNotes": "A real retired coin (farthing, shilling, guilder, pfennig, denarius, sou, crown). A current coin is invalid."
+        },
+        {
+          "id": "s13q4",
+          "prompt": "Name something you might haggle over.",
+          "markingNotes": "A negotiable priced item (rug, fish, furniture, horse, antiques, buses). A bus ticket is partial."
+        },
+        {
+          "id": "s13q5",
+          "prompt": "Name a sound you hear at a street market.",
+          "markingNotes": "A plausible market sound (shouting, haggling, bell, cart wheels, wares clinking, music, bidding). A silent object is invalid."
+        }
+      ]
+    },
+    {
+      "id": "sitting-14",
+      "title": "The Map",
+      "theme": "Places real and invented",
+      "questions": [
+        {
+          "id": "s14q1",
+          "prompt": "Name a country with no coastline.",
+          "markingNotes": "A landlocked country (Switzerland, Austria, Hungary, Nepal, Bolivia, Chad). Partial if it has a tiny or historical coast."
+        },
+        {
+          "id": "s14q2",
+          "prompt": "Name something you need to read a map in the dark.",
+          "markingNotes": "A light source (lantern, candle, torch, lamp, match, moon). Partial if it is unclear how it lights the map."
+        },
+        {
+          "id": "s14q3",
+          "prompt": "Name a word that means a drawing of the land.",
+          "markingNotes": "A real word (map, chart, atlas, plan, survey, plat). Partial if it is only a photo."
+        },
+        {
+          "id": "s14q4",
+          "prompt": "Name a city built on water.",
+          "markingNotes": "A city famous for canals or water (Venice, Amsterdam, Bangkok, Bruges, Stockholm, Suzhou). Partial if only a river runs through."
+        },
+        {
+          "id": "s14q5",
+          "prompt": "Name a compass direction that is not north.",
+          "markingNotes": "East, south or west. Up or down is invalid."
+        }
+      ]
+    },
+    {
+      "id": "sitting-15",
+      "title": "The Washstand",
+      "theme": "Brushes, basins and mirrors",
+      "questions": [
+        {
+          "id": "s15q1",
+          "prompt": "Name something found on a washstand.",
+          "markingNotes": "A plausible washstand item (basin, jug, soap, towel, razor, brush, mirror, sponge). A bathtub is partial."
+        },
+        {
+          "id": "s15q2",
+          "prompt": "Name something that comes in a bar.",
+          "markingNotes": "A bar-shaped item (soap, chocolate, gold, iron, silver, sand, ice, butter). A drinking bar is partial."
+        },
+        {
+          "id": "s15q3",
+          "prompt": "Name a word for a person who cuts hair.",
+          "markingNotes": "A real word (barber, hairdresser, stylist, tonsor, coiffeur). A wig maker is partial."
+        },
+        {
+          "id": "s15q4",
+          "prompt": "Name something you use to dry yourself.",
+          "markingNotes": "A drying thing (towel, cloth, sponge, robe, paper, air). A dry object is invalid."
+        },
+        {
+          "id": "s15q5",
+          "prompt": "Name a scent people put on after washing.",
+          "markingNotes": "A plausible product (perfume, cologne, talc, oil, lavender water, eau de toilette). Soap is partial."
+        }
+      ]
+    },
+    {
+      "id": "sitting-16",
+      "title": "The Birds",
+      "theme": "Feathers, songs and nests",
+      "questions": [
+        {
+          "id": "s16q1",
+          "prompt": "Name a bird that cannot fly.",
+          "markingNotes": "A flightless bird (penguin, ostrich, emu, kiwi, rhea, cassowary, dodo). Partial if it only rarely flies."
+        },
+        {
+          "id": "s16q2",
+          "prompt": "Name something a bird uses to build a nest.",
+          "markingNotes": "A nesting material (twig, grass, mud, hair, feather, moss, paper, string). Partial if unusual and unlikely."
+        },
+        {
+          "id": "s16q3",
+          "prompt": "Name a word for a group of birds.",
+          "markingNotes": "A collective noun (flock, flight, murmuration, brace, choir, gaggle). Herd is partial."
+        },
+        {
+          "id": "s16q4",
+          "prompt": "Name a bird known for copying human speech.",
+          "markingNotes": "A mimicking bird (parrot, cockatoo, mynah, starling, raven, cockatiel). Songbirds without speech are partial."
+        },
+        {
+          "id": "s16q5",
+          "prompt": "Name a bird you might see on a city rooftop.",
+          "markingNotes": "A plausible city bird (pigeon, gull, crow, magpie, sparrow, hawk, swift). Partial if rare in cities."
+        }
+      ]
+    },
+    {
+      "id": "sitting-17",
+      "title": "The Winter",
+      "theme": "Frost, fires and long nights",
+      "questions": [
+        {
+          "id": "s17q1",
+          "prompt": "Name a thing you wear to keep your hands warm.",
+          "markingNotes": "A hand warmer (glove, mitten, muff, gauntlet). A sleeve is partial."
+        },
+        {
+          "id": "s17q2",
+          "prompt": "Name a game played in the snow.",
+          "markingNotes": "A snow game (snowball fight, snowman building, sledging, skiing, snow angels, ice skating). A summer game is invalid."
+        },
+        {
+          "id": "s17q3",
+          "prompt": "Name a drink best served hot.",
+          "markingNotes": "A hot drink (tea, coffee, cocoa, mulled wine, broth, grog). A cold drink is invalid."
+        },
+        {
+          "id": "s17q4",
+          "prompt": "Name a word that means very cold.",
+          "markingNotes": "A cold word (freezing, frigid, icy, bitter, frosty, glacial, wintry). Cool is partial."
+        },
+        {
+          "id": "s17q5",
+          "prompt": "Name something that melts in spring.",
+          "markingNotes": "Something thawing in spring (snow, ice, frost, snowman, river ice, icicles). A winter coat is partial."
+        }
+      ]
+    },
+    {
+      "id": "sitting-18",
+      "title": "The Games Cupboard",
+      "theme": "Dice, cards and rainy afternoons",
+      "questions": [
+        {
+          "id": "s18q1",
+          "prompt": "Name a game played with a ball.",
+          "markingNotes": "A ball game (tennis, football, cricket, rounders, bowls, pool, skittles). A board game is invalid."
+        },
+        {
+          "id": "s18q2",
+          "prompt": "Name a card game for two players.",
+          "markingNotes": "A two-player card game (whist, cribbage, snap, piquet, rummy, poker, euchre). Partial if usually played by more."
+        },
+        {
+          "id": "s18q3",
+          "prompt": "Name a game that uses dice.",
+          "markingNotes": "A dice game (backgammon, snakes and ladders, craps, yahtzee, ludo, hazard). Checkers is invalid."
+        },
+        {
+          "id": "s18q4",
+          "prompt": "Name a game where you must stay silent.",
+          "markingNotes": "A quiet or silent game (charades with mime, silent ball, statues, sardines, wink murder, sleeping lions). Partial if silence is optional."
+        },
+        {
+          "id": "s18q5",
+          "prompt": "Name a game that needs a board.",
+          "markingNotes": "A board game (chess, draughts, backgammon, ludo, snakes and ladders, halma, go). A card game is invalid."
+        }
+      ]
+    },
+    {
+      "id": "sitting-19",
+      "title": "The Telephone",
+      "theme": "Wires, rings and voices",
+      "questions": [
+        {
+          "id": "s19q1",
+          "prompt": "Name something you say when you answer the telephone.",
+          "markingNotes": "A plausible greeting (hello, hullo, ahoy, speaking, yes, good evening). A goodbye is invalid."
+        },
+        {
+          "id": "s19q2",
+          "prompt": "Name a place where a telephone might ring in 1930.",
+          "markingNotes": "A plausible 1930s location (hallway, post office, shop, office, phone box, hotel desk). A mobile phone is invalid."
+        },
+        {
+          "id": "s19q3",
+          "prompt": "Name a word for a person who makes phone calls all day.",
+          "markingNotes": "A plausible word (operator, telephonist, receptionist, salesman, dispatcher, switchboard girl). Partial if only occasional."
+        },
+        {
+          "id": "s19q4",
+          "prompt": "Name something that makes a ringing sound.",
+          "markingNotes": "A ringing object (bell, alarm, phone, doorbell, bicycle bell, timer). A silent object is invalid."
+        },
+        {
+          "id": "s19q5",
+          "prompt": "Name a reason to hang up the telephone.",
+          "markingNotes": "A plausible reason (wrong number, call ended, rude caller, emergency, no time, bad line). Partial if unclear."
+        }
+      ]
+    },
+    {
+      "id": "sitting-20",
+      "title": "The Clock",
+      "theme": "Ticking, winding and late",
+      "questions": [
+        {
+          "id": "s20q1",
+          "prompt": "Name a thing that tells the time.",
+          "markingNotes": "A time-telling object (clock, watch, sundial, hourglass, bell, timetable, chronometer). Partial if only loosely."
+        },
+        {
+          "id": "s20q2",
+          "prompt": "Name a person who is always late.",
+          "markingNotes": "A real word or common phrase (straggler, dawdler, laggard, latecomer, sloth, procrastinator). A fictional name is partial."
+        },
+        {
+          "id": "s20q3",
+          "prompt": "Name a word that means a long period of time.",
+          "markingNotes": "A long-time word (age, era, eon, century, millennium, epoch, spell). A minute is invalid."
+        },
+        {
+          "id": "s20q4",
+          "prompt": "Name something a clock does at the top of the hour.",
+          "markingNotes": "A plausible action (chime, strike, bong, ring, tick over, announce). A silent action is partial."
+        },
+        {
+          "id": "s20q5",
+          "prompt": "Name a job where being on time matters most.",
+          "markingNotes": "A punctuality-critical job (pilot, surgeon, train driver, teacher, firefighter, radio host). Partial if only mildly."
+        }
+      ]
+    },
+    {
+      "id": "sitting-21",
+      "title": "The Soup Pot",
+      "theme": "Simmering and seasoning",
+      "questions": [
+        {
+          "id": "s21q1",
+          "prompt": "Name a vegetable that makes soup taste sweeter.",
+          "markingNotes": "A sweet vegetable (carrot, onion, parsnip, corn, sweet potato, peas, beetroot, pumpkin). Bitter greens are invalid."
+        },
+        {
+          "id": "s21q2",
+          "prompt": "Name something you add to soup at the very end.",
+          "markingNotes": "A finishing ingredient (herbs, cream, pepper, lemon, croutons, cheese, salt). A long-simmered stock is invalid."
+        },
+        {
+          "id": "s21q3",
+          "prompt": "Name a soup that is served cold.",
+          "markingNotes": "A cold soup (gazpacho, vichyssoise, cold pea, cold cucumber, fruit soup). Warm soup is invalid."
+        },
+        {
+          "id": "s21q4",
+          "prompt": "Name a word for a small amount of liquid.",
+          "markingNotes": "A small-quantity word (dash, splash, drop, spoonful, drizzle, nip, trickle). A bucket is invalid."
+        },
+        {
+          "id": "s21q5",
+          "prompt": "Name a container used to serve soup.",
+          "markingNotes": "A serving vessel (bowl, tureen, cup, mug, pot, crock). A ladle is partial."
+        }
+      ]
+    },
+    {
+      "id": "sitting-22",
+      "title": "The Doorstep",
+      "theme": "Knocks, steps and callers",
+      "questions": [
+        {
+          "id": "s22q1",
+          "prompt": "Name a person who might knock on your door.",
+          "markingNotes": "A plausible caller (postman, neighbour, salesman, policeman, visitor, delivery boy, census taker). A burglar is partial."
+        },
+        {
+          "id": "s22q2",
+          "prompt": "Name something you leave on a doorstep.",
+          "markingNotes": "A plausible doorstep item (milk, parcel, newspaper, wreath, welcome mat, key). Partial if unlikely to stay."
+        },
+        {
+          "id": "s22q3",
+          "prompt": "Name a reason not to open the door.",
+          "markingNotes": "A plausible reason (not dressed, stranger, busy, fear, asleep, hiding, alone). Partial if weak."
+        },
+        {
+          "id": "s22q4",
+          "prompt": "Name a word for the part of a door you turn to open it.",
+          "markingNotes": "A real word (handle, knob, latch, lever, key, ring). A lock is partial."
+        },
+        {
+          "id": "s22q5",
+          "prompt": "Name something that is welcome on a doorstep in summer.",
+          "markingNotes": "A plausible welcome thing (breeze, shade, lemonade, chair, flowers, mat). A flood is invalid."
+        }
+      ]
+    },
+    {
+      "id": "sitting-23",
+      "title": "The Painter's Studio",
+      "theme": "Colours, canvases and turpentine",
+      "questions": [
+        {
+          "id": "s23q1",
+          "prompt": "Name a colour made by mixing blue and yellow.",
+          "markingNotes": "Green. Partial if the answer gives a specific green shade with no colour name."
+        },
+        {
+          "id": "s23q2",
+          "prompt": "Name a tool a painter holds in the hand.",
+          "markingNotes": "A hand-held painting tool (brush, palette knife, sponge, rag, stick, pencil, charcoal). An easel is invalid."
+        },
+        {
+          "id": "s23q3",
+          "prompt": "Name something a painter paints on.",
+          "markingNotes": "A painting surface (canvas, paper, board, wall, wood panel, silk, ceiling). A frame is partial."
+        },
+        {
+          "id": "s23q4",
+          "prompt": "Name a word for a picture of a person.",
+          "markingNotes": "A real word (portrait, likeness, effigy, study, bust, caricature, miniature). A landscape is invalid."
+        },
+        {
+          "id": "s23q5",
+          "prompt": "Name a colour that is also a feeling.",
+          "markingNotes": "A colour word used for a mood (blue, green, crimson, rosy, golden, dark, black). Partial if the link is a stretch."
+        }
+      ]
+    },
+    {
+      "id": "sitting-24",
+      "title": "The Postcard",
+      "theme": "Wishes from elsewhere",
+      "questions": [
+        {
+          "id": "s24q1",
+          "prompt": "Name something people write on a postcard that is not a message.",
+          "markingNotes": "A postcard element (address, stamp, postmark, date, name, picture, aerogram label). Partial if it is a message in disguise."
+        },
+        {
+          "id": "s24q2",
+          "prompt": "Name a seaside town people send postcards from.",
+          "markingNotes": "A real coastal town (Brighton, Blackpool, Nice, Rimini, Scheveningen, Biarritz, Margate). A city with a beach edge is partial."
+        },
+        {
+          "id": "s24q3",
+          "prompt": "Name a word that means a short holiday message or wish.",
+          "markingNotes": "A real word (greeting, note, line, wish, regards, salutation). Partial if it is vague."
+        },
+        {
+          "id": "s24q4",
+          "prompt": "Name something a postcard picture usually shows.",
+          "markingNotes": "A typical postcard subject (beach, landmark, sunset, cathedral, harbour, mountain, pier). Partial if rare."
+        },
+        {
+          "id": "s24q5",
+          "prompt": "Name a place where you buy stamps.",
+          "markingNotes": "A plausible place (post office, newsagent, kiosk, shop, hotel desk, machine). A library is invalid."
+        }
+      ]
+    },
+    {
+      "id": "sitting-25",
+      "title": "The Tool Shed",
+      "theme": "Hinges, screws and spare nails",
+      "questions": [
+        {
+          "id": "s25q1",
+          "prompt": "Name something kept in a tool shed.",
+          "markingNotes": "A plausible shed item (hammer, saw, nails, paint, rope, rake, spade, seeds, bike). Partial if it belongs in a house."
+        },
+        {
+          "id": "s25q2",
+          "prompt": "Name a tool that turns something.",
+          "markingNotes": "A turning tool (screwdriver, wrench, spanner, drill, key, lathe, auger). A hammer is invalid."
+        },
+        {
+          "id": "s25q3",
+          "prompt": "Name a word for a small piece of metal used in building.",
+          "markingNotes": "A metal building piece (nail, screw, rivet, staple, bolt, tack, bracket, hinge). A coin is invalid."
+        },
+        {
+          "id": "s25q4",
+          "prompt": "Name a job that uses a hammer.",
+          "markingNotes": "A trade that uses a hammer (carpenter, blacksmith, roofer, mason, farrier, sculptor, framer). Partial if only occasionally."
+        },
+        {
+          "id": "s25q5",
+          "prompt": "Name something you should wear before using a power tool.",
+          "markingNotes": "Safety wear (goggles, gloves, ear defenders, boots, mask, apron). A hat is partial."
+        }
+      ]
+    },
+    {
+      "id": "sitting-26",
+      "title": "The Dressing Table",
+      "theme": "Mirrors, combs and Sunday best",
+      "questions": [
+        {
+          "id": "s26q1",
+          "prompt": "Name something found on a dressing table.",
+          "markingNotes": "A plausible dressing-table item (mirror, comb, brush, perfume, powder, jewellery box, cufflinks, pins). A basin is partial."
+        },
+        {
+          "id": "s26q2",
+          "prompt": "Name a piece of clothing worn only on special days.",
+          "markingNotes": "A special-occasion garment (Sunday best, ball gown, top hat, tailcoat, fancy dress, wedding veil, kilt). Everyday clothes are invalid."
+        },
+        {
+          "id": "s26q3",
+          "prompt": "Name a word for a person who looks after clothes.",
+          "markingNotes": "A real word (valet, lady's maid, tailor, laundress, wardrobe mistress, seamstress). A shopper is partial."
+        },
+        {
+          "id": "s26q4",
+          "prompt": "Name something that keeps hair in place.",
+          "markingNotes": "A hair-holding item (comb, pin, ribbon, net, pomade, clip, band, hairspray). A hat is partial."
+        },
+        {
+          "id": "s26q5",
+          "prompt": "Name a precious stone people wear.",
+          "markingNotes": "A gemstone (diamond, ruby, emerald, sapphire, opal, amethyst, pearl, topaz). Partial if not a stone but worn, like pearl."
+        }
+      ]
+    },
+    {
+      "id": "sitting-27",
+      "title": "The River",
+      "theme": "Bridges, banks and currents",
+      "questions": [
+        {
+          "id": "s27q1",
+          "prompt": "Name a thing that floats down a river.",
+          "markingNotes": "A plausible floating thing (log, leaf, boat, raft, bottle, debris, swan, paper boat). A stone is invalid."
+        },
+        {
+          "id": "s27q2",
+          "prompt": "Name a word for a small river.",
+          "markingNotes": "A real word (stream, brook, creek, rivulet, beck, burn, rill, brooklet). Partial if not smaller."
+        },
+        {
+          "id": "s27q3",
+          "prompt": "Name an animal that lives in freshwater.",
+          "markingNotes": "A freshwater animal (trout, pike, otter, crayfish, muskrat, frog, carp, eel). A whale is invalid."
+        },
+        {
+          "id": "s27q4",
+          "prompt": "Name something you might find under a bridge.",
+          "markingNotes": "A plausible under-bridge find (water, rubble, pigeon, troll, shadow, boat, graffiti, kingfisher). A toll booth is partial."
+        },
+        {
+          "id": "s27q5",
+          "prompt": "Name a job connected with a river.",
+          "markingNotes": "A river-related job (ferryman, lock keeper, bargeman, fisher, toll collector, washerwoman, hydrologist). Partial if only loosely."
+        }
+      ]
+    },
+    {
+      "id": "sitting-28",
+      "title": "The Station",
+      "theme": "Departures, platforms and waiting",
+      "questions": [
+        {
+          "id": "s28q1",
+          "prompt": "Name something you might wait on at a station.",
+          "markingNotes": "A station-waiting place or thing (platform, bench, train, bus, queue, connection, signal, friend). A timetable is partial."
+        },
+        {
+          "id": "s28q2",
+          "prompt": "Name an announcement you hear at a station.",
+          "markingNotes": "A plausible announcement (departure, delay, wrong platform, cancellation, mind the gap, boarding, last call). Partial if not station-specific."
+        },
+        {
+          "id": "s28q3",
+          "prompt": "Name a word for a journey from one place to another.",
+          "markingNotes": "A journey word (trip, voyage, passage, route, expedition, jaunt, crossing, transfer). Partial if vague."
+        },
+        {
+          "id": "s28q4",
+          "prompt": "Name something you take with you on a journey.",
+          "markingNotes": "A plausible travel item (suitcase, ticket, passport, luggage, map, water bottle, snack, book). Partial if impractical."
+        },
+        {
+          "id": "s28q5",
+          "prompt": "Name a place where a train can stop.",
+          "markingNotes": "A station or halt (platform, siding, terminus, junction, halt, depot, stop). A tunnel is invalid."
+        }
+      ]
+    },
+    {
+      "id": "sitting-29",
+      "title": "The Orchard",
+      "theme": "Apples, pears and ladders",
+      "questions": [
+        {
+          "id": "s29q1",
+          "prompt": "Name a fruit that grows on a tree.",
+          "markingNotes": "A tree fruit (apple, pear, cherry, plum, peach, orange, fig, apricot). A berry bush is partial."
+        },
+        {
+          "id": "s29q2",
+          "prompt": "Name something that spoils an apple crop.",
+          "markingNotes": "A plausible orchard pest or problem (worm, codling moth, wasp, blight, frost, birds, rot, hail). Partial if rare."
+        },
+        {
+          "id": "s29q3",
+          "prompt": "Name a word for a person who grows fruit.",
+          "markingNotes": "A real word (orchardist, grower, farmer, horticulturist, fruit farmer, arborist). A greengrocer is invalid."
+        },
+        {
+          "id": "s29q4",
+          "prompt": "Name a drink made from fruit.",
+          "markingNotes": "A fruit drink (cider, juice, perry, lemonade, smoothie, squash, wine). Partial if not mainly fruit."
+        },
+        {
+          "id": "s29q5",
+          "prompt": "Name a bird that raids an orchard.",
+          "markingNotes": "A fruit-eating bird (blackbird, crow, thrush, magpie, starling, jay, waxwing). A predator like an owl is invalid."
+        }
+      ]
+    },
+    {
+      "id": "sitting-30",
+      "title": "The Astronomy Tower",
+      "theme": "Stars, lenses and cold air",
+      "questions": [
+        {
+          "id": "s30q1",
+          "prompt": "Name a planet you can see without a telescope.",
+          "markingNotes": "A naked-eye planet (Mercury, Venus, Mars, Jupiter, Saturn). Partial if only under rare conditions like Uranus."
+        },
+        {
+          "id": "s30q2",
+          "prompt": "Name something you find in an observatory.",
+          "markingNotes": "An observatory item (telescope, dome, ladder, chart, lens, eyepiece, clock, computer). Partial if only loosely."
+        },
+        {
+          "id": "s30q3",
+          "prompt": "Name a word for a person who studies the stars.",
+          "markingNotes": "A real word (astronomer, stargazer, astrophysicist, cosmologist, astrologer). Partial if it is an old or loose term."
+        },
+        {
+          "id": "s30q4",
+          "prompt": "Name something that shines at night.",
+          "markingNotes": "A night-shining thing (star, moon, lamp, lighthouse, firefly, comet, planet, lantern). A mirror is partial."
+        },
+        {
+          "id": "s30q5",
+          "prompt": "Name a word for a group of stars.",
+          "markingNotes": "A star-group word (constellation, cluster, galaxy, asterism, star cloud). A single star is invalid."
+        }
+      ]
+    }
+  ]
+}

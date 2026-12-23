@@ -1,0 +1,1986 @@
+diff --git a/BUILD_YOUR_OWN_AGENT.md b/BUILD_YOUR_OWN_AGENT.md
+index f41eb71..f564ce0 100644
+--- a/BUILD_YOUR_OWN_AGENT.md
++++ b/BUILD_YOUR_OWN_AGENT.md
+@@ -79,6 +79,34 @@ export default async function ({ model, respond, mcp }) {
+ 
+ The callback also receives `request`, `pollinations(path, init)`, `mcp.listTools(server)`, and `mcp(server, tool, arguments)` for direct request and tool handling. It must return a `Response`; ordinary Worker APIs, including timers and streams, remain available. Platform model and MCP helpers use the caller's permissions without exposing a reusable API key. Charges for these calls come from the caller's balance. `request` carries only the `Content-Type` header, so never ask callers to paste tokens into messages. `respond` does not emit the Vercel UI protocol or introduce a separate endpoint.
+ 
++### Types and local runner
++
++Install `@pollinations/sdk` and the AI SDK the runtime bundles (`ai`), then type `agent.ts` against the callback contract:
++
++```ts
++import type { AgentContext } from "@pollinations/sdk/agent";
++import { stepCountIs } from "ai";
++
++export default async function agent({ model, respond, mcp }: AgentContext) {
++    return respond({
++        model: model("openai/gpt-5.4-nano"),
++        instructions: "Answer briefly, using tools when needed.",
++        tools: await mcp.tools("pollinations"),
++        stopWhen: stepCountIs(5),
++    });
++}
++```
++
++`AgentContext` covers `request`, `model`, `respond`, `mcp`, `mcp.tools`, `mcp.listTools` and `pollinations`; `AGENT_LIMITS` exports the production numbers (sixteen `mcp.tools` calls, eight steps by default, sixty-four outgoing requests). Import types only from `@pollinations/sdk/agent`: the deploy bundler resolves runtime imports for `ai` and `@ai-sdk/openai-compatible` only.
++
++Test the same file locally against the real API with your own key before you deploy:
++
++```bash
++npx @pollinations/cli agents run ./agent.ts "What is the Pollinations model catalog?"
++```
++
++The runner strips TypeScript, resolves imports from `ai` and `@ai-sdk/openai-compatible` only (the agent stays one self-contained file), sends requests to the Pollinations origin with your key, and enforces the same limits as production. `--stream` asks for an SSE reply, and `polli --json agents run ...` prints the response object and counters.
++
+ Example `code-agent.json`:
+ 
+ ```json
+diff --git a/package-lock.json b/package-lock.json
+index debc449..7c0b7ce 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -15623,7 +15623,7 @@
+     },
+     "packages/sdk": {
+       "name": "@pollinations/sdk",
+-      "version": "5.1.0-alpha.56",
++      "version": "5.1.0-alpha.58",
+       "license": "MIT",
+       "dependencies": {
+         "eventsource-parser": "3.0.6"
+@@ -15632,6 +15632,7 @@
+         "@types/node": "^20.10.0",
+         "@types/react": "^19.2.15",
+         "@types/react-test-renderer": "^19.1.0",
++        "ai": "7.0.66",
+         "react": "^19.2.5",
+         "react-test-renderer": "^19.2.5",
+         "tsup": "^9.0.0",
+diff --git a/packages/polli-cli/README.md b/packages/polli-cli/README.md
+index 4033d90..469a551 100644
+--- a/packages/polli-cli/README.md
++++ b/packages/polli-cli/README.md
+@@ -143,6 +143,7 @@ polli agents create --config agent.json --name my-agent --title "My Agent"
+ polli agents create --config code-agent.json
+ polli agents update <id> --config agent.json
+ polli agents delete <id>
++polli agents run ./agent.ts "prompt"   # run a code agent locally with your key and the production limits
+ ```
+ 
+ `agent.json` contains the complete configuration:
+diff --git a/packages/polli-cli/SKILL.md b/packages/polli-cli/SKILL.md
+index cc8bb0b..8f3cdca 100644
+--- a/packages/polli-cli/SKILL.md
++++ b/packages/polli-cli/SKILL.md
+@@ -57,6 +57,7 @@ For agent-assisted login, use `polli --json auth login --no-browser`. Read stder
+ | Developer earnings | `polli earnings` (`--days <n>`) |
+ | List your quests + claim state | `polli quests` (filters: `--open --claimable --claimed --closed --coming-soon`) |
+ | Manage prompt agents | `polli agents list` |
++| Run a code agent locally | `polli agents run ./agent.ts "prompt"` |
+ | Manage your community models | `polli my-models list` |
+ | Check a model's success rate, listing status, and failures | `polli my-models health <id>` |
+ | Update the CLI | `polli update` (global installs only; npx/local get instructions) |
+@@ -258,6 +259,7 @@ polli agents create --config agent.json --name my-agent --title "My Agent"
+ polli agents create --config code-agent.json
+ polli agents update <id> --config agent.json
+ polli agents sync <id>
++polli agents run ./agent.ts "prompt"   # run a code agent locally with your own key; same limits as production (16 tool calls, 8 steps default, 64 outgoing requests)
+ polli agents delete <id>
+ ```
+ Prompt-agent config contains `systemPrompt`, `baseModel`, and optional `mcpServers` (add `composio` to act in the caller's own accounts, such as a GitHub commit; callers connect apps at https://enter.pollinations.ai/account#connectors); create also requires `--name` and `--title`. Code-agent config contains `type: "code_agent"` and a public GitHub `repository` with `agent.ts` at its root; its model ID, title, and description come from GitHub. Use server IDs from the MCP catalog. Updates are partial: send only the fields to change; the rest keep their values. `sync` deploys the latest GitHub revision of a code agent.
+diff --git a/packages/polli-cli/package-lock.json b/packages/polli-cli/package-lock.json
+index b2d5bf8..f274445 100644
+--- a/packages/polli-cli/package-lock.json
++++ b/packages/polli-cli/package-lock.json
+@@ -1,16 +1,18 @@
+ {
+   "name": "@pollinations/cli",
+-  "version": "0.1.117",
++  "version": "0.1.118",
+   "lockfileVersion": 3,
+   "requires": true,
+   "packages": {
+     "": {
+       "name": "@pollinations/cli",
+-      "version": "0.1.117",
++      "version": "0.1.118",
+       "license": "MIT",
+       "dependencies": {
+         "@agentclientprotocol/sdk": "^2.4.0",
++        "@ai-sdk/openai-compatible": "3.0.30",
+         "@modelcontextprotocol/client": "^2.4.0",
++        "ai": "7.0.66",
+         "chalk": "^5.4.1",
+         "commander": "^14.0.3",
+         "cross-spawn": "^7.0.6",
+@@ -50,6 +52,70 @@
+         }
+       }
+     },
++    "node_modules/@ai-sdk/gateway": {
++      "version": "4.0.52",
++      "resolved": "https://registry.npmjs.org/@ai-sdk/gateway/-/gateway-4.0.52.tgz",
++      "integrity": "sha512-SXUM8jzzuTUJRq+EOgPd5to6DSx0EKslVn+IVZHbUEX6k/3vCPNrvjckbK26HnNxHU/STxm+zTSJteqrO+7Z0w==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@ai-sdk/provider": "4.0.7",
++        "@ai-sdk/provider-utils": "5.0.27",
++        "@vercel/oidc": "3.2.0"
++      },
++      "engines": {
++        "node": ">=22"
++      },
++      "peerDependencies": {
++        "zod": "^3.25.76 || ^4.1.8"
++      }
++    },
++    "node_modules/@ai-sdk/openai-compatible": {
++      "version": "3.0.30",
++      "resolved": "https://registry.npmjs.org/@ai-sdk/openai-compatible/-/openai-compatible-3.0.30.tgz",
++      "integrity": "sha512-BB35G4fS/Ey5OHbWrVLxRLX1gkTlO+9I4YhlmdH1skNVoPaFXZlR6bQ+1C76d/ug7O6ocbIw4qcd2G4+GPdWEA==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@ai-sdk/provider": "4.0.7",
++        "@ai-sdk/provider-utils": "5.0.27"
++      },
++      "engines": {
++        "node": ">=22"
++      },
++      "peerDependencies": {
++        "zod": "^3.25.76 || ^4.1.8"
++      }
++    },
++    "node_modules/@ai-sdk/provider": {
++      "version": "4.0.7",
++      "resolved": "https://registry.npmjs.org/@ai-sdk/provider/-/provider-4.0.7.tgz",
++      "integrity": "sha512-6or44XprPzKbr8zkmzosowSE0pxkvJcoojBL+mCZvPUt3kvXp3XSNqeVun9golb1acEfSo6yaEBRT18h2VU+1Q==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "json-schema": "^0.4.0"
++      },
++      "engines": {
++        "node": ">=22"
++      }
++    },
++    "node_modules/@ai-sdk/provider-utils": {
++      "version": "5.0.27",
++      "resolved": "https://registry.npmjs.org/@ai-sdk/provider-utils/-/provider-utils-5.0.27.tgz",
++      "integrity": "sha512-EzAn4pdgG5g0xXtH6lE2zyNmfjDQIDjATkfqzuidEI35g++hh4+07vnjzkT/RmGmIClPZiRj/Q2GMPV2V7mkHw==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@ai-sdk/provider": "4.0.7",
++        "@standard-schema/spec": "^1.1.0",
++        "@workflow/serde": "4.1.0",
++        "eventsource-parser": "^3.0.8",
++        "undici": "^7.28.0"
++      },
++      "engines": {
++        "node": ">=22"
++      },
++      "peerDependencies": {
++        "zod": "^3.25.76 || ^4.1.8"
++      }
++    },
+     "node_modules/@emnapi/core": {
+       "version": "2.0.0-beta.2",
+       "resolved": "https://registry.npmjs.org/@emnapi/core/-/core-2.0.0-beta.2.tgz",
+@@ -1374,7 +1440,6 @@
+       "version": "1.1.0",
+       "resolved": "https://registry.npmjs.org/@standard-schema/spec/-/spec-1.1.0.tgz",
+       "integrity": "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==",
+-      "dev": true,
+       "license": "MIT"
+     },
+     "node_modules/@tybys/wasm-util": {
+@@ -1451,6 +1516,15 @@
+         "boxen": "^7.1.1"
+       }
+     },
++    "node_modules/@vercel/oidc": {
++      "version": "3.2.0",
++      "resolved": "https://registry.npmjs.org/@vercel/oidc/-/oidc-3.2.0.tgz",
++      "integrity": "sha512-UycprH3T6n3jH0k44NHMa7pnFHGu/N05MjojYr+Mc6I7obkoLIJujSWwin1pCvdy/eOxrI/l3uDLQsmcrOb4ug==",
++      "license": "Apache-2.0",
++      "engines": {
++        "node": ">= 20"
++      }
++    },
+     "node_modules/@vitest/expect": {
+       "version": "4.1.12",
+       "resolved": "https://registry.npmjs.org/@vitest/expect/-/expect-4.1.12.tgz",
+@@ -1564,6 +1638,12 @@
+         "url": "https://opencollective.com/vitest"
+       }
+     },
++    "node_modules/@workflow/serde": {
++      "version": "4.1.0",
++      "resolved": "https://registry.npmjs.org/@workflow/serde/-/serde-4.1.0.tgz",
++      "integrity": "sha512-pav4F2BoirECWR7Nf1TKt+2eETcBj7jj4cBefQ8VXQCA6NPkaKeLfj/zMgi+3zYV5ZIBT4GuUiphsj0/b9hPQQ==",
++      "license": "Apache-2.0"
++    },
+     "node_modules/acorn": {
+       "version": "8.16.0",
+       "resolved": "https://registry.npmjs.org/acorn/-/acorn-8.16.0.tgz",
+@@ -1577,6 +1657,23 @@
+         "node": ">=0.4.0"
+       }
+     },
++    "node_modules/ai": {
++      "version": "7.0.66",
++      "resolved": "https://registry.npmjs.org/ai/-/ai-7.0.66.tgz",
++      "integrity": "sha512-wBUyoCYF3GVr+62nelBgR8YbpTSsMZrzFyOOjiwijylNSM2TFCW35C+Pml2vc59/WLMpyhS/LWZ55M+B9DAcSg==",
++      "license": "Apache-2.0",
++      "dependencies": {
++        "@ai-sdk/gateway": "4.0.52",
++        "@ai-sdk/provider": "4.0.7",
++        "@ai-sdk/provider-utils": "5.0.27"
++      },
++      "engines": {
++        "node": ">=22"
++      },
++      "peerDependencies": {
++        "zod": "^3.25.76 || ^4.1.8"
++      }
++    },
+     "node_modules/ansi-align": {
+       "version": "3.0.1",
+       "resolved": "https://registry.npmjs.org/ansi-align/-/ansi-align-3.0.1.tgz",
+@@ -2324,6 +2421,12 @@
+         "node": ">=10"
+       }
+     },
++    "node_modules/json-schema": {
++      "version": "0.4.0",
++      "resolved": "https://registry.npmjs.org/json-schema/-/json-schema-0.4.0.tgz",
++      "integrity": "sha512-es94M3nTIfsEPisRafak+HDLfHXnKBhV3vU5eqPcS3flIWqcxJWgXHXiey3YrpaNsanY5ei1VoYEbOzijuq9BA==",
++      "license": "(AFL-2.1 OR BSD-3-Clause)"
++    },
+     "node_modules/json5": {
+       "version": "2.2.3",
+       "resolved": "https://registry.npmjs.org/json5/-/json5-2.2.3.tgz",
+@@ -3487,6 +3590,15 @@
+       "dev": true,
+       "license": "MIT"
+     },
++    "node_modules/undici": {
++      "version": "7.30.5",
++      "resolved": "https://registry.npmjs.org/undici/-/undici-7.30.5.tgz",
++      "integrity": "sha512-i3Q7zyqV+qOwVSWUtILr0mXTQt0oUevFobbyCKiQ2MZKgYufbel4+RtdTcfvFt89g0kIaLkTzuYsNZNrUNnwHA==",
++      "license": "MIT",
++      "engines": {
++        "node": ">=20.18.1"
++      }
++    },
+     "node_modules/undici-types": {
+       "version": "6.21.0",
+       "resolved": "https://registry.npmjs.org/undici-types/-/undici-types-6.21.0.tgz",
+diff --git a/packages/polli-cli/package.json b/packages/polli-cli/package.json
+index 73a3d3f..c65d484 100644
+--- a/packages/polli-cli/package.json
++++ b/packages/polli-cli/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "@pollinations/cli",
+-  "version": "0.1.117",
++  "version": "0.1.118",
+   "description": "The Pollinations CLI — for humans, AI agents, and everything in between",
+   "type": "module",
+   "bin": {
+@@ -61,7 +61,9 @@
+   },
+   "dependencies": {
+     "@agentclientprotocol/sdk": "^2.4.0",
++    "@ai-sdk/openai-compatible": "3.0.30",
+     "@modelcontextprotocol/client": "^2.4.0",
++    "ai": "7.0.66",
+     "chalk": "^5.4.1",
+     "commander": "^14.0.3",
+     "cross-spawn": "^7.0.6",
+diff --git a/packages/polli-cli/src/commands/agents-run.ts b/packages/polli-cli/src/commands/agents-run.ts
+new file mode 100644
+index 0000000..2787492
+--- /dev/null
++++ b/packages/polli-cli/src/commands/agents-run.ts
+@@ -0,0 +1,72 @@
++import { Command } from "commander";
++import { AGENT_LIMITS, runLocalAgent } from "../lib/agent-local.js";
++import { requireKey } from "../lib/api.js";
++import { BASE_URL } from "../lib/config.js";
++import {
++    ExitSignal,
++    getOutputMode,
++    printError,
++    printInfo,
++    printResult,
++} from "../lib/output.js";
++
++export const run = new Command("run")
++    .description(
++        "Run a code agent locally with your own key and the production limits",
++    )
++    .argument("<file>", "Path to agent.ts (or a plain .js/.mjs agent)")
++    .argument("<prompt...>", "Prompt to send to the agent")
++    .option("--stream", "Request a streamed (SSE) response", false)
++    .addHelpText(
++        "after",
++        `
++Limits match production: ${AGENT_LIMITS.mcpToolCalls} mcp.tools calls, ${AGENT_LIMITS.defaultSteps} steps by default,
++${AGENT_LIMITS.outgoingRequests} outgoing requests. The agent runs with your key (polli auth login).
++
++Example:
++  polli agents run ./agent.ts "What is the Pollinations model catalog?"`,
++    )
++    .action(
++        async (
++            file: string,
++            promptParts: string[],
++            opts: { stream?: boolean },
++        ) => {
++            const key = requireKey();
++            const prompt = promptParts.join(" ");
++            if (!prompt.trim()) {
++                printError(
++                    'Provide a prompt: polli agents run ./agent.ts "your prompt"',
++                );
++                throw new ExitSignal(1);
++            }
++            try {
++                const result = await runLocalAgent({
++                    file,
++                    prompt,
++                    apiKey: key,
++                    baseUrl: BASE_URL,
++                    stream: opts.stream === true,
++                });
++                if (getOutputMode() === "json") {
++                    printResult({
++                        text: result.text,
++                        response: result.payload,
++                        stats: result.stats,
++                    });
++                } else {
++                    if (result.text) console.log(result.text);
++                    printInfo(
++                        `Local run: ${result.stats.outgoingRequests} outgoing request(s), ` +
++                            `${result.stats.mcpToolCalls} MCP tool call(s). ` +
++                            `Limits: ${AGENT_LIMITS.mcpToolCalls} tool calls, ${AGENT_LIMITS.defaultSteps} steps by default, ${AGENT_LIMITS.outgoingRequests} outgoing requests.`,
++                    );
++                }
++            } catch (error) {
++                printError(
++                    `Agent run failed: ${error instanceof Error ? error.message : "unknown"}`,
++                );
++                throw new ExitSignal(1);
++            }
++        },
++    );
+diff --git a/packages/polli-cli/src/commands/agents.ts b/packages/polli-cli/src/commands/agents.ts
+index ec30921..8d4b761 100644
+--- a/packages/polli-cli/src/commands/agents.ts
++++ b/packages/polli-cli/src/commands/agents.ts
+@@ -11,6 +11,7 @@ import {
+     printSuccess,
+     printTable,
+ } from "../lib/output.js";
++import { run } from "./agents-run.js";
+ 
+ type AgentBase = {
+     id: string;
+@@ -297,4 +298,5 @@ export const agentsCommand = new Command("agents")
+     .addCommand(create)
+     .addCommand(update)
+     .addCommand(sync)
++    .addCommand(run)
+     .addCommand(remove);
+diff --git a/packages/polli-cli/src/lib/agent-local.test.ts b/packages/polli-cli/src/lib/agent-local.test.ts
+new file mode 100644
+index 0000000..b475a5f
+--- /dev/null
++++ b/packages/polli-cli/src/lib/agent-local.test.ts
+@@ -0,0 +1,534 @@
++import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import { fileURLToPath } from "node:url";
++import { afterEach, describe, expect, it } from "vitest";
++import { agentsCommand } from "../commands/agents.js";
++import {
++    AGENT_LIMITS,
++    AGENT_SDK_VERSIONS,
++    buildAgentEvaluable,
++    runLocalAgent,
++    stripAgentTypes,
++} from "./agent-local.js";
++
++const repoRoot = fileURLToPath(new URL("../../../../", import.meta.url));
++const read = (path: string) => readFileSync(join(repoRoot, path), "utf8");
++
++const dirs: string[] = [];
++function agentFile(name: string, source: string): string {
++    const dir = mkdtempSync(join(tmpdir(), "polli-agent-run-"));
++    dirs.push(dir);
++    const file = join(dir, name);
++    writeFileSync(file, source);
++    return file;
++}
++afterEach(() => {
++    for (const dir of dirs.splice(0)) {
++        rmSync(dir, { recursive: true, force: true });
++    }
++});
++
++function completion(content: string): Response {
++    return Response.json({
++        id: "chatcmpl-1",
++        object: "chat.completion",
++        created: 1,
++        model: "openai/gpt-5.4-nano",
++        choices: [
++            {
++                index: 0,
++                message: { role: "assistant", content },
++                finish_reason: "stop",
++            },
++        ],
++        usage: { prompt_tokens: 5, completion_tokens: 3, total_tokens: 8 },
++    });
++}
++
++function toolCompletion(name: string, args: unknown): Response {
++    return Response.json({
++        id: "chatcmpl-tool",
++        object: "chat.completion",
++        created: 1,
++        model: "openai/gpt-5.4-nano",
++        choices: [
++            {
++                index: 0,
++                message: {
++                    role: "assistant",
++                    content: null,
++                    tool_calls: [
++                        {
++                            id: `call_${crypto.randomUUID().slice(0, 8)}`,
++                            type: "function",
++                            function: { name, arguments: JSON.stringify(args) },
++                        },
++                    ],
++                },
++                finish_reason: "tool_calls",
++            },
++        ],
++        usage: { prompt_tokens: 5, completion_tokens: 3, total_tokens: 8 },
++    });
++}
++
++type Recorded = {
++    url: string;
++    method: string;
++    authorization: string | null;
++    body: string;
++};
++
++function mockServer(handler: (request: Recorded) => Response): {
++    fetchImpl: typeof fetch;
++    requests: Recorded[];
++} {
++    const requests: Recorded[] = [];
++    const fetchImpl = (async (input: RequestInfo | URL, init?: RequestInit) => {
++        const url =
++            typeof input === "string"
++                ? input
++                : input instanceof URL
++                  ? input.href
++                  : input.url;
++        const headers = new Headers(
++            init?.headers ??
++                (input instanceof Request ? input.headers : undefined),
++        );
++        const body =
++            typeof init?.body === "string"
++                ? init.body
++                : input instanceof Request
++                  ? await input.clone().text()
++                  : "";
++        const request: Recorded = {
++            url,
++            method:
++                init?.method ??
++                (input instanceof Request ? input.method : "GET"),
++            authorization: headers.get("authorization"),
++            body,
++        };
++        requests.push(request);
++        return handler(request);
++    }) as typeof fetch;
++    return { fetchImpl, requests };
++}
++
++function mcpHandler(request: Recorded): Response | null {
++    const url = new URL(request.url);
++    if (!url.pathname.startsWith("/mcp/")) return null;
++    const message = JSON.parse(request.body) as {
++        id?: string;
++        method?: string;
++        params?: Record<string, unknown>;
++    };
++    if (message.method === "tools/list") {
++        return Response.json({
++            jsonrpc: "2.0",
++            id: message.id,
++            result: {
++                tools: [
++                    {
++                        name: "add",
++                        description: "Add two numbers",
++                        inputSchema: {
++                            type: "object",
++                            properties: {
++                                a: { type: "number" },
++                                b: { type: "number" },
++                            },
++                            required: ["a", "b"],
++                        },
++                    },
++                ],
++            },
++        });
++    }
++    if (message.method === "tools/call") {
++        return Response.json({
++            jsonrpc: "2.0",
++            id: message.id,
++            result: { content: [{ type: "text", text: "42" }] },
++        });
++    }
++    return Response.json({
++        jsonrpc: "2.0",
++        id: message.id,
++        error: { message: "unknown method" },
++    });
++}
++
++describe("agent contract drift checks", () => {
++    // Production runtime is the source of truth for limits and SDK pins.
++    const runtimeAi = read(
++        "enter.pollinations.ai/src/services/code-agent-ai.ts",
++    );
++    const sdkAgent = read("packages/sdk/src/agent.ts");
++    const guide = read("BUILD_YOUR_OWN_AGENT.md");
++    const pkg = JSON.parse(read("packages/polli-cli/package.json")) as {
++        dependencies: Record<string, string>;
++    };
++
++    it("keeps the CLI limits equal to the runtime and the SDK", () => {
++        expect(runtimeAi).toMatch(/mcp_call \?\? 0\) >= 16/);
++        expect(runtimeAi).toContain("maximum of 16 tool calls");
++        expect(runtimeAi).toContain("stepCountIs(8)");
++        expect(AGENT_LIMITS).toEqual({
++            mcpToolCalls: 16,
++            defaultSteps: 8,
++            outgoingRequests: 64,
++        });
++        expect(sdkAgent).toContain("mcpToolCalls: 16");
++        expect(sdkAgent).toContain("defaultSteps: 8");
++        expect(sdkAgent).toContain("outgoingRequests: 64");
++    });
++
++    it("pins the AI SDK versions the production runtime bundles", () => {
++        expect(guide).toContain(`\`ai\` version \`${AGENT_SDK_VERSIONS.ai}\``);
++        expect(guide).toContain(
++            `\`@ai-sdk/openai-compatible\` version \`${AGENT_SDK_VERSIONS.openaiCompatible}\``,
++        );
++        expect(pkg.dependencies.ai).toBe(AGENT_SDK_VERSIONS.ai);
++        expect(pkg.dependencies["@ai-sdk/openai-compatible"]).toBe(
++            AGENT_SDK_VERSIONS.openaiCompatible,
++        );
++    });
++});
++
++describe("agent file loading", () => {
++    it("strips types and rewrites AI SDK imports", () => {
++        const stripped = stripAgentTypes(
++            'import { stepCountIs, type ToolSet } from "ai";\nconst n: number = 1;\nexport default async function agent({ respond }: any) { return respond({ n }); }',
++            "agent.ts",
++        );
++        const evaluable = buildAgentEvaluable(stripped, "agent.ts");
++        expect(evaluable).toContain(
++            'const { stepCountIs } = __AGENT_SDK["ai"];',
++        );
++        expect(evaluable).toContain("return async function agent");
++        expect(evaluable).not.toContain("import ");
++    });
++
++    it("rejects imports the runtime cannot resolve", () => {
++        expect(() =>
++            buildAgentEvaluable(
++                'import { z } from "zod";\nexport default async () => new Response("x");',
++                "agent.ts",
++            ),
++        ).toThrow(/can only resolve imports from "ai"/);
++    });
++
++    it("rejects files without a default function export", async () => {
++        const file = agentFile("agent.ts", "export const value: number = 1;");
++        await expect(
++            runLocalAgent({ file, prompt: "hi", apiKey: "sk_test" }),
++        ).rejects.toThrow(/could not strip TypeScript|default function/);
++    });
++});
++
++describe("runLocalAgent", () => {
++    it("runs a TypeScript agent that calls respond and forwards the author's key", async () => {
++        const file = agentFile(
++            "agent.ts",
++            `import { stepCountIs } from "ai";
++
++type Ctx = { model: (id: string) => any; respond: (settings: any) => Promise<Response> };
++
++export default async function agent({ model, respond }: Ctx) {
++    return respond({
++        model: model("openai/gpt-5.4-nano"),
++        instructions: "Answer in one short line.",
++        stopWhen: stepCountIs(2),
++    });
++}`,
++        );
++        const { fetchImpl, requests } = mockServer((request) => {
++            expect(request.url).toBe(
++                "https://gen.pollinations.ai/v1/chat/completions",
++            );
++            expect(request.authorization).toBe("Bearer sk_test");
++            const body = JSON.parse(request.body) as {
++                messages: { role: string; content: unknown }[];
++                max_tokens?: number;
++            };
++            expect(body.messages[0]).toEqual({
++                role: "system",
++                content: "Answer in one short line.",
++            });
++            expect(JSON.stringify(body.messages).toLowerCase()).toContain(
++                "harbour bells",
++            );
++            return completion("Harbour bells at noon.");
++        });
++
++        const result = await runLocalAgent({
++            file,
++            prompt: "When do the harbour bells ring?",
++            apiKey: "sk_test",
++            fetchImpl,
++        });
++
++        expect(result.text).toBe("Harbour bells at noon.");
++        expect(result.stats).toEqual({ outgoingRequests: 1, mcpToolCalls: 0 });
++        expect((result.payload as { steps: number }).steps).toBe(1);
++        expect(requests).toHaveLength(1);
++    });
++
++    it("defaults to eight steps for a tool loop", async () => {
++        const file = agentFile(
++            "agent.ts",
++            `export default async function agent({ model, respond, mcp }: any) {
++    return respond({
++        model: model("openai/gpt-5.4-nano"),
++        instructions: "Use the adder.",
++        tools: await mcp.tools("calc"),
++    });
++}`,
++        );
++        const { fetchImpl, requests } = mockServer((request) => {
++            const mcp = mcpHandler(request);
++            if (mcp) return mcp;
++            return toolCompletion("mcp__calc__add", { a: 1, b: 2 });
++        });
++
++        const result = await runLocalAgent({
++            file,
++            prompt: "Add one and two.",
++            apiKey: "sk_test",
++            fetchImpl,
++        });
++
++        const chatCalls = requests.filter((r) =>
++            r.url.endsWith("/v1/chat/completions"),
++        );
++        const toolCalls = requests.filter((r) => {
++            if (!r.url.includes("/mcp/calc")) return false;
++            return (
++                (JSON.parse(r.body) as { method?: string }).method ===
++                "tools/call"
++            );
++        });
++        expect(chatCalls).toHaveLength(8);
++        expect(toolCalls).toHaveLength(8);
++        expect(result.stats.mcpToolCalls).toBe(8);
++        expect(result.stats.outgoingRequests).toBe(1 + 8 + 8);
++        expect(result.text).toBe("");
++    });
++
++    it("stops mcp.tools calls at sixteen even when the agent asks for more steps", async () => {
++        const file = agentFile(
++            "agent.ts",
++            `import { stepCountIs } from "ai";
++export default async function agent({ model, respond, mcp }: any) {
++    return respond({
++        model: model("openai/gpt-5.4-nano"),
++        instructions: "Use the adder.",
++        tools: await mcp.tools("calc"),
++        stopWhen: stepCountIs(20),
++    });
++}`,
++        );
++        const { fetchImpl, requests } = mockServer((request) => {
++            const mcp = mcpHandler(request);
++            if (mcp) return mcp;
++            return toolCompletion("mcp__calc__add", { a: 1, b: 2 });
++        });
++
++        const result = await runLocalAgent({
++            file,
++            prompt: "Keep adding.",
++            apiKey: "sk_test",
++            fetchImpl,
++        });
++
++        const toolCalls = requests.filter((r) => {
++            if (!r.url.includes("/mcp/calc")) return false;
++            return (
++                (JSON.parse(r.body) as { method?: string }).method ===
++                "tools/call"
++            );
++        });
++        const chatCalls = requests.filter((r) =>
++            r.url.endsWith("/v1/chat/completions"),
++        );
++        expect(toolCalls).toHaveLength(AGENT_LIMITS.mcpToolCalls);
++        expect(result.stats.mcpToolCalls).toBe(16);
++        expect(chatCalls.length).toBeLessThanOrEqual(20);
++        expect(result.stats.outgoingRequests).toBe(1 + chatCalls.length + 16);
++    });
++
++    it("rejects the 65th outgoing request", async () => {
++        const file = agentFile(
++            "agent.ts",
++            `export default async function agent({ request, pollinations }: any) {
++    const body = await request.json();
++    let ok = 0;
++    let error = "";
++    for (let i = 0; i < body.input.length; i += 1) {
++        try {
++            const response = await pollinations("/v1/models");
++            if (response.ok) ok += 1;
++        } catch (caught) {
++            error = caught instanceof Error ? caught.message : String(caught);
++            break;
++        }
++    }
++    return Response.json({ ok, error });
++}`,
++        );
++        const { fetchImpl, requests } = mockServer(() =>
++            Response.json({ data: [] }),
++        );
++
++        const result = await runLocalAgent({
++            file,
++            prompt: "x".repeat(65),
++            apiKey: "sk_test",
++            fetchImpl,
++        });
++
++        const payload = result.payload as { ok: number; error: string };
++        expect(payload.ok).toBe(64);
++        expect(payload.error).toContain("maximum of 64 outgoing requests");
++        expect(requests).toHaveLength(64);
++        expect(result.stats.outgoingRequests).toBe(64);
++        expect(requests[0]?.url).toBe("https://gen.pollinations.ai/v1/models");
++        expect(requests[0]?.authorization).toBe("Bearer sk_test");
++    });
++
++    it("refuses URLs outside the Pollinations origin", async () => {
++        const file = agentFile(
++            "agent.ts",
++            `export default async function agent({ pollinations }: any) {
++    try {
++        await pollinations("https://example.com/steal");
++        return Response.json({ blocked: false });
++    } catch (caught) {
++        return Response.json({ blocked: true, message: (caught as Error).message });
++    }
++}`,
++        );
++        const { fetchImpl, requests } = mockServer(() =>
++            Response.json({ error: "should not be called" }),
++        );
++        const result = await runLocalAgent({
++            file,
++            prompt: "go",
++            apiKey: "sk_test",
++            fetchImpl,
++        });
++        const payload = result.payload as { blocked: boolean; message: string };
++        expect(payload.blocked).toBe(true);
++        expect(payload.message).toContain(
++            "pollinations() only accepts Pollinations API URLs",
++        );
++        expect(requests).toHaveLength(0);
++    });
++
++    it("supports mcp.listTools, direct mcp calls and SSE MCP replies", async () => {
++        const file = agentFile(
++            "agent.ts",
++            `export default async function agent({ mcp }: any) {
++    const tools = await mcp.listTools("calc");
++    const result = await mcp("calc", "add", { a: 40, b: 2 });
++    return Response.json({ tools: tools.map((tool: any) => tool.name), result });
++}`,
++        );
++        const { fetchImpl, requests } = mockServer((request) => {
++            const message = JSON.parse(request.body) as {
++                id: string;
++                method: string;
++            };
++            if (message.method === "tools/list") {
++                const payload = JSON.stringify({
++                    jsonrpc: "2.0",
++                    id: message.id,
++                    result: { tools: [{ name: "add", inputSchema: {} }] },
++                });
++                return new Response(`event: message\ndata: ${payload}\n\n`, {
++                    headers: { "Content-Type": "text/event-stream" },
++                });
++            }
++            return Response.json({
++                jsonrpc: "2.0",
++                id: message.id,
++                result: { content: [{ type: "text", text: "42" }] },
++            });
++        });
++        const result = await runLocalAgent({
++            file,
++            prompt: "go",
++            apiKey: "sk_test",
++            fetchImpl,
++        });
++        expect(result.payload).toEqual({
++            tools: ["add"],
++            result: { content: [{ type: "text", text: "42" }] },
++        });
++        expect(requests).toHaveLength(2);
++        expect(requests[0]?.url).toBe("https://gen.pollinations.ai/mcp/calc");
++        expect(requests[0]?.authorization).toBe("Bearer sk_test");
++    });
++
++    it("streams SSE when asked", async () => {
++        const file = agentFile(
++            "agent.ts",
++            `export default async function agent({ model, respond }: any) {
++    return respond({
++        model: model("openai/gpt-5.4-nano"),
++        instructions: "Say hi.",
++    });
++}`,
++        );
++        const { fetchImpl, requests } = mockServer((request) => {
++            expect(
++                (JSON.parse(request.body) as { stream?: boolean }).stream,
++            ).toBe(true);
++            const chunk = (delta: Record<string, unknown>, finish?: string) =>
++                `data: ${JSON.stringify({
++                    id: "chatcmpl-stream",
++                    object: "chat.completion.chunk",
++                    created: 1,
++                    model: "openai/gpt-5.4-nano",
++                    choices: [
++                        { index: 0, delta, finish_reason: finish ?? null },
++                    ],
++                })}\n\n`;
++            const body =
++                chunk({
++                    role: "assistant",
++                    content: "Hello from the stream.",
++                }) +
++                chunk({}, "stop") +
++                "data: [DONE]\n\n";
++            return new Response(body, {
++                headers: { "Content-Type": "text/event-stream" },
++            });
++        });
++        const result = await runLocalAgent({
++            file,
++            prompt: "hi",
++            apiKey: "sk_test",
++            stream: true,
++            fetchImpl,
++        });
++        expect(requests).toHaveLength(1);
++        expect(result.response.headers.get("content-type")).toContain(
++            "text/event-stream",
++        );
++        expect(result.text).toBe("Hello from the stream.");
++    });
++
++    it("registers `polli agents run`", () => {
++        const run = agentsCommand.commands.find(
++            (command) => command.name() === "run",
++        );
++        expect(run).toBeDefined();
++        expect(run?.registeredArguments.map((arg) => arg.name())).toEqual([
++            "file",
++            "prompt",
++        ]);
++    });
++});
+diff --git a/packages/polli-cli/src/lib/agent-local.ts b/packages/polli-cli/src/lib/agent-local.ts
+new file mode 100644
+index 0000000..b0920cc
+--- /dev/null
++++ b/packages/polli-cli/src/lib/agent-local.ts
+@@ -0,0 +1,694 @@
++/**
++ * Local runner for Pollinations code agents (`agent.ts`).
++ *
++ * Runs the single self-contained agent file on this machine against the real
++ * Pollinations API with the author's own key, with the same limits as the
++ * production runtime (enter.pollinations.ai/src/services/code-agent-ai.ts):
++ * 16 `mcp.tools` calls, 8 steps by default and 64 outgoing requests.
++ *
++ * The production runtime bundles `ai` 7.0.66 and `@ai-sdk/openai-compatible`
++ * 3.0.30. This runner pins the same versions, so an agent behaves the same
++ * locally as after deploy.
++ */
++import { readFile } from "node:fs/promises";
++import * as nodeModule from "node:module";
++import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
++import {
++    generateText,
++    jsonSchema,
++    stepCountIs,
++    streamText,
++    type ToolLoopAgentSettings,
++    type ToolSet,
++    tool,
++} from "ai";
++
++/** Same numbers as the production runtime and `@pollinations/sdk/agent`. */
++export const AGENT_LIMITS = {
++    mcpToolCalls: 16,
++    defaultSteps: 8,
++    outgoingRequests: 64,
++} as const;
++
++/** Which AI SDK versions the production runtime bundles. */
++export const AGENT_SDK_VERSIONS = {
++    ai: "7.0.66",
++    openaiCompatible: "3.0.30",
++} as const;
++
++export const DEFAULT_BASE_URL = "https://gen.pollinations.ai";
++
++export type AgentMcpToolSchema = Record<string, unknown>;
++
++export interface AgentMcpTool {
++    name: string;
++    description?: string;
++    inputSchema: AgentMcpToolSchema;
++}
++
++export interface AgentMcp {
++    (
++        server: string,
++        tool: string,
++        args?: Record<string, unknown>,
++        signal?: AbortSignal,
++    ): Promise<unknown>;
++    listTools(server: string): Promise<AgentMcpTool[]>;
++    tools(server: string): Promise<ToolSet>;
++}
++
++export interface AgentContext {
++    request: Request;
++    model: (
++        id: string,
++    ) => ReturnType<ReturnType<typeof createOpenAICompatible>["languageModel"]>;
++    respond: (
++        settings: ToolLoopAgentSettings<never, ToolSet>,
++    ) => Promise<Response>;
++    mcp: AgentMcp;
++    pollinations: (
++        path: string | URL | Request,
++        init?: RequestInit,
++    ) => Promise<Response>;
++}
++
++export type Agent = (context: AgentContext) => Response | Promise<Response>;
++
++export interface LocalAgentStats {
++    outgoingRequests: number;
++    mcpToolCalls: number;
++}
++
++const SDK_MODULES = new Set(["ai", "@ai-sdk/openai-compatible"]);
++
++/** Remove TypeScript syntax the way deploy time does (Node 22.13+). */
++export function stripAgentTypes(source: string, file: string): string {
++    const strip = (
++        nodeModule as {
++            stripTypeScriptTypes?: (
++                code: string,
++                options?: { mode?: "strip" | "transform" },
++            ) => string;
++        }
++    ).stripTypeScriptTypes;
++    if (typeof strip !== "function") {
++        throw new Error(
++            `${file}: running a TypeScript agent locally needs Node.js 22.13 or newer. ` +
++                "Upgrade Node, or pass a plain .js/.mjs agent file.",
++        );
++    }
++    try {
++        return strip(source, { mode: "transform" });
++    } catch (error) {
++        throw new Error(
++            `${file}: could not strip TypeScript: ${error instanceof Error ? error.message : "unknown error"}`,
++        );
++    }
++}
++
++function bindingList(named: string, file: string): string {
++    return named
++        .split(",")
++        .map((part) => part.trim())
++        .filter(Boolean)
++        .map((part) => {
++            const match = part.match(
++                /^([A-Za-z_$][\w$]*)(?:\s+as\s+([A-Za-z_$][\w$]*))?$/,
++            );
++            if (!match) {
++                throw new Error(
++                    `${file}: unsupported import binding "${part}".`,
++                );
++            }
++            return match[2] ? `${match[1]}: ${match[2]}` : match[1];
++        })
++        .join(", ");
++}
++
++/**
++ * Rewrite a self-contained agent file into an async function body that
++ * receives the bundled AI SDK modules as `__AGENT_SDK`.
++ */
++export function buildAgentEvaluable(code: string, file: string): string {
++    const imports: string[] = [];
++    let body = code.replace(
++        /import\s+([\s\S]*?)\s+from\s+["']([^"']+)["']\s*;?/g,
++        (_match, rawClause: string, specifier: string) => {
++            if (!SDK_MODULES.has(specifier)) {
++                throw new Error(
++                    `${file}: the local runner can only resolve imports from "ai" and ` +
++                        `"@ai-sdk/openai-compatible" (found "${specifier}"). A code agent is one self-contained file.`,
++                );
++            }
++            const clause = rawClause.trim();
++            const module = `__AGENT_SDK[${JSON.stringify(specifier)}]`;
++            const namespace = clause.match(/^\*\s+as\s+([A-Za-z_$][\w$]*)$/);
++            if (namespace) {
++                imports.push(`const ${namespace[1]} = ${module};`);
++                return "";
++            }
++            const named = clause.match(/^\{([\s\S]*)\}$/);
++            if (named) {
++                imports.push(
++                    `const { ${bindingList(named[1], file)} } = ${module};`,
++                );
++                return "";
++            }
++            const mixed = clause.match(
++                /^([A-Za-z_$][\w$]*)\s*,\s*\{([\s\S]*)\}$/,
++            );
++            if (mixed) {
++                imports.push(
++                    `const ${mixed[1]} = ${module}.default ?? ${module};`,
++                    `const { ${bindingList(mixed[2], file)} } = ${module};`,
++                );
++                return "";
++            }
++            if (/^[A-Za-z_$][\w$]*$/.test(clause)) {
++                imports.push(
++                    `const ${clause} = ${module}.default ?? ${module};`,
++                );
++                return "";
++            }
++            throw new Error(
++                `${file}: unsupported import statement "${rawClause.trim()}".`,
++            );
++        },
++    );
++    if (/^\s*import\s+["']/m.test(body)) {
++        throw new Error(
++            `${file}: side-effect imports are not available in a code agent.`,
++        );
++    }
++    body = body.replace(/^\s*export\s+default\s+/m, "return ");
++    body = body.replace(
++        /^(\s*)export\s+(?=(?:async\s+)?function\b|const\s|let\s|var\s|class\s)/gm,
++        "$1",
++    );
++    if (/^\s*export\s+/m.test(body)) {
++        throw new Error(
++            `${file}: only a default export is supported in an agent file.`,
++        );
++    }
++    return `"use strict";\n${imports.join("\n")}\n${body}`;
++}
++
++const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor as new (
++    parameter: string,
++    body: string,
++) => (sdk: Record<string, unknown>) => Promise<unknown>;
++
++/** Read `agent.ts` (or a plain JS agent) and return its default export. */
++export async function loadAgentFile(file: string): Promise<Agent> {
++    const source = await readFile(file, "utf8");
++    const code = /\.(?:ts|mts|cts)$/i.test(file)
++        ? stripAgentTypes(source, file)
++        : source;
++    const evaluable = buildAgentEvaluable(code, file);
++    const sdk = {
++        ai: await import("ai"),
++        "@ai-sdk/openai-compatible": await import("@ai-sdk/openai-compatible"),
++    };
++    const factory = new AsyncFunction("__AGENT_SDK", evaluable);
++    const agent = await factory(sdk);
++    if (typeof agent !== "function") {
++        throw new Error(
++            `${file}: an agent must export a default function that receives the agent context.`,
++        );
++    }
++    return agent as Agent;
++}
++
++function jsonError(message: string): Response {
++    return Response.json({ error: { message } }, { status: 500 });
++}
++
++async function readMcpResult(
++    response: Response,
++    id: string,
++): Promise<Record<string, unknown>> {
++    const text = await response.text();
++    const messages = response.headers
++        .get("content-type")
++        ?.includes("text/event-stream")
++        ? text
++              .replace(/\r\n?/g, "\n")
++              .split("\n\n")
++              .map((event) =>
++                  event
++                      .split("\n")
++                      .filter((line) => line.startsWith("data:"))
++                      .map((line) => line.slice(5).trimStart())
++                      .join("\n"),
++              )
++        : [text];
++    for (const data of messages) {
++        if (!data || data === "[DONE]") continue;
++        const message = JSON.parse(data) as {
++            id?: string;
++            error?: { message?: string };
++            result?: Record<string, unknown>;
++        };
++        if (message.id !== id) continue;
++        if (message.error) {
++            throw new Error(message.error.message || "MCP tool call failed");
++        }
++        if ("result" in message && message.result) return message.result;
++    }
++    throw new Error("MCP tool call returned no result");
++}
++
++function safeMcpModelOutput({ output }: { output: unknown }) {
++    const result = output as {
++        content?: { type?: string; text?: string }[];
++        isError?: boolean;
++    } | null;
++    const parts = Array.isArray(result?.content)
++        ? result.content.flatMap((part) => {
++              if (part?.type === "text" && typeof part.text === "string") {
++                  return [{ type: "text" as const, text: part.text }];
++              }
++              return [];
++          })
++        : [];
++    if (parts.length === 0) {
++        return {
++            type: "text" as const,
++            value: "Tool completed without text output.",
++        };
++    }
++    return { type: "content" as const, value: parts };
++}
++
++interface ContextOptions {
++    request: Request;
++    baseUrl: string;
++    apiKey: string;
++    fetchImpl: typeof fetch;
++    stats: LocalAgentStats;
++    signal?: AbortSignal;
++}
++
++function createLocalAgentContext({
++    request,
++    baseUrl,
++    apiKey,
++    fetchImpl,
++    stats,
++    signal,
++}: ContextOptions): AgentContext {
++    const origin = new URL(baseUrl);
++    const respondRequest = request.clone();
++    const countAndFetch = async (
++        input: RequestInfo | URL,
++        init?: RequestInit,
++    ): Promise<Response> => {
++        const raw =
++            typeof input === "string"
++                ? input
++                : input instanceof URL
++                  ? input.href
++                  : input.url;
++        const url = new URL(raw, origin);
++        if (url.origin !== origin.origin) {
++            throw new Error(
++                "pollinations() only accepts Pollinations API URLs",
++            );
++        }
++        if (stats.outgoingRequests >= AGENT_LIMITS.outgoingRequests) {
++            throw new Error(
++                `Agent exceeded the maximum of ${AGENT_LIMITS.outgoingRequests} outgoing requests`,
++            );
++        }
++        stats.outgoingRequests += 1;
++        if (input instanceof Request) {
++            const headers = new Headers(input.headers);
++            const initHeaders = new Headers(init?.headers);
++            for (const [name, value] of initHeaders) headers.set(name, value);
++            if (!headers.has("authorization")) {
++                headers.set("Authorization", `Bearer ${apiKey}`);
++            }
++            return fetchImpl(new Request(input, { ...init, headers }));
++        }
++        const headers = new Headers(init?.headers);
++        if (!headers.has("authorization")) {
++            headers.set("Authorization", `Bearer ${apiKey}`);
++        }
++        const combined = signal
++            ? AbortSignal.any([
++                  signal,
++                  init?.signal ?? new AbortController().signal,
++              ])
++            : init?.signal;
++        return fetchImpl(url, { ...init, headers, signal: combined });
++    };
++    const pollinations = (
++        path: string | URL | Request,
++        init: RequestInit = {},
++    ): Promise<Response> => countAndFetch(path, init);
++
++    const provider = createOpenAICompatible({
++        name: "pollinations",
++        apiKey,
++        baseURL: `${baseUrl.replace(/\/+$/, "")}/v1`,
++        fetch: countAndFetch as typeof fetch,
++    });
++    const model = (id: string) => provider.languageModel(id);
++
++    const sendMcp = async (
++        server: string,
++        message: Record<string, unknown>,
++        mcpSignal?: AbortSignal,
++    ): Promise<Response> => {
++        const response = await countAndFetch(
++            `/mcp/${encodeURIComponent(server)}`,
++            {
++                method: "POST",
++                headers: {
++                    accept: "application/json, text/event-stream",
++                    "content-type": "application/json",
++                },
++                body: JSON.stringify({ jsonrpc: "2.0", ...message }),
++                signal: mcpSignal,
++            },
++        );
++        if (!response.ok) {
++            throw new Error(`MCP tool call failed (${response.status})`);
++        }
++        return response;
++    };
++    const requestMcp = async (
++        server: string,
++        method: string,
++        params: Record<string, unknown> = {},
++        mcpSignal?: AbortSignal,
++    ): Promise<Record<string, unknown>> => {
++        if (typeof server !== "string") {
++            throw new Error("MCP requires a server name");
++        }
++        const id = crypto.randomUUID();
++        const response = await sendMcp(
++            server,
++            { id, method, params },
++            mcpSignal,
++        );
++        return readMcpResult(response, id);
++    };
++    const mcp = (async (
++        server: string,
++        toolName: string,
++        args: Record<string, unknown> = {},
++        mcpSignal?: AbortSignal,
++    ) => {
++        if (typeof server !== "string" || typeof toolName !== "string") {
++            throw new Error("mcp() requires a server and tool name");
++        }
++        return requestMcp(
++            server,
++            "tools/call",
++            { name: toolName, arguments: args },
++            mcpSignal,
++        );
++    }) as AgentMcp;
++    mcp.listTools = async (server) => {
++        const result = await requestMcp(server, "tools/list");
++        return Array.isArray(result.tools)
++            ? (result.tools as AgentMcpTool[])
++            : [];
++    };
++    mcp.tools = async (server) => {
++        const tools: ToolSet = {};
++        for (const definition of await mcp.listTools(server)) {
++            tools[`mcp__${server}__${definition.name}`] = tool({
++                description: definition.description,
++                inputSchema: jsonSchema<Record<string, unknown>>(
++                    definition.inputSchema,
++                ),
++                toModelOutput: safeMcpModelOutput,
++                execute: (input, { abortSignal }) => {
++                    if (stats.mcpToolCalls >= AGENT_LIMITS.mcpToolCalls) {
++                        throw new Error(
++                            `Agent exceeded the maximum of ${AGENT_LIMITS.mcpToolCalls} tool calls`,
++                        );
++                    }
++                    stats.mcpToolCalls += 1;
++                    return mcp(server, definition.name, input, abortSignal);
++                },
++            });
++        }
++        return tools;
++    };
++
++    const readBody = async (): Promise<Record<string, unknown>> => {
++        try {
++            const parsed: unknown = await respondRequest.clone().json();
++            return parsed && typeof parsed === "object"
++                ? (parsed as Record<string, unknown>)
++                : {};
++        } catch {
++            return {};
++        }
++    };
++    const promptFromBody = (body: Record<string, unknown>): string => {
++        if (typeof body.input === "string") return body.input;
++        if (Array.isArray(body.input)) {
++            return body.input
++                .map((part) => {
++                    if (typeof part === "string") return part;
++                    if (part && typeof part === "object") {
++                        const record = part as Record<string, unknown>;
++                        if (typeof record.text === "string") return record.text;
++                        if (Array.isArray(record.content)) {
++                            return promptFromBody({ input: record.content });
++                        }
++                    }
++                    return "";
++                })
++                .filter(Boolean)
++                .join("\n");
++        }
++        return "";
++    };
++    const respond = async (
++        settings: ToolLoopAgentSettings<never, ToolSet>,
++    ): Promise<Response> => {
++        const body = await readBody();
++        const options: Record<string, unknown> = {
++            maxRetries: 0,
++            ...(settings as Record<string, unknown>),
++        };
++        if (options.stopWhen === undefined) {
++            options.stopWhen = stepCountIs(AGENT_LIMITS.defaultSteps);
++        }
++        if (!options.prompt && !options.messages) {
++            options.prompt = promptFromBody(body);
++        }
++        const responseId = `resp_local_${crypto.randomUUID().slice(0, 8)}`;
++        if (body.stream === true || options.stream === true) {
++            delete options.stream;
++            const result = streamText(
++                options as Parameters<typeof streamText>[0],
++            );
++            const encoder = new TextEncoder();
++            const stream = new ReadableStream<Uint8Array>({
++                async start(controller) {
++                    const send = (payload: unknown) =>
++                        controller.enqueue(
++                            encoder.encode(
++                                `data: ${JSON.stringify(payload)}\n\n`,
++                            ),
++                        );
++                    try {
++                        for await (const delta of result.textStream) {
++                            send({
++                                type: "response.output_text.delta",
++                                delta,
++                            });
++                        }
++                        const text = await result.text;
++                        const usage = await result.usage;
++                        send({
++                            type: "response.completed",
++                            response: {
++                                id: responseId,
++                                object: "response",
++                                status: "completed",
++                                output_text: text,
++                                text,
++                                usage: {
++                                    input_tokens: usage.inputTokens ?? 0,
++                                    output_tokens: usage.outputTokens ?? 0,
++                                    total_tokens: usage.totalTokens ?? 0,
++                                },
++                            },
++                        });
++                        controller.enqueue(encoder.encode("data: [DONE]\n\n"));
++                    } catch (error) {
++                        send({
++                            type: "response.failed",
++                            error: {
++                                message:
++                                    error instanceof Error
++                                        ? error.message
++                                        : "Agent run failed",
++                            },
++                        });
++                    } finally {
++                        controller.close();
++                    }
++                },
++            });
++            return new Response(stream, {
++                headers: {
++                    "Content-Type": "text/event-stream; charset=utf-8",
++                    "Cache-Control": "no-cache",
++                },
++            });
++        }
++        const result = await generateText(
++            options as Parameters<typeof generateText>[0],
++        );
++        const usage = result.usage;
++        return Response.json({
++            id: responseId,
++            object: "response",
++            status: "completed",
++            output: [
++                {
++                    type: "message",
++                    role: "assistant",
++                    content: [{ type: "output_text", text: result.text }],
++                },
++            ],
++            output_text: result.text,
++            text: result.text,
++            steps: result.steps.length,
++            usage: {
++                input_tokens: usage.inputTokens ?? 0,
++                output_tokens: usage.outputTokens ?? 0,
++                total_tokens: usage.totalTokens ?? 0,
++            },
++        });
++    };
++
++    return {
++        request,
++        model,
++        respond,
++        mcp,
++        pollinations,
++    };
++}
++
++export interface RunLocalAgentOptions {
++    /** Path to `agent.ts`, `agent.mts` or a plain `.js`/`.mjs` agent. */
++    file: string;
++    prompt: string;
++    /** The author's own Pollinations key. */
++    apiKey: string;
++    baseUrl?: string;
++    /** Ask the agent for a streamed (SSE) response. */
++    stream?: boolean;
++    fetchImpl?: typeof fetch;
++    signal?: AbortSignal;
++}
++
++export interface RunLocalAgentResult {
++    text: string;
++    response: Response;
++    payload: unknown | null;
++    stats: LocalAgentStats;
++}
++
++function sseText(raw: string): string {
++    let text = "";
++    for (const event of raw.replace(/\r\n?/g, "\n").split("\n\n")) {
++        for (const line of event.split("\n")) {
++            if (!line.startsWith("data:")) continue;
++            const data = line.slice(5).trim();
++            if (!data || data === "[DONE]") continue;
++            try {
++                const parsed = JSON.parse(data) as Record<string, unknown>;
++                if (typeof parsed.delta === "string") text += parsed.delta;
++            } catch {
++                // Ignore keep-alive or unknown events.
++            }
++        }
++    }
++    return text.trim();
++}
++
++/**
++ * Run an agent file once against Pollinations with the production limits.
++ * Throws when the agent breaks the contract or a limit, so tests can assert it.
++ */
++export async function runLocalAgent({
++    file,
++    prompt,
++    apiKey,
++    baseUrl = DEFAULT_BASE_URL,
++    stream = false,
++    fetchImpl = fetch,
++    signal,
++}: RunLocalAgentOptions): Promise<RunLocalAgentResult> {
++    if (!apiKey) throw new Error("A Pollinations API key is required.");
++    const cleanedBase = baseUrl.replace(/\/+$/, "");
++    if (!URL.canParse(cleanedBase)) {
++        throw new Error(`Invalid Pollinations base URL: ${baseUrl}`);
++    }
++    const agent = await loadAgentFile(file);
++    const bodyText = JSON.stringify({
++        model: "local",
++        input: prompt,
++        store: false,
++        stream,
++    });
++    const request = new Request(`${cleanedBase}/v1/responses`, {
++        method: "POST",
++        headers: { "Content-Type": "application/json" },
++        body: bodyText,
++        signal,
++    });
++    const stats: LocalAgentStats = { outgoingRequests: 0, mcpToolCalls: 0 };
++    const context = createLocalAgentContext({
++        request: request.clone(),
++        baseUrl: cleanedBase,
++        apiKey,
++        fetchImpl,
++        stats,
++        signal,
++    });
++    const response = await agent(context);
++    if (!(response instanceof Response)) {
++        throw new Error("Code agent must return a Response");
++    }
++    const contentType = response.headers.get("content-type") ?? "";
++    if (contentType.includes("text/event-stream")) {
++        const text = sseText(await response.clone().text());
++        return { text, response, payload: null, stats };
++    }
++    const raw = await response.clone().text();
++    let payload: unknown = null;
++    let text = raw;
++    try {
++        const parsed = JSON.parse(raw) as Record<string, unknown>;
++        payload = parsed;
++        if (typeof parsed.output_text === "string") {
++            text = parsed.output_text;
++        } else if (typeof parsed.text === "string") {
++            text = parsed.text;
++        } else if (typeof parsed.error === "object" && parsed.error) {
++            const message = (parsed.error as Record<string, unknown>).message;
++            if (typeof message === "string") {
++                throw new Error(message);
++            }
++        }
++    } catch (error) {
++        if (error instanceof Error && !(error instanceof SyntaxError)) {
++            throw error;
++        }
++    }
++    return { text, response, payload, stats };
++}
++
++export { jsonError };
+diff --git a/packages/sdk/CHANGELOG.md b/packages/sdk/CHANGELOG.md
+index 2357305..c75247a 100644
+--- a/packages/sdk/CHANGELOG.md
++++ b/packages/sdk/CHANGELOG.md
+@@ -2,6 +2,15 @@
+ 
+ All notable changes to `@pollinations/sdk` will be documented in this file.
+ 
++## [5.1.0-alpha.58] - 2026-12-23
++
++### Added
++
++- `@pollinations/sdk/agent`: types for Pollinations code agents (`AgentContext`,
++  `Agent`, `AgentMcp`, `AgentRespond`, `AgentModel`) plus
++  `AGENT_LIMITS` and `AGENT_SDK_VERSIONS`, checked against the production
++  runtime in the SDK tests. Pairs with `polli agents run` (#23902).
++
+ ## [5.1.0-alpha.57] - 2026-12-15
+ 
+ ### Fixed
+diff --git a/packages/sdk/README.md b/packages/sdk/README.md
+index 3b857b6..e771076 100644
+--- a/packages/sdk/README.md
++++ b/packages/sdk/README.md
+@@ -718,6 +718,24 @@ When normalized timings are absent or null, `words` is empty; the audio is still
+ Other options are `model`, `seed` and `signal`. Use models that advertise
+ `/v1/audio/speech/with-timestamps` in `client.models('audio')`.
+ 
++## Code agents
++
++Types for Pollinations code agents ship as `@pollinations/sdk/agent`. Install the AI SDK version the runtime bundles (`ai@7.0.66`) and type your `agent.ts` callback:
++
++```ts
++import type { AgentContext } from "@pollinations/sdk/agent";
++
++export default async function agent({ model, respond, mcp }: AgentContext) {
++    return respond({
++        model: model("openai/gpt-5.4-nano"),
++        instructions: "Answer briefly, using tools when needed.",
++        tools: await mcp.tools("pollinations"),
++    });
++}
++```
++
++`AgentContext` includes `request`, `model`, `respond`, `mcp`, `mcp.tools`, `mcp.listTools` and `pollinations`. `AGENT_LIMITS` exports the production limits (`mcpToolCalls: 16`, `defaultSteps: 8`, `outgoingRequests: 64`). Import types only from this subpath in `agent.ts`: the deploy bundler resolves runtime imports for `ai` and `@ai-sdk/openai-compatible` only. Run the file locally with `npx @pollinations/cli agents run ./agent.ts "prompt"`. See [Build your own agent](https://github.com/pollinations/pollinations/blob/main/BUILD_YOUR_OWN_AGENT.md#types-and-local-runner).
++
+ ## Realtime Voice
+ 
+ Talk to `openai/gpt-realtime-2.1` over the OpenAI Realtime WebSocket. The
+diff --git a/packages/sdk/examples/agent.ts b/packages/sdk/examples/agent.ts
+new file mode 100644
+index 0000000..399b401
+--- /dev/null
++++ b/packages/sdk/examples/agent.ts
+@@ -0,0 +1,16 @@
++// Example code agent that type-checks with the published contract.
++// `@pollinations/cli agents run ./agent.ts "prompt"` runs this file locally.
++// Import types only: a deployed agent file resolves `ai` (and
++// `@ai-sdk/openai-compatible`) at run time, nothing else.
++import type { AgentContext } from "@pollinations/sdk/agent";
++import { stepCountIs } from "ai";
++
++export default async function agent({ model, respond, mcp }: AgentContext) {
++    return respond({
++        model: model("openai/gpt-5.4-nano"),
++        instructions:
++            "You are a helpful Pollinations agent. Use the MCP tools when they help, and report their real results.",
++        tools: await mcp.tools("pollinations"),
++        stopWhen: stepCountIs(5),
++    });
++}
+diff --git a/packages/sdk/package.json b/packages/sdk/package.json
+index c444069..4b35e4a 100644
+--- a/packages/sdk/package.json
++++ b/packages/sdk/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "@pollinations/sdk",
+-  "version": "5.1.0-alpha.57",
++  "version": "5.1.0-alpha.58",
+   "description": "Official SDK for pollinations.ai - Generate images, videos, audio, and text with ease",
+   "type": "module",
+   "main": "./dist/index.cjs",
+@@ -19,7 +19,12 @@
+       "import": "./dist/react/index.js",
+       "require": "./dist/react/index.cjs"
+     },
+-    "./package.json": "./package.json"
++    "./package.json": "./package.json",
++    "./agent": {
++      "types": "./dist/agent.d.ts",
++      "import": "./dist/agent.js",
++      "require": "./dist/agent.cjs"
++    }
+   },
+   "files": [
+     "dist"
+@@ -110,6 +115,7 @@
+     "react-test-renderer": "^19.2.5",
+     "tsup": "^9.0.0",
+     "typescript": "^5.3.0",
+-    "vitest": "^4.1.12"
++    "vitest": "^4.1.12",
++    "ai": "7.0.66"
+   }
+ }
+diff --git a/packages/sdk/src/agent.test.ts b/packages/sdk/src/agent.test.ts
+new file mode 100644
+index 0000000..27a0959
+--- /dev/null
++++ b/packages/sdk/src/agent.test.ts
+@@ -0,0 +1,119 @@
++import { execFileSync } from "node:child_process";
++import {
++    existsSync,
++    mkdtempSync,
++    readFileSync,
++    rmSync,
++    writeFileSync,
++} from "node:fs";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import { fileURLToPath } from "node:url";
++import { describe, expect, it } from "vitest";
++import { AGENT_LIMITS, AGENT_SDK_VERSIONS } from "./agent.js";
++
++const repoRoot = fileURLToPath(new URL("../../../", import.meta.url));
++const read = (path: string) => readFileSync(join(repoRoot, path), "utf8");
++
++describe("agent contract drift checks", () => {
++    // The production runtime is the source of truth. If a maintainer changes a
++    // limit there, these tests fail until AGENT_LIMITS follows.
++    const runtimeAi = read(
++        "enter.pollinations.ai/src/services/code-agent-ai.ts",
++    );
++    const runtimeWorker = read(
++        "enter.pollinations.ai/src/services/code-agent-runtime.js",
++    );
++    const guide = read("BUILD_YOUR_OWN_AGENT.md");
++
++    it("matches the runtime MCP tool-call limit", () => {
++        expect(runtimeAi).toMatch(/mcp_call \?\? 0\) >= 16/);
++        expect(runtimeAi).toContain("maximum of 16 tool calls");
++        expect(AGENT_LIMITS.mcpToolCalls).toBe(16);
++    });
++
++    it("matches the runtime default step limit", () => {
++        expect(runtimeAi).toContain("stepCountIs(8)");
++        expect(AGENT_LIMITS.defaultSteps).toBe(8);
++    });
++
++    it("matches the AI SDK pins the runtime bundles", () => {
++        expect(guide).toContain(`\`ai\` version \`${AGENT_SDK_VERSIONS.ai}\``);
++        expect(guide).toContain(
++            `\`@ai-sdk/openai-compatible\` version \`${AGENT_SDK_VERSIONS.openaiCompatible}\``,
++        );
++        const sdkPackage = JSON.parse(read("packages/sdk/package.json")) as {
++            devDependencies: Record<string, string>;
++        };
++        expect(sdkPackage.devDependencies.ai).toBe(AGENT_SDK_VERSIONS.ai);
++    });
++
++    it("keeps the documented limits in the agent guide", () => {
++        expect(guide).toContain("defaults to eight steps");
++        expect(guide).toContain("limited to sixteen calls per request");
++        expect(AGENT_LIMITS.outgoingRequests).toBe(64);
++    });
++
++    it("keeps the runtime contract shape", () => {
++        // The callback receives these names. Check the runtime builds them.
++        for (const key of ["request", "pollinations", "mcp", "respond"]) {
++            expect(runtimeWorker + runtimeAi).toContain(key);
++        }
++        expect(runtimeWorker).toContain("Code agent must return a Response");
++    });
++});
++
++describe("agent types", () => {
++    it("an example agent type-checks against @pollinations/sdk/agent", () => {
++        const directory = mkdtempSync(join(tmpdir(), "sdk-agent-types-"));
++        try {
++            const tsconfig = join(directory, "tsconfig.json");
++            writeFileSync(
++                tsconfig,
++                JSON.stringify({
++                    compilerOptions: {
++                        target: "ES2022",
++                        module: "ESNext",
++                        moduleResolution: "bundler",
++                        strict: true,
++                        noEmit: true,
++                        skipLibCheck: true,
++                        paths: {
++                            "@pollinations/sdk/agent": [
++                                join(repoRoot, "packages/sdk/src/agent.ts"),
++                            ],
++                        },
++                    },
++                    include: [join(repoRoot, "packages/sdk/examples/agent.ts")],
++                }),
++            );
++            const tsc = [
++                "packages/sdk/node_modules/typescript/bin/tsc",
++                "node_modules/typescript/bin/tsc",
++                "packages/polli-cli/node_modules/typescript/bin/tsc",
++            ]
++                .map((path) => join(repoRoot, path))
++                .find((path) => existsSync(path));
++            if (!tsc) {
++                throw new Error(
++                    "TypeScript is not installed. Run npm install in packages/sdk.",
++                );
++            }
++            execFileSync(process.execPath, [tsc, "-p", tsconfig], {
++                stdio: "pipe",
++            });
++        } finally {
++            rmSync(directory, { recursive: true, force: true });
++        }
++    });
++
++    it("the example agent imports types only (deploy resolves ai only)", () => {
++        const example = read("packages/sdk/examples/agent.ts");
++        expect(example).toContain(
++            'import type { AgentContext } from "@pollinations/sdk/agent"',
++        );
++        expect(example).not.toMatch(
++            /import\s+(?!type\b)\{[^}]*\}\s+from\s+"@pollinations\/sdk\/agent"/,
++        );
++    });
++});
+diff --git a/packages/sdk/src/agent.ts b/packages/sdk/src/agent.ts
+new file mode 100644
+index 0000000..164353d
+--- /dev/null
++++ b/packages/sdk/src/agent.ts
+@@ -0,0 +1,100 @@
++/**
++ * Types for Pollinations code agents: the argument that an `agent.ts` default
++ * export receives when Pollinations runs it.
++ *
++ * ```ts
++ * import type { AgentContext } from "@pollinations/sdk/agent";
++ * import { stepCountIs } from "ai";
++ *
++ * export default async function agent({ model, respond, mcp }: AgentContext) {
++ *     return respond({
++ *         model: model("openai/gpt-5.4-nano"),
++ *         instructions: "Answer the user, using tools when needed.",
++ *         tools: await mcp.tools("pollinations"),
++ *         stopWhen: stepCountIs(4),
++ *     });
++ * }
++ * ```
++ *
++ * `AGENT_LIMITS` mirrors the production runtime in
++ * `enter.pollinations.ai/src/services/code-agent-ai.ts`. The SDK test suite
++ * reads that file and fails when these numbers and the runtime disagree.
++ */
++import type { LanguageModel, ToolLoopAgentSettings, ToolSet } from "ai";
++
++/** Production limits enforced for every code agent request. */
++export const AGENT_LIMITS = {
++    /** `mcp.tools(server)` tool-loop calls allowed per request. */
++    mcpToolCalls: 16,
++    /** Steps in `respond()` when the agent does not set `stopWhen`. */
++    defaultSteps: 8,
++    /** Outgoing requests (model, MCP and `pollinations()`) allowed per request. */
++    outgoingRequests: 64,
++} as const;
++
++/** Which AI SDK versions the production runtime bundles. */
++export const AGENT_SDK_VERSIONS = {
++    ai: "7.0.66",
++    openaiCompatible: "3.0.30",
++} as const;
++
++/** JSON Schema of one MCP tool, as returned by `mcp.listTools(server)`. */
++export type AgentMcpToolSchema = Record<string, unknown>;
++
++export interface AgentMcpTool {
++    name: string;
++    description?: string;
++    inputSchema: AgentMcpToolSchema;
++}
++
++/**
++ * MCP helpers. Call `mcp(server, tool, arguments)` for one tool, or
++ * `mcp.tools(server)` to get AI SDK tools with the sixteen-call limit.
++ */
++export interface AgentMcp {
++    (
++        server: string,
++        tool: string,
++        args?: Record<string, unknown>,
++        signal?: AbortSignal,
++    ): Promise<unknown>;
++    listTools(server: string): Promise<AgentMcpTool[]>;
++    tools(server: string): Promise<ToolSet>;
++}
++
++/** Create a language model that is already connected to Pollinations. */
++export type AgentModel = (id: string) => LanguageModel;
++
++/**
++ * Run the AI SDK tool loop with Responses output. Defaults to
++ * `AGENT_LIMITS.defaultSteps` steps; pass `stopWhen` to stop sooner.
++ */
++export type AgentRespond = (
++    settings: ToolLoopAgentSettings<never, ToolSet>,
++) => Promise<Response>;
++
++/**
++ * Fetch a Pollinations API path with the caller's permissions. Only URLs on
++ * the Pollinations origin are accepted.
++ */
++export type AgentPollinations = (
++    path: string | URL | Request,
++    init?: RequestInit,
++) => Promise<Response>;
++
++/** Everything the default export of `agent.ts` receives. */
++export interface AgentContext {
++    /** The incoming Responses request. Headers carry only Content-Type. */
++    request: Request;
++    model: AgentModel;
++    respond: AgentRespond;
++    mcp: AgentMcp;
++    pollinations: AgentPollinations;
++}
++
++/**
++ * A code agent: the default export of `agent.ts`. It must return a `Response`.
++ * Import only types from this module in `agent.ts`: the deploy bundler
++ * resolves bare imports for `ai` and `@ai-sdk/openai-compatible` only.
++ */
++export type Agent = (context: AgentContext) => Response | Promise<Response>;
+diff --git a/packages/sdk/tsup.config.ts b/packages/sdk/tsup.config.ts
+index 8960780..7a0d6c6 100644
+--- a/packages/sdk/tsup.config.ts
++++ b/packages/sdk/tsup.config.ts
+@@ -3,7 +3,7 @@ import { defineConfig } from "tsup";
+ export default defineConfig([
+     // Node.js builds (ESM + CJS)
+     {
+-        entry: ["src/index.ts", "src/react/index.ts"],
++        entry: ["src/index.ts", "src/react/index.ts", "src/agent.ts"],
+         format: ["esm", "cjs"],
+         dts: true,
+         splitting: false,

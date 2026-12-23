@@ -1,0 +1,11 @@
+### LIVE https://pollinations.ai (before)
+== https://pollinations.ai/ 1440x900 light | violations: 1 | console errors: 0
+- [serious] label-content-name-mismatch: Elements must have their visible text as part of their accessible name (2 nodes)
+     .pl-1 > .polli\:bg-social-discord.polli\:text-social-discord-text.polli\:hover\:brightness-110 | Fix any of the following:   Text inside the element is not included in the accessible name
+     .polli\:border-social-github-border | Fix any of the following:   Text inside the element is not included in the accessible name
+== https://pollinations.ai/ 1440x900 dark | violations: 1 | console errors: 0
+- [serious] label-content-name-mismatch: Elements must have their visible text as part of their accessible name (2 nodes)
+     .pl-1 > .polli\:bg-social-discord.polli\:text-social-discord-text.polli\:hover\:brightness-110 | Fix any of the following:   Text inside the element is not included in the accessible name
+     .polli\:border-social-github-border | Fix any of the following:   Text inside the element is not included in the accessible name
+== https://pollinations.ai/ 390x844 light | violations: 0 | console errors: 0
+== https://pollinations.ai/ 390x844 dark | violations: 0 | console errors: 0

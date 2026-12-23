@@ -1,0 +1,23 @@
+== https://pollinations.ai drawer open -> violations: 1
+    .polli\:w-full.polli\:text-left.polli\:no-underline:nth-child(2) | <a href="https://discord.gg/k..." target="_blank" rel="noopener noreferrer" aria-label="Discord: 1,168 users..." class="polli-control polli:...">
+[
+ {
+  "aria": "GitHub",
+  "text": ""
+ },
+ {
+  "aria": "Discord",
+  "text": ""
+ },
+ {
+  "aria": "Discord: 1,168 users online now",
+  "text": "Discord 1.1K online"
+ }
+]
+== http://127.0.0.1:5199 drawer open -> violations: 0
+[
+ {
+  "aria": "Discord: 1.1K online now",
+  "text": "Discord 1.1K online"
+ }
+]
