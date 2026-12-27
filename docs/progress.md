@@ -1,7 +1,16 @@
 # Pollinations quests progress (2026-12-23; app submissions prepared 2026-12-27)
 
 All work is on branch `freebuff/a8d5c0ee74306d73dba6cb64` of `GekkeTovie/Pollinations` (public).
-Nothing has been submitted, posted or opened as a PR. `#24048` and `#23979` were not touched.
+No PRs were opened. `#24048` and `#23979` were not touched.
+
+## App submissions posted (2026-12-27 15:29 UTC, after Merlijn's go)
+
+Nine app-submission issues created as GekkeTovie on `pollinations/pollinations`; all got labels
+`APP-SUBMISSION` + `APP-REVIEW` from the pre-review bot and the comment "App pre-review: ready for human
+review": Button Up #24394, Tape & Gavel #24399, The Question Garden #24396, The Hearth Council #24398,
+Bramble's Parlour #24397, The Prompt Office #24393, Slow Brush #24392, Between Two Words #24395,
+The Rarity Room #24400. The Question Garden README badge was added first (`d1609016`). Next step: a
+maintainer adds `APP-APPROVED` to publish each app in the catalog.
 
 ## App submissions prepared (2026-12-27)
 

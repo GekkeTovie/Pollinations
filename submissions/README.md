@@ -1,7 +1,24 @@
 # Pollinations app submissions (9 app quests)
 
-Prepared 2026-12-27. **Nothing is posted yet.** These nine issues are ready to create on
-`pollinations/pollinations` (label `APP-SUBMISSION`, title `[App Submission] <name>`) after Merlijn gives go.
+Prepared 2026-12-27. **Posted 2026-12-27 15:29 UTC** as GekkeTovie on `pollinations/pollinations` after
+Merlijn gave go. All nine issues carry `APP-SUBMISSION` and `APP-REVIEW`, and the pre-review bot posted
+"App pre-review: ready for human review" on each one. The Question Garden README badge was added first
+(commit `d1609016` on `GekkeTovie/the-question-garden`).
+
+| Quest | App | Issue | Pre-review |
+| --- | --- | --- | --- |
+| #23943 | Button Up | #24394 · https://github.com/pollinations/pollinations/issues/24394 | ready for human review |
+| #23942 | Tape & Gavel | #24399 · https://github.com/pollinations/pollinations/issues/24399 | ready for human review |
+| #23941 | The Question Garden | #24396 · https://github.com/pollinations/pollinations/issues/24396 | ready for human review |
+| #23940 | The Hearth Council | #24398 · https://github.com/pollinations/pollinations/issues/24398 | ready for human review |
+| #23939 | Bramble's Parlour | #24397 · https://github.com/pollinations/pollinations/issues/24397 | ready for human review |
+| #23938 | The Prompt Office | #24393 · https://github.com/pollinations/pollinations/issues/24393 | ready for human review |
+| #23937 | Slow Brush | #24392 · https://github.com/pollinations/pollinations/issues/24392 | ready for human review |
+| #23936 | Between Two Words | #24395 · https://github.com/pollinations/pollinations/issues/24395 | ready for human review |
+| #23934 | The Rarity Room | #24400 · https://github.com/pollinations/pollinations/issues/24400 | ready for human review |
+
+Note: the API created the issues without labels (GekkeTovie has no label rights on the upstream repo);
+the pre-review bot added `APP-SUBMISSION` and `APP-REVIEW` itself.
 
 All nine were checked for real against the Pollinations app-submission form and pre-review rules
 (`validate-submission.js` / `submission.js` from `pollinations/pollinations`): every prepared body parses
