@@ -1,0 +1,262 @@
+{
+  "startedAt": "2026-12-27T15:20:21.980Z",
+  "apps": {
+    "button-up": {
+      "quest": 23943,
+      "url": "https://buttonup-app.vercel.app",
+      "checkedAt": "2026-12-27T15:20:22.052Z",
+      "steps": [
+        "loaded HTTP 200, title \"Button Up — try it on before you buy\"",
+        "two photos accepted, garment + fit chosen",
+        "free local note shown without sign-in"
+      ],
+      "errors": [],
+      "failedRequests": [],
+      "screenshots": [
+        "submissions/live/button-up-landing.png",
+        "submissions/live/button-up-flow.png"
+      ],
+      "httpStatus": 200,
+      "finalUrl": "https://buttonup-app.vercel.app/",
+      "title": "Button Up — try it on before you buy",
+      "h1": "Know how it fits before you buy.",
+      "bodyChars": 5033,
+      "flowResult": "TRIAL NOTE\n\nJACKET · LOOSE FIT\n\nA note from the counter, before the curtain\n\nI have not seen this on you yet, so this is only a shop-counter guide to the jacket in a loose fit. Sign in with both photos and Button Up will try it on properly.\n\nFIT SCORE\nButton Up gives a score once the try-on picture is clear.\nBUTTON UP’S TIP\n\nShoulders first, then the button line. Loose cuts can swamp a small frame",
+      "finishedAt": "2026-12-27T15:20:24.487Z"
+    },
+    "tape-and-gavel": {
+      "quest": 23942,
+      "url": "https://tape-and-gavel.vercel.app",
+      "checkedAt": "2026-12-27T15:20:24.497Z",
+      "steps": [
+        "loaded HTTP 200, title \"Tape & Gavel — every clip stands trial\"",
+        "trial needs sign-in: \"The trial line is closed right now. Sign in with Pollinations to open court with live evidence; your transcript is kept.\""
+      ],
+      "errors": [
+        "console: Failed to load resource: the server responded with a status of 401 ()"
+      ],
+      "failedRequests": [
+        "401 https://gen.pollinations.ai/v1/chat/completions"
+      ],
+      "screenshots": [
+        "submissions/live/tape-and-gavel-landing.png",
+        "submissions/live/tape-and-gavel-flow.png"
+      ],
+      "httpStatus": 200,
+      "finalUrl": "https://tape-and-gavel.vercel.app/",
+      "title": "Tape & Gavel — every clip stands trial",
+      "h1": "Tape & Gavel",
+      "bodyChars": 3699,
+      "trialButton": true,
+      "notice": "The trial line is closed right now. Sign in with Pollinations to open court with live evidence; your transcript is kept.\nDISMISS",
+      "flowResult": "The trial line is closed right now. Sign in with Pollinations to open court with live evidence; your transcript is kept.\nDISMISS",
+      "finishedAt": "2026-12-27T15:20:26.969Z"
+    },
+    "the-question-garden": {
+      "quest": 23941,
+      "url": "https://the-question-garden.vercel.app",
+      "checkedAt": "2026-12-27T15:20:26.974Z",
+      "steps": [
+        "loaded HTTP 200, title \"The Question Garden — a tutor that only asks\"",
+        "seed sown, reply handed in; quill cards=1, notice=\"The free trial lane is closed for now. Sign in with Pollinations to keep growing; your garden is sti\""
+      ],
+      "errors": [
+        "console: Failed to load resource: the server responded with a status of 401 ()"
+      ],
+      "failedRequests": [
+        "401 https://gen.pollinations.ai/v1/chat/completions"
+      ],
+      "screenshots": [
+        "submissions/live/the-question-garden-landing.png",
+        "submissions/live/the-question-garden-flow.png"
+      ],
+      "httpStatus": 200,
+      "finalUrl": "https://the-question-garden.vercel.app/",
+      "title": "The Question Garden — a tutor that only asks",
+      "h1": "Bring a question.\nLeave with a better one.",
+      "bodyChars": 3254,
+      "quillCards": 1,
+      "notice": "The free trial lane is closed for now. Sign in with Pollinations to keep growing; your garden is still here.\n\nSign in with Pollinations",
+      "flowResult": "The free trial lane is closed for now. Sign in with Pollinations to keep growing; your garden is still here.\n\nSign in with Pollinations",
+      "finishedAt": "2026-12-27T15:20:30.029Z"
+    },
+    "the-hearth-council": {
+      "quest": 23940,
+      "url": "https://the-hearth-council.vercel.app",
+      "checkedAt": "2026-12-27T15:20:30.040Z",
+      "steps": [
+        "loaded HTTP 200, title \"The Hearth Council\"",
+        "specimen council rendered (4 voices + Keeper)"
+      ],
+      "errors": [],
+      "failedRequests": [],
+      "screenshots": [
+        "submissions/live/the-hearth-council-landing.png",
+        "submissions/live/the-hearth-council-flow.png"
+      ],
+      "httpStatus": 200,
+      "finalUrl": "https://the-hearth-council.vercel.app/",
+      "title": "The Hearth Council",
+      "h1": "Ask the table.\nSix lives answer.",
+      "bodyChars": 4790,
+      "voiceCards": 4,
+      "flowResult": "THE CHAIR\n\nThe Keeper draws the table together\nHear the Keeper\nTHE COMMON THREAD\n\nAll four agree that the sum is small and the sentence should be short: name the amount and a date without turning it into a trial.\n\nWHERE THE TABLE SPLITS\n\nNia would stop lending and keep the friendship on a cash footing, while Rook and Ilse expect a true friend to pay up cheerfully once asked plainly; Brother Ansel ",
+      "finishedAt": "2026-12-27T15:20:32.499Z"
+    },
+    "brambles-parlour": {
+      "quest": 23939,
+      "url": "https://brambles-parlour.vercel.app",
+      "checkedAt": "2026-12-27T15:20:32.518Z",
+      "steps": [
+        "loaded HTTP 200, title \"Bramble's Parlour · five silly trials, marked out of ten\"",
+        "line submitted signed out: marked=0, refusal=\"\", gate=\"The Headmaster needs to know who you are first.\n\nLive marking uses Pollinations Pay: you sign in once, approve a small b\""
+      ],
+      "errors": [],
+      "failedRequests": [],
+      "screenshots": [
+        "submissions/live/brambles-parlour-landing.png",
+        "submissions/live/brambles-parlour-flow.png"
+      ],
+      "httpStatus": 200,
+      "finalUrl": "https://brambles-parlour.vercel.app/",
+      "title": "Bramble's Parlour · five silly trials, marked out of ten",
+      "h1": "Five silly trials.\nOne red pen. No appeal.",
+      "bodyChars": 5213,
+      "entryButtons": [
+        "Sign in with Pollinations",
+        "Take today’s sitting",
+        "See a marked specimen",
+        "Today’s sitting",
+        "Free play",
+        "Hand it to Bramble",
+        "Sign in with Pollinations"
+      ],
+      "marked": 0,
+      "refusal": "",
+      "notice": "",
+      "gate": "The Headmaster needs to know who you are first.\n\nLive marking uses Pollinations Pay: you sign in once, approve a small budget, and the call is paid from your own Pollen. Your work is kept while you sign in and comes straight back here.\n\nSign in with Pollinations\nBack to the trial",
+      "flowResult": "The Headmaster needs to know who you are first.\n\nLive marking uses Pollinations Pay: you sign in once, approve a small budget, and the call is paid from your own Pollen. Your work is kept while you sign in and comes straight back here.\n\nSign in with Pollinations\nBack to the trial",
+      "finishedAt": "2026-12-27T15:21:35.388Z"
+    },
+    "the-prompt-office": {
+      "quest": 23938,
+      "url": "https://the-prompt-office.vercel.app",
+      "checkedAt": "2026-12-27T15:21:35.393Z",
+      "steps": [
+        "loaded HTTP 200, title \"The Prompt Office — Ministry of Good Output\"",
+        "specimen memo opened",
+        "clocked in, draft submitted signed out: notice=\"Director ORACLE-9 only reviews work from clerks on the payroll. Sign in with Pollinations to submit this memo. Your draft is kept.\n\nSign in \""
+      ],
+      "errors": [],
+      "failedRequests": [],
+      "screenshots": [
+        "submissions/live/the-prompt-office-landing.png",
+        "submissions/live/the-prompt-office-flow.png"
+      ],
+      "httpStatus": 200,
+      "finalUrl": "https://the-prompt-office.vercel.app/",
+      "title": "The Prompt Office — Ministry of Good Output",
+      "h1": "",
+      "bodyChars": 2106,
+      "specimen": "Specimen from the training folder. Hand-written example. No model was called.\n\nMINISTRY OF GOOD OUTPUT · TRAINING COPY\n\nRef MGO/3B/14-01\n\nMONDAY\nTO\nJunior Prompt Clerk (Training Copy)\nFROM\nDirector OR",
+      "memo": "MINISTRY OF GOOD OUTPUT · INTERNAL MEMO\n\nRef MGO/3B/14-01\n\nMONDAY\nDAY 1 OF 5\nTO\nJunior Prompt Clerk, Room 3B\nFROM\nDirector ORACLE-9, Management\nRE\nApology to a Toaster\n\nThe break-room toaster has file",
+      "notice": "Director ORACLE-9 only reviews work from clerks on the payroll. Sign in with Pollinations to submit this memo. Your draft is kept.\n\nSign in with Pollinations",
+      "flowResult": "Director ORACLE-9 only reviews work from clerks on the payroll. Sign in with Pollinations to submit this memo. Your draft is kept.\n\nSign in with Pollinations",
+      "finishedAt": "2026-12-27T15:22:08.331Z"
+    },
+    "slow-brush": {
+      "quest": 23937,
+      "url": "https://slow-brush.vercel.app",
+      "checkedAt": "2026-12-27T15:22:08.356Z",
+      "steps": [
+        "loaded HTTP 200, title \"Slow Brush — the attic studio that paints stroke by stroke\"",
+        "specimen painted to done: \"Finished. 24 strokes in all.\", canvas {\"width\":1024,\"height\":1024,\"colourBuckets\":70,\"nonBlankSamples\":10486}",
+        "Paint signed out opens the sign-in gate"
+      ],
+      "errors": [],
+      "failedRequests": [],
+      "screenshots": [
+        "submissions/live/slow-brush-landing.png",
+        "submissions/live/slow-brush-flow.png"
+      ],
+      "httpStatus": 200,
+      "finalUrl": "https://slow-brush.vercel.app/",
+      "title": "Slow Brush — the attic studio that paints stroke by stroke",
+      "h1": "One brushstroke at a time.",
+      "bodyChars": 6410,
+      "status": "Finished. 24 strokes in all.",
+      "canvas": {
+        "width": 1024,
+        "height": 1024,
+        "colourBuckets": 70,
+        "nonBlankSamples": 10486
+      },
+      "strokePanel": "How the model drew this\n24 STROKES\n\nThe text model wrote a drawing script, not a picture. Each command below became one visible brushstroke.\n\nLine\n6\nCurve\n6\nPolygon\n2\nHatch\n1\nWash\n6\nDot\n2\nSeal\n1\nBRUSH",
+      "gate": "×\n\nTHE EASEL IS SIGNED\n\nSign in to let a painter work live\n\nSlow Brush uses Pollinations Pay. You sign in with your Pollinations account, approve a small budget for this tab, and the model call is bil",
+      "finishedAt": "2026-12-27T15:22:25.042Z"
+    },
+    "between-two-words": {
+      "quest": 23936,
+      "url": "https://between-two-words.vercel.app",
+      "checkedAt": "2026-12-27T15:22:25.051Z",
+      "steps": [
+        "loaded HTTP 200, title \"Between Two Words — a daily map game played with embeddings\"",
+        "signed out: 2 sign-in buttons, 4 sheet rows, 3 rule cards, 1 worked-example map"
+      ],
+      "errors": [],
+      "failedRequests": [],
+      "screenshots": [
+        "submissions/live/between-two-words-landing.png",
+        "submissions/live/between-two-words-flow.png"
+      ],
+      "httpStatus": 200,
+      "finalUrl": "https://between-two-words.vercel.app/",
+      "title": "Between Two Words — a daily map game played with embeddings",
+      "h1": "Find the word that sits between two words.",
+      "bodyChars": 4942,
+      "signInButtons": 2,
+      "sheetItems": [
+        "BRIDGE 1\nspider ↔ symphony\nWILD",
+        "BRIDGE 2\ncoffee ↔ midnight\nGENTLE",
+        "BRIDGE 3\nfarmer ↔ satellite\nWILD",
+        "BURIED WORD\nsealed envelope\nGENTLE"
+      ],
+      "ruleCards": 3,
+      "exampleCharts": 1,
+      "flowResult": "signed out: 2 sign-in buttons, 4 sheet rows, 3 rule cards, 1 worked-example map",
+      "finishedAt": "2026-12-27T15:22:27.144Z"
+    },
+    "the-rarity-room": {
+      "quest": 23934,
+      "url": "https://the-rarity-room.vercel.app",
+      "checkedAt": "2026-12-27T15:22:27.150Z",
+      "steps": [
+        "loaded HTTP 200, title \"The Rarity Room\"",
+        "specimen sitting finished: points +100++83++67++42++0, total 292"
+      ],
+      "errors": [],
+      "failedRequests": [],
+      "screenshots": [
+        "submissions/live/the-rarity-room-landing.png",
+        "submissions/live/the-rarity-room-flow.png"
+      ],
+      "httpStatus": 200,
+      "finalUrl": "https://the-rarity-room.vercel.app/",
+      "title": "The Rarity Room",
+      "h1": "Five open questions.\nThe rarest right answer takes the sash.",
+      "bodyChars": 3926,
+      "panelDots": 24,
+      "points": [
+        "+100",
+        "+83",
+        "+67",
+        "+42",
+        "+0"
+      ],
+      "finalScore": "292",
+      "flowResult": "SPECIMEN LEDGER · WRITTEN IN ADVANCE\n\nThe Specimen Sitting\n\nSpecimen sitting — any night\n\n292\n/ 500\nR\n\n1 SASH\n\nA sash at midnight. Few leave the Rarity Room with one.\n\n◆\n◇\n○\n□\n×\nCARD 1\n◆\nRAREST\n+100\n\nName something you would find in a Victorian pocket.\n\n“a pressed violet from a dance card”\n\nNobody else at the table said that. 100 points and the sash is yours.\n\nCARD 2\n◇\nRARE\n+83\n\nName a colour that",
+      "finishedAt": "2026-12-27T15:22:33.922Z"
+    }
+  },
+  "finishedAt": "2026-12-27T15:22:33.960Z"
+}

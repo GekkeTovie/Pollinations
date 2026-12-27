@@ -1,7 +1,19 @@
-# Pollinations quests progress (2026-12-23)
+# Pollinations quests progress (2026-12-23; app submissions prepared 2026-12-27)
 
 All work is on branch `freebuff/a8d5c0ee74306d73dba6cb64` of `GekkeTovie/Pollinations` (public).
 Nothing has been submitted, posted or opened as a PR. `#24048` and `#23979` were not touched.
+
+## App submissions prepared (2026-12-27)
+
+Nine ready app-submission issues for the app quests are in `submissions/<app>.md` (overview and gaps:
+`submissions/README.md`). Each has form fields, the exact issue body, and proof from a clean-browser
+live check on 2026-12-27 UTC (screenshots and logs in `submissions/live/`). All nine bodies pass the real
+pre-review parser and validator (`submission.js`): description 152-169 characters, screenshot raw URL,
+valid category/platform/language/quest. Live check: all 9 pages HTTP 200 in a clean Chromium context.
+Not posted: waits for Merlijn's go. Open gaps: no real signed-in Pollinations Pay run; anonymous chat
+returns 401 in the browser so free trial turns end with a clear sign-in notice; The Question Garden README
+misses the Made with pollinations.ai badge; two repo desktop.jpg images are tall full pages (the submission
+uses fresh 16:9 live captures).
 
 ## App quests (9) — live on Vercel, public repos, English UI
 
@@ -14,7 +26,7 @@ zero page errors, no horizontal overflow. Screenshots: `docs/live/<slug>-desktop
 
 | Quest | App | Repo | Live | Live check | What was proven live vs stubbed |
 | --- | --- | --- | --- | --- | --- |
-| #23943 | Mira's Fitting Room | https://github.com/GekkeTovie/miras-fitting-room | https://miras-fitting-room.vercel.app | 200, 0 errors, 0 overflow (both) | Live: UI, image validation, drag/drop, OAuth redirect (PKCE), exact `/v1/images/edits` request body, localStorage rail, MV3 extension files pass `node --check`. Stubbed: image edit + verdict responses (no Pollinations key here). Not tested: real signed-in try-on, extension on real shop pages. |
+| #23943 | Button Up (was Mira's Fitting Room) | https://github.com/GekkeTovie/button-up | https://buttonup-app.vercel.app | 200, 0 errors, 0 overflow (both) | Live: UI, image validation, drag/drop, OAuth redirect (PKCE), exact `/v1/images/edits` request body, localStorage rail, MV3 extension files pass `node --check`. Stubbed: image edit + verdict responses (no Pollinations key here). Not tested: real signed-in try-on, extension on real shop pages. |
 | #23942 | Tape & Gavel | https://github.com/GekkeTovie/tape-and-gavel | https://tape-and-gavel.vercel.app | 200, 0 errors, 0 overflow (both) | Live: specimen transcript, desk-check flow, OAuth redirect (models text,audio), request shapes, source whitelist. Stubbed: chat + Exa MCP replies. Not tested: real key/Exa search/transcription. |
 | #23941 | The Question Garden | https://github.com/GekkeTovie/the-question-garden | https://the-question-garden.vercel.app | 200, 0 errors, 0 overflow (both) | Live: seed packets, guard logic (48 unit tests), specimen, OAuth redirect. Stubbed: chat replies. Not tested: real signed-in lesson. |
 | #23940 | The Hearth Council | https://github.com/GekkeTovie/the-hearth-council | https://the-hearth-council.vercel.app | 200, 0 errors, 0 overflow (both) | Live: specimen council, seat picker, OAuth redirect, request order. Stubbed: chat + TTS. Not tested: real signed-in council and audio playback. |
