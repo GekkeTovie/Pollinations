@@ -89,3 +89,33 @@ until one of #23649-#23651 is merged or closed.
 - The nine apps still have no real signed-in Pollinations Pay run.
 - `pollinations-23979-pr-body.md` was not found in the workspace; a prepared PR body is now in
   `code-quests/23979/PR-BODY.md`.
+
+## Update 2026-12-28 22:55-23:10 UTC — PR cleanup and #24532 (after Merlijn's go)
+
+- Closed as GekkeTovie, no comment: #23286, #23287, #23289, #23291, #23303, #23304, #23307, #23309,
+  #23310, #23311. Kept: #23285 (REVIEW), #23649, #23650, #23651. Nothing merged, nothing commented,
+  no new issue. #24048 was not touched.
+- Open PRs now: 5 (the limit) — #24532 (new), #23651, #23650, #23649, #23285.
+- Opened #24532 `feat(polli-cli): list, extend and delete your media from polli` (Fixes #23979) from
+  `GekkeTovie:quest/23979-media-cli`, head `91ceadee`: merge of main `a9e4a9d` (`27e78a4f`) plus the
+  bump to 0.1.141 (`91ceadee`, `packages/polli-cli/package.json`). The 130 KB lockfile stays at
+  0.1.140; `npm ci` passes with that. PR diff vs main: 9 files, +908/-4.
+  Tests on the exact branch tree: `tsc --noEmit` clean; media+confirm 22 passed; full `polli-cli`
+  suite 58 files, 747 passed, 1 skipped; build OK; Biome clean; `polli media --help` OK.
+- Rebased branches (merge of main `a9e4a9d` into the branch; no PR slot, so no PR):
+  - #19174 `quest/19174-mcp-pricing`: conflict in `gen.pollinations.ai/wrangler.toml` (upstream
+    removed the staging deploy block). Resolved: upstream file plus PRICING_MCP service binding in the
+    default services list, `env.production` and `env.test`. Merge `7ed0b872`, tree `1307d912`.
+    Tests on that tree: pricing 15/15, gen `mcp-proxy.test.ts` 100/100, shared 926/926; wrangler is
+    valid TOML.
+  - #23901 `quest/23901-mcp-catalog-tools`: conflict in root `package.json` (both sides changed the
+    scripts block). Resolved: `mcp-tools:generate` and `mcp-tools:check` placed above `build:sdk`.
+    Merge `35b1156e`. Tests: composio 18/18, gen typecheck clean — but `generate.mjs --check` and the
+    drift test fail because upstream changed tool schemas (image/video width, height, task_type, safe):
+    the 263 KB `shared/registry/mcp-tool-catalog.json` snapshot must be regenerated and pushed; that
+    file is too large for the GitHub file tool in this chat.
+  - #23902 `quest/23902-agent-types-runner`: rebase blocked. Merge conflict in 6 files, including the
+    root `package-lock.json` and `packages/polli-cli/package-lock.json`; those are too large to push
+    through the GitHub tools here, so the branch was left unchanged (`12da732b`).
+- #23271 4th branch `quest/23271-header-badge-labels`: left as is; the 3-PR cap is full and there is
+  no PR slot.

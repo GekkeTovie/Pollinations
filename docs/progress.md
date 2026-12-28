@@ -14,6 +14,20 @@ entry; the #23271 PRs #23649-#23651 are still in review; the fork branches for #
 green but needs a rebase on current main and a bump to 0.1.141. No new PR was opened: GekkeTovie has
 14 open PRs and the repo allows 5 (drafts included). Nothing was closed.
 
+## PR cleanup and #24532 (2026-12-28 22:55-23:10 UTC, after Merlijn's go)
+
+- Closed 10 old PRs from 12-16 as GekkeTovie (#23286, #23287, #23289, #23291, #23303, #23304,
+  #23307, #23309, #23310, #23311). Kept #23285 (REVIEW) and #23649-#23651. Nothing merged or
+  commented; #24048 not touched.
+- Opened PR #24532 (Fixes #23979) from `quest/23979-media-cli` at head `91ceadee` (main `a9e4a9d`
+  merged in, version 0.1.141). Tests: tsc, 22 focused, 747 passed / 1 skipped, build, biome, help.
+- Open PRs: 5 (#24532, #23651, #23650, #23649, #23285) = the limit.
+- `quest/19174-mcp-pricing` merged with main (`7ed0b872`; wrangler.toml conflict resolved, pricing
+  15/15, gen proxy 100/100, shared 926/926). `quest/23901-mcp-catalog-tools` merged with main
+  (`35b1156e`; package.json conflict resolved, composio 18/18, gen typecheck clean, but the tool
+  catalog snapshot drifted and needs a regen + push). `quest/23902-agent-types-runner` rebase blocked
+  by lockfile conflicts. #23271 4th branch left as is. Details: `docs/quest-status-2026-12-28.md`.
+
 ## App submissions posted (2026-12-27 15:29 UTC, after Merlijn's go)
 
 Nine app-submission issues created as GekkeTovie on `pollinations/pollinations`; all got labels
