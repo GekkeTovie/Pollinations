@@ -1,7 +1,7 @@
-# Pollinations quests progress (2026-12-23; app submissions prepared 2026-12-27)
+# Pollinations quests progress (2026-12-23; app submissions prepared 2026-12-27; status check 2026-12-28)
 
 All work is on branch `freebuff/a8d5c0ee74306d73dba6cb64` of `GekkeTovie/Pollinations` (public).
-No PRs were opened. `#24048` and `#23979` were not touched.
+As of 2026-12-23: no PRs were opened and `#24048` and `#23979` were not touched.
 
 ## Quest status check (2026-12-28)
 
@@ -68,13 +68,20 @@ with Merlijn's account.
 Base of fork `main`: 2026-12-15 (`0cfe19b`). Upstream `main` is 2026-12-23 (`59874c1`). Each report notes
 upstream drift and whether the patch applies cleanly there.
 
-Branch status: all six branches are on the fork (`quest/23271-header-badge-labels` `c876f2b`,
+Branch status (2026-12-23): all six branches are on the fork (`quest/23271-header-badge-labels` `c876f2b`,
 `quest/23900-polli-completion` `f6d4e2ee`, `quest/23902-agent-types-runner` `5d16a39f`,
 `quest/23901-mcp-catalog-tools` `dfdf0e75`, `quest/23903-media-expires-at` `d9010ad2`,
-`quest/19174-mcp-pricing` `eabf4cb3`) and each was checked against its patchset. Lockfiles were skipped,
-and files over ~25 KB could not be pushed through the GitHub API tool; those stay complete in this repo
-under `code-quests/<n>/` (files/, patch.diff, report.md). See `code-quests/PUBLISHED.md` for per-file
-counts, compare links and the apply command.
+`quest/19174-mcp-pricing` `eabf4cb3`). At that time the files over ~25 KB were not yet on the branches;
+they stayed complete in this repo under `code-quests/<n>/` (files/, patch.diff, report.md).
+**Update 2026-12-28:** the 12-23 14:33 "Complete quest #XXX: add remaining patchset files" commits
+added those files and removed `BRANCH-NOTES.md`. Checked on 12-28 against the local patchsets by git blob
+SHA: `quest/19174-mcp-pricing` (1c3f11de) 13/13, `quest/23271-header-badge-labels` (c876f2bd) 2/2,
+`quest/23901-mcp-catalog-tools` (3070bb0d) 15/15, `quest/23902-agent-types-runner` (12da732b) 17/17,
+no temp workflow left. So these branches now hold exactly the tested files. No PR was opened (PR limit);
+see `docs/quest-status-2026-12-28.md` for the current state and the earlier per-file counts.
+
+Branch table (state on 2026-12-23; the 2026-12-28 update above supersedes the "Open" column for
+#19174, #23271, #23901 and #23902):
 
 | Quest | Branch | Our angle vs open PRs | Evidence | Open |
 | --- | --- | --- | --- | --- |

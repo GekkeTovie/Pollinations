@@ -22,7 +22,7 @@ Read-only GitHub check on 2026-12-28 22:35-22:55 UTC (`pollinations/pollinations
 | 13 | #23934 Rarest right answer: a daily trivia game | $3 | open (QUEST, reward-solid) | #24400 The Rarity Room | submitted, pre-review ready for human review | none yet | wait for APP-APPROVED |
 | 14 | #23902 Types and a local runner for code agents | $3 | open (QUEST, reward-solid; one-winner PR quest) | branch `quest/23902-agent-types-runner`, no PR | blocked (PR limit) | none for us; 2 competing open PRs (#23908, #24485) | free PR slots, rebase on current main, open PR |
 | 15 | #23901 Show each MCP server's tools without a key | $3 | open (QUEST, reward-solid; one-winner PR quest) | branch `quest/23901-mcp-catalog-tools`, no PR | blocked (PR limit) | none for us; 2 competing open PRs (#23910, #24489) | free PR slots, rebase on current main, open PR |
-| 16 | #23271 Improve the design of our dashboard and homepage | $0.50 | open (QUEST, reward-helpful) | PRs #23649, #23650, #23651 (drafts) + branch `quest/23271-header-badge-labels` | submitted (3 draft PRs) and 4th branch blocked | voodoohop reviewed 12-26 (asked screenshots on #23649/#23651, fix on #23650); GekkeTovie answered 12-26 and pushed the #23650 fix (b96bb182) 12-27 | wait for maintainer; 3-PR cap for this quest is full, so the header-badge branch waits |
+| 16 | #23271 Improve the design of our dashboard and homepage | $0.50 | open (QUEST, reward-helpful) | PRs #23649, #23650, #23651 (drafts) + branch `quest/23271-header-badge-labels` | submitted (3 draft PRs) and 4th branch blocked | voodoohop reviewed #23649 and #23651 on 12-26 (asked before/after screenshots) and #23650 on 12-27 (asked `wrap-anywhere` and a minimum height); GekkeTovie answered #23649/#23651 on 12-26 and pushed the #23650 fix (b96bb182) on 12-27; all three wait for maintainer follow-up | wait for maintainer; 3-PR cap for this quest is full, so the header-badge branch waits |
 | 17 | #19174 Extend our MCP servers or add a new one (round two) | $5 | open (QUEST, reward-helpful; new server earns reward-substantial) | branch `quest/19174-mcp-pricing`, no PR | blocked (PR limit) | none for us; many competing PRs | free PR slots, rebase on current main, open PR |
 
 ## What was checked
@@ -70,7 +70,7 @@ GekkeTovie has 14 open PRs, so a new PR cannot be opened (no PR was opened; noth
 
 | Group | PRs | State |
 | --- | --- | --- |
-| #23271 drafts | #23649, #23650, #23651 | active review, voodoohop replied 12-26/12-27, answers pushed; keep |
+| #23271 drafts | #23649, #23650, #23651 | active review: voodoohop commented 12-26 (#23649, #23651) and 12-27 (#23650); answers pushed; keep |
 | old PRs from 12-16 | #23285 (REVIEW), #23286, #23287, #23289, #23291, #23303, #23304, #23307, #23309, #23310, #23311 | no maintainer comment since the bot post on 12-16; candidates to close to free slots |
 
 To open one new PR, GekkeTovie must be at 4 open PRs or fewer: close at least 10 of the 14. Closing the

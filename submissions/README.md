@@ -53,8 +53,8 @@ Live check: clean Chromium context per app (1280x720, no cookies, no storage, no
 2. **Anonymous trial lane is closed.** `gen.pollinations.ai/v1/chat/completions` answered the browser calls
    with HTTP 401 "A valid API key is required" (a plain curl from the VM returned 200). The two apps that
    offer a free trial turn (Tape & Gavel, The Question Garden) show a polite "trial closed, sign in" notice.
-3. **The Question Garden README lacks the `Made with pollinations.ai` badge** that the form's
-   "Credit Pollinations" rule asks for on repositories. Add it before or right after submitting.
+3. ~~**The Question Garden README lacks the `Made with pollinations.ai` badge**~~ Fixed 2026-12-27: badge added in
+   commit `d1609016` on `GekkeTovie/the-question-garden` before posting (the pre-review bot confirmed it).
 4. **Two repo screenshots are tall full-page images**: `tape-and-gavel/docs/screenshots/desktop.jpg`
    (1280x3240) and `between-two-words/docs/screenshots/desktop.jpg` (1280x3544). The prepared submissions use the
    fresh 1280x720 live captures instead.
@@ -63,7 +63,8 @@ Live check: clean Chromium context per app (1280x720, no cookies, no storage, no
 
 ## What is needed to place them
 
-- Merlijn's go to post (nothing is posted yet).
+- ~~Merlijn's go to post (nothing is posted yet).~~ Done 2026-12-27 15:29 UTC: the nine issues are posted
+  (see the table above) and wait for a maintainer to add `APP-APPROVED`.
 - Post as **GekkeTovie**, one issue per app on `pollinations/pollinations` with label `APP-SUBMISSION`.
   This can be done through the app-submission form, or by creating the issues through the GitHub API with
   the prepared body (as KinoProof #23646 and Sikkel aan de Vaart #24048 were parsed).
