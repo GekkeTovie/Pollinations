@@ -3,6 +3,31 @@
 All work is on branch `freebuff/a8d5c0ee74306d73dba6cb64` of `GekkeTovie/Pollinations` (public).
 As of 2026-12-23: no PRs were opened and `#24048` and `#23979` were not touched.
 
+## Two more quest apps built, not submitted (2026-12-28 22:45-23:55 UTC, after Merlijn's go)
+
+Built the two quest apps that had no GekkeTovie entry, in `apps/` next to the other nine, English UI,
+GekkeTovie credit linking to https://tovie.it.com. **Nothing was posted to Pollinations; #24048 was not
+touched.** Merlijn wants the proof first.
+
+| Quest | App folder | What it does | Evidence in the workspace | Gaps before submission |
+| --- | --- | --- | --- | --- |
+| #24040 Take it apart | `apps/the-brass-bench` | "The Brass Bench": take a five-pin brass padlock apart in 4 bench steps, meet 12 parts with checked fact cards (4 written sources), turn the right key (opens) or a wrong key (blocked on stack 4), ask locksmith Nell Tumbler (local picking guard, 2 free trial questions, then Pollinations Pay). Hand-coded SVG, no AI images. | typecheck clean; vitest 40/40; build ok; Playwright smoke 89/89, 0 console errors, 7 screenshots, 401 probe; `apps/the-brass-bench/e2e/report.json`. | Live keyless model calls return 401 from this VM, so the model answers and the signed-in Bearer call were tested against a stubbed endpoint only; no real OAuth/payment run; no live deployment (see below). |
+| #24039 Teach the AI | `apps/teach-zib` | "Teach Zib": teach a visitor from Fennel-9 a skill, word, game or idea; Zib asks at most 2 curious questions (a personal-detail guard replaces any name/age/... question), tries using only the learner's words, the learner marks it and gives one tip, Zib tries once more, then a lesson card. Max 4 short replies per lesson on `openai/gpt-5.4-nano`; trial 2 replies then Pollinations Pay; lesson draft in `sessionStorage` only, no recordings. Sample lesson and 6 starter ideas. | typecheck clean; vitest 47/47; build ok; Playwright smoke 143/143, 0 console errors, 9 screenshots, 401 probe; `apps/teach-zib/e2e/report.json`. | Same: stubbed model replies, no real OAuth/payment run, no live deployment. |
+
+- **Local URLs to test:** `npm run preview` in each app folder (ports 4194 and 4195); dev servers on 3010
+  and 3011. Both previews were started for Merlijn.
+- **Why no live URL yet:** this VM has no GitHub or Vercel token. The connected GitHub/Vercel tools reject
+  calls over about 25-30 KB, so a new repo cannot receive `package-lock.json` (54 KB), the screenshots or the
+  built bundle. `GekkeTovie/Pollinations` is not linked to a Vercel project (`VERCEL_GET_PROJECTS` with
+  `repoUrl` returns none). The nine live apps each live in their own `GekkeTovie/<slug>` repo with a Vercel
+  project. To deploy these two the same way: create `GekkeTovie/the-brass-bench` and `GekkeTovie/teach-zib`
+  from the self-contained app folders, import each in Vercel (Vite, `npm run build`, output `dist`,
+  `vercel.json` included), then set the "Watch" line in each README to the live URL.
+- Both apps have a `README.md` with badge, "Open for the community", run/test instructions, dev status and
+  the GekkeTovie credit link; `community/` holds the open docs (`lock-bench-fact-pack.md`, `nell-guide.md`;
+  `zib-persona.md`, `lesson-starters.md`).
+- Not submitted: no `[App Submission]` issue was opened; the nine existing submissions are unchanged.
+
 ## Quest status check (2026-12-28)
 
 All 17 quests are still open. Full table, evidence and open points: `docs/quest-status-2026-12-28.md`.
