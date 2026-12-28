@@ -5,6 +5,11 @@ Merlijn gave go. All nine issues carry `APP-SUBMISSION` and `APP-REVIEW`, and th
 "App pre-review: ready for human review" on each one. The Question Garden README badge was added first
 (commit `d1609016` on `GekkeTovie/the-question-garden`).
 
+Status on 2026-12-28: all nine are still open with `APP-SUBMISSION` + `APP-REVIEW` and no maintainer
+comment yet; they wait for `APP-APPROVED`. Four of them (#24392, #24394, #24395, #24397) also got the
+Actions "one open item at a time" comment; CONTRIBUTING exempts quest work and voodoohop reviews app
+submissions (#24048), so that is not a blocker. See `docs/quest-status-2026-12-28.md`.
+
 | Quest | App | Issue | Pre-review |
 | --- | --- | --- | --- |
 | #23943 | Button Up | #24394 · https://github.com/pollinations/pollinations/issues/24394 | ready for human review |

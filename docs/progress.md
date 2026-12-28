@@ -3,6 +3,17 @@
 All work is on branch `freebuff/a8d5c0ee74306d73dba6cb64` of `GekkeTovie/Pollinations` (public).
 No PRs were opened. `#24048` and `#23979` were not touched.
 
+## Quest status check (2026-12-28)
+
+All 17 quests are still open. Full table, evidence and open points: `docs/quest-status-2026-12-28.md`.
+In short: the nine app submissions (#24392-#24400) wait for human review (labels `APP-SUBMISSION` +
+`APP-REVIEW`, no maintainer comment yet); #24033 is submitted as #24048 and has one open change request
+from voodoohop (friend link must not overwrite the saved town); #24040 and #24039 have no GekkeTovie
+entry; the #23271 PRs #23649-#23651 are still in review; the fork branches for #23901, #23902 and
+#19174 now hold all tested patchset files (15/15, 17/17, 13/13); #23979 (`quest/23979-media-cli`) is
+green but needs a rebase on current main and a bump to 0.1.141. No new PR was opened: GekkeTovie has
+14 open PRs and the repo allows 5 (drafts included). Nothing was closed.
+
 ## App submissions posted (2026-12-27 15:29 UTC, after Merlijn's go)
 
 Nine app-submission issues created as GekkeTovie on `pollinations/pollinations`; all got labels
