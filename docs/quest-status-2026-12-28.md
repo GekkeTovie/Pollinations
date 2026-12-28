@@ -106,8 +106,8 @@ until one of #23649-#23651 is merged or closed.
   - #19174 `quest/19174-mcp-pricing`: conflict in `gen.pollinations.ai/wrangler.toml` (upstream
     removed the staging deploy block). Resolved: upstream file plus PRICING_MCP service binding in the
     default services list, `env.production` and `env.test`. Merge `7ed0b872`, tree `1307d912`.
-    Tests on that tree: pricing 15/15, gen `mcp-proxy.test.ts` 100/100, shared 926/926; wrangler is
-    valid TOML.
+    Tests on that tree: pricing 15/15, gen `mcp-proxy.test.ts` 100/100, shared 926/926, gen
+    typecheck clean; wrangler is valid TOML.
   - #23901 `quest/23901-mcp-catalog-tools`: conflict in root `package.json` (both sides changed the
     scripts block). Resolved: `mcp-tools:generate` and `mcp-tools:check` placed above `build:sdk`.
     Merge `35b1156e`. Tests: composio 18/18, gen typecheck clean — but `generate.mjs --check` and the

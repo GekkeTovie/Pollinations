@@ -25,5 +25,5 @@ Adds media management to `polli`: list your uploads and generated media with the
 
 ## Notes
 
-- The branch is up to date with `main` (`a9e4a9d`) and `npm ci` passes.
+- The branch is up to date with `main` (`a9e4a9d`) and `npm ci` passes (the lockfile still lists 0.1.140; only `package.json` has the bump).
 - No funded Pollinations key was available here, so a live delete/extend against a real account was not run; the HTTP layer is covered by the mocked tests.
