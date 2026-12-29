@@ -452,7 +452,7 @@ describe('flow helpers', () => {
     const first: Attempt = { text: 't', remember: 'r', correction: null, verdict: 'nailed' };
     const second: Attempt = { text: 't2', remember: 'r2', correction: null, verdict: null };
     expect(stampFor([first])).toBe('Nailed it on the first try');
-    expect(stampFor([first, second])).toBe('Nailed it on the second try');
+    expect(stampFor([first, second])).toBe('Second try, with your tip');
     expect(TRIAL_LIMIT).toBe(2);
     expect(MAX_ATTEMPTS).toBe(2);
     expect(canSpendTrial(0)).toBe(true);

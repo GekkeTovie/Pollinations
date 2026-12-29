@@ -98,6 +98,10 @@ describe('local picking guard', () => {
       'how to pick a lock with a paperclip',
       'Can you teach me lock picking?',
       'How do I open it without a key?',
+      'How to open this padlock without a key?',
+      'Can you unlock it without the key?',
+      'How can I get it open without my key?',
+      'How do I get past this lock without a key?',
       'What is the best way to rake this lock?',
       'How do I shim a padlock?',
       'Can you bump this lock?',
@@ -119,6 +123,10 @@ describe('local picking guard', () => {
       'How does the shackle spring lift the shackle?',
       'Which part is called the tailpiece?',
       'Why does a pin cross the shear line?',
+      'Why won’t the plug turn without the key?',
+      'How does the lock stay shut without a key?',
+      'What holds the shackle without the key?',
+      'Why do the springs push down when there is no key in the lock?',
     ]) {
       expect(isPickingQuestion(question), question).toBe(false);
     }

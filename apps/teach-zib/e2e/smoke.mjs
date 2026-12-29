@@ -264,14 +264,20 @@ async function main() {
     // sample lesson (no calls)
     await guest.click('[data-testid="open-sample"]');
     await guest.waitForSelector('[data-testid="sample-lesson"]');
+    check(
+      await guest.evaluate(() => document.activeElement?.closest('[data-testid="sample-lesson"]') !== null && document.activeElement?.classList.contains('modal-close')),
+      'opening the sample lesson moves focus into the dialog',
+    );
     const sampleText = await guest.locator('[data-testid="sample-lesson"]').innerText();
+    check(/Second try, with your tip/i.test(sampleText) && !/Nailed it on the second try/i.test(sampleText), 'sample lesson stamp names the tip, not a second Nailed it');
     check(/A sample lesson:/i.test(sampleText) && /bowline/i.test(sampleText), 'sample lesson modal opens with the pre-written bowline lesson');
     check(/Zib asks two curious questions/i.test(sampleText) && /Zib tries again with your tip/i.test(sampleText), 'sample lesson shows questions, tip and second try');
     check(guestCalls.length === 0, 'opening the sample lesson makes no model call');
     await shot(guest, 'desktop-sample.jpg');
     await guest.click('[data-testid="sample-close"]');
     await guest.waitForSelector('[data-testid="sample-lesson"]', { state: 'detached' });
-    check(true, 'sample lesson closes');
+    const sampleFocusBack = await guest.evaluate(() => document.activeElement?.getAttribute('data-testid') ?? '');
+    check(sampleFocusBack === 'open-sample', `closing the sample lesson returns focus to its button (${sampleFocusBack})`);
 
     // setup validation
     await guest.click('[data-testid="start-lesson"]');
@@ -364,9 +370,15 @@ async function main() {
     check(/Scope: your profile and usage, text models only/.test(gateText) && /\$3 for 7 days/.test(gateText), 'gate states scope, budget and expiry');
     check(/four short text replies per lesson/i.test(gateText), 'gate states the reply cap and Quest-credit model');
     await shot(guest, 'desktop-gate.jpg');
-    await guest.click('[data-testid="gate-close"]');
+    check(
+      await guest.evaluate(() => document.activeElement?.closest('[data-testid="signin-gate"]') !== null && document.activeElement?.classList.contains('modal-close')),
+      'opening the gate moves focus into the dialog',
+    );
+    await guest.keyboard.press('Escape');
     await guest.waitForSelector('[data-testid="signin-gate"]', { state: 'detached' });
-    check((await guest.locator('[data-testid="zib-try"]').count()) === 1, 'closing the gate keeps the lesson ready to try');
+    check((await guest.locator('[data-testid="zib-try"]').count()) === 1, 'Escape closes the gate and keeps the lesson ready to try');
+    const gateFocusBack = await guest.evaluate(() => document.activeElement?.getAttribute('data-testid') ?? '');
+    check(gateFocusBack === 'zib-try', `closing the gate returns focus to the button that opened it (${gateFocusBack})`);
     await guest.click('[data-testid="zib-try"]');
     await guest.waitForSelector('[data-testid="signin-gate"]');
     await guest.click('[data-testid="gate-sign-in"]');
@@ -502,7 +514,7 @@ async function main() {
     await live.click('[data-testid="open-card"]');
     await live.waitForSelector('[data-testid="lesson-card"]');
     check((await text(live, 'card-topic')) === 'How to play Go Fish', 'lesson card carries the topic');
-    check(/^nailed it on the second try$/i.test(await text(live, 'card-stamp')), 'lesson card carries the second-try stamp');
+    check(/^second try, with your tip$/i.test(await text(live, 'card-stamp')), 'lesson card stamp names the tip instead of claiming a second Nailed it');
     check((await text(live, 'card-attempt')).includes('Each player starts with five cards'), 'lesson card shows Zib’s final try');
     check((await text(live, 'card-remember')) === 'Ask for a rank you hold; if not, draw one.', 'lesson card shows what Zib will remember');
     check((await text(live, 'card-tip')) === SAMPLE_TIP, 'lesson card shows the tip that helped');

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { SAMPLE_LESSON } from '../data/sampleLesson';
 import { stampFor } from '../engine/lesson';
 
@@ -8,18 +8,26 @@ interface SampleModalProps {
 
 /** A pre-written lesson so anyone can see the whole loop without spending a reply. Makes no network calls. */
 export default function SampleModal({ onClose }: SampleModalProps) {
+  const modalRef = useRef<HTMLDivElement | null>(null);
+
   useEffect(() => {
+    const previous = document.activeElement as HTMLElement | null;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    modalRef.current?.querySelector<HTMLElement>('.modal-close')?.focus({ preventScroll: true });
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      previous?.focus?.({ preventScroll: true });
+    };
   }, [onClose]);
 
   const sample = SAMPLE_LESSON;
   return (
     <div className="modal-backdrop" role="presentation" onClick={onClose}>
       <div
+        ref={modalRef}
         className="postcard-modal"
         role="dialog"
         aria-modal="true"

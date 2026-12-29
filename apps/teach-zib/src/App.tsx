@@ -125,6 +125,7 @@ export default function App({ initialAuth, signInOutcome, signInPending }: AppPr
   const [sampleOpen, setSampleOpen] = useState(false);
 
   const runRef = useRef(0);
+  const gateCardRef = useRef<HTMLDivElement | null>(null);
   const busyRef = useRef<Busy>(null);
   busyRef.current = busy;
 
@@ -167,6 +168,21 @@ export default function App({ initialAuth, signInOutcome, signInPending }: AppPr
     setGate(null);
     setGateError(null);
   }, []);
+
+  // The sign-in gate behaves like a dialog: Escape closes it and focus moves in and back out.
+  useEffect(() => {
+    if (!gate) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closeGate();
+    };
+    window.addEventListener('keydown', onKey);
+    gateCardRef.current?.querySelector<HTMLElement>('.modal-close')?.focus({ preventScroll: true });
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      previous?.focus?.({ preventScroll: true });
+    };
+  }, [gate, closeGate]);
 
   /** Opens the trial gate when a signed-out visitor has no free replies left. */
   const gateBlocks = useCallback((): boolean => {
@@ -1048,6 +1064,7 @@ export default function App({ initialAuth, signInOutcome, signInPending }: AppPr
       {gate && gateCopy ? (
         <div className="modal-backdrop" role="presentation" onClick={closeGate}>
           <div
+            ref={gateCardRef}
             className="gate-card"
             role="dialog"
             aria-modal="true"

@@ -29,10 +29,11 @@ questions, watch Zib try, give one tip if it needs help, and get a postcard less
 - **Watch Zib try.** Zib has a go using only your words — tying the knot step by step, playing a turn, using the
   word in a sentence, or explaining the idea back — and names the rule it will remember.
 - **Mark it and give one tip.** Say *Nailed it*, *Nearly* or *Not yet*. If Zib needs help, write one optional tip
-  and Zib gets one more attempt that uses the tip. Zib never marks itself.
+  and Zib gets one more attempt that uses the tip. Zib never marks itself, and the second attempt is not marked
+  either (there is no third try to earn), so the card stays honest about what happened.
 - **Keep the lesson card.** A postcard with Zib's final try, the rule it will remember, your tip that helped and
-  a stamp ("Nailed it on the first try" or "Nailed it on the second try"). Copy it to your clipboard, or start
-  another lesson.
+  a stamp ("Nailed it on the first try" when you marked the first try, or "Second try, with your tip"). Copy it to
+  your clipboard, or start another lesson.
 - **Try before signing in.** Two replies are free in trial mode. After that you sign in with Pollinations Pay and
   each reply is paid from your own Pollen balance.
 
@@ -167,26 +168,29 @@ node e2e/smoke.mjs
 - `src/data/ideas.test.ts` (4) — starter ideas (six or more, unique ids, valid kinds, topic length) and the sample
   lesson (two questions, two attempts, second try after a tip, stamps and tips).
 
-The browser smoke test (`e2e/smoke.mjs`, 143 checks) covers:
+The browser smoke test (`e2e/smoke.mjs`, 147 checks) covers:
 
-1. **Signed-out desktop:** headline, starter ideas and kinds, trial label; the sample lesson opens and closes with
-   no call; empty setup and short explanation are caught before any call; a starter fills the topic and kind; the
+1. **Signed-out desktop:** headline, starter ideas and kinds, trial label; the sample lesson opens (focus moves
+   into the dialog, the stamp says "Second try, with your tip") and closes (focus returns to its button) with no
+   call; empty setup and short explanation are caught before any call; a starter fills the topic and kind; the
    first trial reply goes out with no Authorization header, JSON mode, the free model and the child-safety prompt;
    Zib's personal question ("What is your real name and how old are you?") is replaced by the safe fallback and
    never reaches the screen; an empty answer is caught locally; the second reply carries the first answer; after
    the second answer no third reply is requested; the draft lives in `sessionStorage` only and survives a reload
-   without spending a reply; the try button opens the gate with `data-reason="trial"` and no call; the gate
-   explains Pollinations Pay, scope, $3 for 7 days and the four-reply cap; closing the gate keeps the lesson; the
-   OAuth URL carries code + PKCE S256, `scope=profile usage`, `models=text`, `budget=3`, `expiry=7`, state, the
-   right `redirect_uri`, and no secret; zero console errors.
+   without spending a reply; the try button opens the gate with `data-reason="trial"` and no call (focus moves
+   into the dialog; Escape closes it and returns focus to the button that opened it, keeping the lesson ready);
+   the gate explains Pollinations Pay, scope, $3 for 7 days and the four-reply cap; the OAuth URL carries code +
+   PKCE S256, `scope=profile usage`, `models=text`, `budget=3`, `expiry=7`, state, the right `redirect_uri`, and no
+   secret; zero console errors.
 2. **A ready Zib:** when Zib has no question there is no answer box, Zib says it is ready, the mood is eager and
    the try costs one more trial reply; marking *Nailed it* opens the card with the first-try stamp and no tip
    block; a new lesson resets the desk and keeps an honest trial count; zero console errors.
 3. **Signed-in (stubbed endpoint):** the chip shows the session user; the token lives in `sessionStorage` only;
    teach and try calls carry the Bearer token, JSON mode, the free Quest-credit model, the kind, the explanation
    and the child-safety prompt; two questions, the first try, *Nearly* with a tip, the second try with the first
-   attempt, the verdict and the tip in its prompt; the lesson card shows topic, second-try stamp, final try,
-   remembered rule and tip; copy puts the card text on the clipboard; `localStorage` stays empty and
+   attempt, the verdict and the tip in its prompt; the lesson card shows the topic, the "Second try, with your
+   tip" stamp (the second attempt is not marked), final try, remembered rule and tip; copy puts the card text on
+   the clipboard; `localStorage` stays empty and
    `sessionStorage` holds only the token and the draft (never the token inside the draft); a new lesson clears
    the desk; the GekkeTovie credit links to `https://tovie.it.com`; zero console errors.
 4. **Honest 401:** when the keyless endpoint answers 401, the gate opens with "the free trial line is closed right
@@ -203,7 +207,7 @@ Screenshots in `docs/screenshots/`: `desktop.jpg`, `desktop-sample.jpg`, `deskto
 
 Checked in this workspace on 2026-12-28:
 
-- `npm run typecheck`, `npm test` (47/47), `npm run build` and the browser smoke test (143/143) pass.
+- `npm run typecheck`, `npm test` (47/47), `npm run build` and the browser smoke test (147/147) pass.
 - The complete lesson loop, the guard, the sample modal, the trial/sign-in gate, copy-to-clipboard and the reset
   were exercised in real Chromium on desktop and a 390×844 mobile viewport with zero console errors.
 - **Anonymous live model calls do not work from this workspace.** A fresh keyless request to
@@ -224,7 +228,7 @@ src/
   components/StageRibbon.tsx  four stamped steps (Teach, Zib asks, Zib tries, Lesson card)
   components/LessonCard.tsx   the postcard: final try, remembered rule, tip, copy and reset
   components/SampleModal.tsx  the hand-written sample lesson (no network)
-  engine/api.ts               Pollinations client
+  engine/api.ts               Pollinations text-chat client (text replies only)
   engine/oauth.ts             Pollinations Pay OAuth code + PKCE, session storage
   engine/lesson.ts            prompts, JSON parsing, personal-detail guard, askZib and tryZib, flow helpers
   engine/storage.ts           tab-only lesson snapshot (sessionStorage)

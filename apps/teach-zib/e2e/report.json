@@ -5,10 +5,12 @@
     "six starter ideas are offered",
     "four lesson kinds are offered",
     "setup shows two free trial replies for guests",
+    "opening the sample lesson moves focus into the dialog",
+    "sample lesson stamp names the tip, not a second Nailed it",
     "sample lesson modal opens with the pre-written bowline lesson",
     "sample lesson shows questions, tip and second try",
     "opening the sample lesson makes no model call",
-    "sample lesson closes",
+    "closing the sample lesson returns focus to its button (open-sample)",
     "empty setup is caught before any call",
     "short explanation is caught before any call",
     "validation makes no model call",
@@ -50,7 +52,9 @@
     "gate explains Pollinations Pay and the player’s own balance",
     "gate states scope, budget and expiry",
     "gate states the reply cap and Quest-credit model",
-    "closing the gate keeps the lesson ready to try",
+    "opening the gate moves focus into the dialog",
+    "Escape closes the gate and keeps the lesson ready to try",
+    "closing the gate returns focus to the button that opened it (zib-try)",
     "sign-in goes to enter.pollinations.ai/authorize",
     "OAuth uses response_type=code and PKCE S256",
     "PKCE challenge is a 43-character S256 challenge",
@@ -112,7 +116,7 @@
     "a whole lesson never uses more than four replies",
     "Zib is proud after the second attempt",
     "lesson card carries the topic",
-    "lesson card carries the second-try stamp",
+    "lesson card stamp names the tip instead of claiming a second Nailed it",
     "lesson card shows Zib’s final try",
     "lesson card shows what Zib will remember",
     "lesson card shows the tip that helped",
@@ -153,42 +157,42 @@
     },
     {
       "name": "desktop-sample.jpg",
-      "bytes": 97957,
+      "bytes": 97984,
       "quality": 72
     },
     {
       "name": "desktop-teach.jpg",
-      "bytes": 96787,
+      "bytes": 96785,
       "quality": 72
     },
     {
       "name": "desktop-gate.jpg",
-      "bytes": 54665,
+      "bytes": 54725,
       "quality": 72
     },
     {
       "name": "desktop-try.jpg",
-      "bytes": 127291,
+      "bytes": 127361,
       "quality": 72
     },
     {
       "name": "desktop-card.jpg",
-      "bytes": 146635,
+      "bytes": 146421,
       "quality": 72
     },
     {
       "name": "mobile.jpg",
-      "bytes": 47967,
+      "bytes": 47935,
       "quality": 72
     },
     {
       "name": "mobile-setup.jpg",
-      "bytes": 43270,
+      "bytes": 43301,
       "quality": 72
     },
     {
       "name": "mobile-card.jpg",
-      "bytes": 51482,
+      "bytes": 51342,
       "quality": 72
     }
   ],
@@ -197,5 +201,5 @@
     "bodyStart": "{\"success\":false,\"error\":{\"message\":\"A valid API key is required. Get one at https://enter.pollinations.ai/keys, or buy one with USDC (x402)"
   },
   "ok": true,
-  "total": 143
+  "total": 147
 }

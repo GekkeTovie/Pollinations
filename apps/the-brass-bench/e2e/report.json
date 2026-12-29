@@ -30,7 +30,9 @@
     "trial counter shows 1 of 2 left",
     "token usage of the last answer is shown honestly",
     "trial mode stores no token anywhere",
+    "an honest \"without the key\" question is not refused by the picking guard",
     "second trial question makes one more call",
+    "Nell answers the \"without the key\" question",
     "second trial call carries the earlier turn as history",
     "trial mode says it is used up (Trial used up: sign in to keep asking.)",
     "an inline sign-in link appears once the trial is used up",
@@ -39,6 +41,9 @@
     "gate explains the trial is used up",
     "gate explains Pollinations Pay and the player’s own balance",
     "gate states scope, budget and expiry",
+    "opening the gate moves focus to its close button",
+    "Escape closes the gate and returns focus to Ask Nell (ask-button)",
+    "reopening the gate still makes no request",
     "sign-in goes to enter.pollinations.ai/authorize",
     "OAuth uses response_type=code and PKCE S256",
     "PKCE challenge is a 43-character S256 challenge",
@@ -67,6 +72,12 @@
     "footer link text is GekkeTovie, not the raw URL",
     "GekkeTovie credit links to https://tovie.it.com (https://tovie.it.com)",
     "desktop play console errors: 0",
+    "two trial questions are used up before the reload",
+    "after a reload the trial counter still shows 0 of 2 left",
+    "trial count lives in sessionStorage only",
+    "a third question after the reload opens the trial gate",
+    "no extra keyless request slips through after the reload",
+    "reload trial context console errors: 0",
     "a 401 opens the sign-in gate for an unsigned visitor",
     "gate says the free trial line is closed and offers Pollinations Pay",
     "the 401 path made exactly one call and did not loop",
@@ -99,7 +110,7 @@
     },
     {
       "name": "desktop-cutaway.jpg",
-      "bytes": 133126,
+      "bytes": 133121,
       "quality": 72
     },
     {
@@ -119,12 +130,12 @@
     },
     {
       "name": "mobile-workbench.jpg",
-      "bytes": 41146,
+      "bytes": 41135,
       "quality": 72
     },
     {
       "name": "mobile-turn.jpg",
-      "bytes": 47552,
+      "bytes": 47566,
       "quality": 72
     }
   ],
@@ -133,5 +144,5 @@
     "bodyStart": "{\"success\":false,\"error\":{\"message\":\"A valid API key is required. Get one at https://enter.pollinations.ai/keys, or buy one with USDC (x402)"
   },
   "ok": true,
-  "total": 89
+  "total": 100
 }

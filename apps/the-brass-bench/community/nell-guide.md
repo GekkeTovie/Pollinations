@@ -36,8 +36,10 @@ message is always `About <part name>: <question>`.
 ## The local picking guard
 
 Before any network call, `isPickingQuestion(question)` checks for how-to-get-past-a-lock questions (pick a lock,
-lock picking, bypass, rake, shim, bump a lock, drill a lock, break in, steal, hotwire, without a key, force it
-open). Matches get this refusal, with no model call and no trial use:
+lock picking, bypass, rake, shim, bump a lock, drill a lock, break in, steal, hotwire, opening/unlocking/getting it
+open or getting past a lock without a key, force it open). "Without a key" only counts after an opening verb, so
+honest mechanism questions like "Why won't the plug turn without the key?" pass straight through to Nell. Matches
+get this refusal, with no model call and no trial use:
 
 > Nell rests a hand on the bench. “I’ll show you how a lock is built, not how to get past one you don’t own. Ask me
 > what a part does, and I’ll tell you straight.”
@@ -53,7 +55,8 @@ breaks?”) pass straight through to Nell.
 
 ## Trial, sign-in and errors
 
-- Two questions per visit are free (trial mode), clearly labelled “Trial mode: N of 2 free questions left”.
+- Two questions per tab are free (trial mode), clearly labelled “Trial mode: N of 2 free questions left”. The
+  count is kept in `sessionStorage` (`app_trial_v1`), so a reload does not hand out a fresh pair of questions.
 - A third question opens the gate. If the free trial line answers HTTP 401, the gate opens at once with the
   honest “closed right now” copy. Either way the gate explains Pollinations Pay (scope profile usage, text models
   only, $3 for 7 days, one short call per question paid from the visitor's own Pollen balance).

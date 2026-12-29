@@ -57,7 +57,7 @@ turn, or explaining the idea back.
 > loop and pull the long part... it tightens and will not slip. I made a bowline! I shall hang my hat on it.
 
 - **Zib will remember:** Small loop, up, round, down, hold the loop and pull the long part.
-- **Stamp:** Nailed it on the second try
+- **Stamp:** Second try, with your tip
 
 ## How to add a starter
 

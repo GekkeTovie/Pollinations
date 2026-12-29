@@ -21,6 +21,7 @@ import {
   type SignInOutcome,
 } from './engine/oauth';
 import { nextTurnState, turnStatus, type TurnAction, type TurnState } from './engine/lock';
+import { loadTrialUsed, saveTrialUsed } from './engine/trial';
 import {
   getPart,
   getSource,
@@ -106,9 +107,10 @@ export default function App({ initialAuth, signInOutcome, signInPending }: AppPr
   const [askBusy, setAskBusy] = useState(false);
   const [askError, setAskError] = useState<string | null>(null);
   const [refusal, setRefusal] = useState<string | null>(null);
-  const [trialUsed, setTrialUsed] = useState(0);
+  const [trialUsed, setTrialUsed] = useState(() => loadTrialUsed());
   const [lastUsage, setLastUsage] = useState<{ model: string; prompt: number; completion: number } | null>(null);
   const askRunRef = useRef(0);
+  const gateCardRef = useRef<HTMLDivElement | null>(null);
 
   const stage = STAGES.find((item) => item.id === stageId) ?? STAGES[0];
   const part = getPart(selectedId);
@@ -188,6 +190,21 @@ export default function App({ initialAuth, signInOutcome, signInPending }: AppPr
     setGateError(null);
   }, []);
 
+  // The sign-in gate behaves like a dialog: Escape closes it and focus moves in and back out.
+  useEffect(() => {
+    if (!gate) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closeGate();
+    };
+    window.addEventListener('keydown', onKey);
+    gateCardRef.current?.querySelector<HTMLElement>('.gate-close')?.focus({ preventScroll: true });
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      previous?.focus?.({ preventScroll: true });
+    };
+  }, [gate, closeGate]);
+
   const startSignIn = useCallback(async () => {
     setGateBusy(true);
     setGateError(null);
@@ -251,7 +268,11 @@ export default function App({ initialAuth, signInOutcome, signInPending }: AppPr
         ...prev,
         [selectedId]: [...(prev[selectedId] ?? []), { question: q, answer: res.text }],
       }));
-      if (!auth) setTrialUsed((count) => count + 1);
+      if (!auth) {
+        const next = Math.min(TRIAL_LIMIT, trialUsed + 1);
+        saveTrialUsed(next);
+        setTrialUsed(next);
+      }
       setQuestion('');
       persistDraft(selectedId, '');
       setLastUsage({ model: res.model, prompt: res.usage.promptTokens, completion: res.usage.completionTokens });
@@ -574,6 +595,7 @@ export default function App({ initialAuth, signInOutcome, signInPending }: AppPr
       {gate && gateCopy ? (
         <div className="gate-backdrop" role="presentation" onClick={closeGate}>
           <div
+            ref={gateCardRef}
             className="gate-card"
             role="dialog"
             aria-modal="true"

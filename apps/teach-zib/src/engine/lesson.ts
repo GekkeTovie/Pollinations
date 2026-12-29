@@ -396,8 +396,12 @@ export function verdictLabel(verdict: Verdict): string {
   }
 }
 
+/**
+ * The stamp on the lesson card. Only the first attempt gets a learner's verdict, so
+ * the second-try stamp names the tip instead of claiming a second "Nailed it".
+ */
 export function stampFor(attempts: Attempt[]): string {
-  return attempts.length <= 1 ? 'Nailed it on the first try' : 'Nailed it on the second try';
+  return attempts.length <= 1 ? 'Nailed it on the first try' : 'Second try, with your tip';
 }
 
 export function canSpendTrial(trialUsed: number): boolean {

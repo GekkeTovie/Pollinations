@@ -12,15 +12,18 @@
  *     the four stages work (whole lock → cutaway → one pin stack → turn the key); the right key opens the lock
  *     (shackle lifts, cam turns, bolts retract) and the wrong key blocks on stack 4; all 12 parts can be met;
  *     zero console errors.
- *  2. Ask Nell (trial, stubbed chat endpoint): a picking question is refused locally; two free trial questions
- *     work without a key; the third opens the sign-in gate; the OAuth URL uses code + PKCE S256, scope
+ *  2. Ask Nell (trial, stubbed chat endpoint): a picking question is refused locally; an honest question about
+ *     working without a key is not; two free trial questions work without a key; the third opens the sign-in
+ *     gate (focus moves in, Escape closes it and returns focus); the OAuth URL uses code + PKCE S256, scope
  *     profile usage, models=text, budget 3, expiry 7; zero console errors.
- *  3. Honest 401: when the free trial line answers 401, the gate opens with the "session/trial" copy.
- *  4. Signed-in (stubbed chat endpoint): the request carries the tab token as Bearer, the free text model and
+ *  3. Trial survives a reload: after two trial questions the counter is kept in sessionStorage, a reload still
+ *     shows 0 left and the gate opens on the next question with no extra call.
+ *  4. Honest 401: when the free trial line answers 401, the gate opens with the "session/trial" copy.
+ *  5. Signed-in (stubbed chat endpoint): the request carries the tab token as Bearer, the free text model and
  *     only the selected part's fact card; the answer shows in the thread; zero console errors.
- *  5. Mobile 390×844: tapping parts, walking the stages, opening the lock, no overflow, buttons ≥32px,
+ *  6. Mobile 390×844: tapping parts, walking the stages, opening the lock, no overflow, buttons ≥32px,
  *     zero console errors.
- *  6. Anonymous probe: a fresh keyless chat call from Node today is recorded (expected 401).
+ *  7. Anonymous probe: a fresh keyless chat call from Node today is recorded (expected 401).
  */
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
@@ -239,11 +242,13 @@ async function main() {
     }));
     check(storageGuest.session === null && storageGuest.local === null, 'trial mode stores no token anywhere');
 
-    // trial question 2
-    await guest.fill('[data-testid="ask-input"]', 'Why must every gap sit on that line?');
+    // trial question 2 — an honest question that mentions "without the key" must not be refused
+    await guest.fill('[data-testid="ask-input"]', 'Why won’t the plug turn without the key?');
     await guest.click('[data-testid="ask-button"]');
     await guest.waitForFunction(() => document.querySelectorAll('[data-testid="ask-turn"]').length === 2, null, { timeout: 5000 });
+    check((await guest.locator('[data-testid="ask-refusal"]').count()) === 0, 'an honest "without the key" question is not refused by the picking guard');
     check(guestCalls.length === 2, 'second trial question makes one more call');
+    check((await guest.locator('[data-testid="ask-answer"]').nth(1).innerText()).includes(STUB_ANSWER), 'Nell answers the "without the key" question');
     check(guestCalls[1].messages.length === 2 + 2 + 1 - 1 || guestCalls[1].messages.length >= 3, 'second trial call carries the earlier turn as history');
     const trialEnd = await text(guest, 'ask-mode');
     check(/Trial used up: sign in to keep asking/.test(trialEnd), `trial mode says it is used up (${trialEnd})`);
@@ -259,6 +264,14 @@ async function main() {
     check(/two free questions are used up/.test(gateText), 'gate explains the trial is used up');
     check(/Pollinations Pay/.test(gateText) && /own Pollen balance/.test(gateText), 'gate explains Pollinations Pay and the player’s own balance');
     check(/Scope: your profile and usage, text models only/.test(gateText) && /\$3 for 7 days/.test(gateText), 'gate states scope, budget and expiry');
+    check(await guest.evaluate(() => document.activeElement?.classList.contains('gate-close') ?? false), 'opening the gate moves focus to its close button');
+    await guest.keyboard.press('Escape');
+    await guest.waitForSelector('[data-testid="signin-gate"]', { state: 'detached' });
+    const focusBack = await guest.evaluate(() => document.activeElement?.getAttribute('data-testid') ?? '');
+    check(focusBack === 'ask-button', `Escape closes the gate and returns focus to Ask Nell (${focusBack})`);
+    await guest.click('[data-testid="ask-button"]');
+    await guest.waitForSelector('[data-testid="signin-gate"]');
+    check(guestCalls.length === 2, 'reopening the gate still makes no request');
     await guest.click('[data-testid="gate-sign-in"]');
     await guest.waitForURL(/enter\.pollinations\.ai\/authorize/, { timeout: 10000 });
     const authUrl = new URL(guest.url());
@@ -354,8 +367,49 @@ async function main() {
     await playContext.close();
     check(playErrors.length === 0, `desktop play console errors: ${playErrors.length}${playErrors.length ? ` (${playErrors.join(' | ')})` : ''}`);
 
-    // ---------------------------------------------------------------- 3. honest 401
-    console.log('\n3. Trial line answers 401 — the gate opens with the honest message');
+    // ---------------------------------------------------------------- 3. trial survives a reload
+    console.log('\n3. Signed-out desktop — the trial counter survives a reload');
+    const reloadContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const reloadCalls = [];
+    await reloadContext.route('**/gen.pollinations.ai/**', async (route) => {
+      const request = route.request();
+      if (!request.url().includes('/v1/chat/completions')) {
+        await route.abort();
+        return;
+      }
+      reloadCalls.push(request.headers().authorization ?? null);
+      await new Promise((r) => setTimeout(r, 60));
+      await route.fulfill(chatEnvelope(STUB_ANSWER));
+    });
+    const reload = await reloadContext.newPage();
+    const reloadErrors = attachErrors(reload, 'desktop reload');
+    await reload.goto(BASE, { waitUntil: 'domcontentloaded' });
+    await reload.waitForSelector('[data-testid="ask-input"]');
+    await reload.fill('[data-testid="ask-input"]', 'What does the shear line do?');
+    await reload.click('[data-testid="ask-button"]');
+    await reload.waitForSelector('[data-testid="ask-answer"]');
+    await reload.fill('[data-testid="ask-input"]', 'Why must every gap sit on that line?');
+    await reload.click('[data-testid="ask-button"]');
+    await reload.waitForFunction(() => document.querySelectorAll('[data-testid="ask-turn"]').length === 2, null, { timeout: 5000 });
+    check(reloadCalls.length === 2 && /Trial used up/.test(await text(reload, 'ask-mode')), 'two trial questions are used up before the reload');
+    await reload.reload({ waitUntil: 'domcontentloaded' });
+    await reload.waitForSelector('[data-testid="ask-input"]');
+    check(/Trial used up: sign in to keep asking/.test(await text(reload, 'ask-mode')), 'after a reload the trial counter still shows 0 of 2 left');
+    const storedTrial = await reload.evaluate(() => ({
+      session: sessionStorage.getItem('app_trial_v1'),
+      local: localStorage.getItem('app_trial_v1'),
+    }));
+    check(storedTrial.session === '2' && storedTrial.local === null, 'trial count lives in sessionStorage only');
+    await reload.fill('[data-testid="ask-input"]', 'And what turns the plug?');
+    await reload.click('[data-testid="ask-button"]');
+    await reload.waitForSelector('[data-testid="signin-gate"]');
+    check((await reload.locator('[data-testid="signin-gate"]').getAttribute('data-reason')) === 'trial', 'a third question after the reload opens the trial gate');
+    check(reloadCalls.length === 2, 'no extra keyless request slips through after the reload');
+    await reloadContext.close();
+    check(reloadErrors.length === 0, `reload trial context console errors: ${reloadErrors.length}${reloadErrors.length ? ` (${reloadErrors.join(' | ')})` : ''}`);
+
+    // ---------------------------------------------------------------- 4. honest 401
+    console.log('\n4. Trial line answers 401 — the gate opens with the honest message');
     const deniedContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     let deniedCalls = 0;
     await deniedContext.route('**/gen.pollinations.ai/**', async (route) => {
@@ -387,8 +441,8 @@ async function main() {
     check(unexpectedDeniedConsole.length === 0, `401 path logs only the browser's own network line (${unexpectedDeniedConsole.join(' | ')})`);
     await deniedContext.close();
 
-    // ---------------------------------------------------------------- 4. signed-in (stubbed)
-    console.log('\n4. Signed-in with a stubbed chat endpoint (desktop)');
+    // ---------------------------------------------------------------- 5. signed-in (stubbed)
+    console.log('\n5. Signed-in with a stubbed chat endpoint (desktop)');
     const liveContext = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     await liveContext.addInitScript((token) => {
       try {

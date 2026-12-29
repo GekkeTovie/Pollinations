@@ -29,7 +29,9 @@ each one, ask Nell about it, and finally line up the pins and turn the key yours
   still crosses the shear line, and the plug will not budge.
 - **Ask Nell.** Nell Tumbler answers questions about the selected part from that part's card only. Questions
   about picking, bypassing or breaking a lock are refused locally, in character, without spending a model call.
-  Two trial questions are free; after that you sign in with Pollinations Pay and pay from your own Pollen balance.
+  Honest questions about how the parts work (including why the lock stays shut without a key) go through.
+  Two trial questions are free in this tab and the count survives a reload; after that you sign in with
+  Pollinations Pay and pay from your own Pollen balance.
 - **See where the facts come from.** The bench notes list the four written lock references and a short true
   history of the pin-tumbler lock. No AI-generated pictures are used for the teaching: the drawings are
   hand-coded schematic SVGs, labelled as schematics.
@@ -64,7 +66,9 @@ experience runs on Quest credit; there are no paid-only features.
   cannot answer a question. See [`community/nell-guide.md`](community/nell-guide.md).
 - The drawing is deterministic, hand-coded SVG with geometry driven by `src/engine/lock.ts`. No image model ever
   draws a lock part, so the app cannot show an invented component.
-- A local picking guard (`isPickingQuestion`) refuses how-to-pick questions before any network call.
+- A local picking guard (`isPickingQuestion`) refuses how-to-get-in questions before any network call (picking,
+  raking, shimming, bumping, drilling, breaking in, forcing, or opening/unlocking/getting past a lock without a
+  key). It only matches how-to phrasing, so honest mechanism questions pass straight through to Nell.
 
 ### Sign-in and payment
 
@@ -77,9 +81,11 @@ experience runs on Quest credit; there are no paid-only features.
 - The callback `?code=…&state=…` is handled once in `src/main.tsx` before React mounts, so StrictMode cannot
   exchange the code twice. The access token lives only in `sessionStorage` for the tab, is sent only to
   Pollinations, and ends with the session. No token reaches our hosting, logs, URLs or `localStorage`.
-- **Trial mode:** two questions to Nell work without signing in. After that (or when the free trial line answers
+- **Trial mode:** two questions to Nell per tab work without signing in; the count is kept in `sessionStorage`
+  (`app_trial_v1`), so a reload does not hand out a fresh pair. After that (or when the free trial line answers
   HTTP 401), the sign-in gate opens and explains Pollinations Pay.
-- The question draft (and selected part) survive the OAuth redirect in `sessionStorage`; nothing else is stored.
+- The question draft, the selected part and the trial count survive a reload and the OAuth redirect in
+  `sessionStorage`; nothing else is stored.
 
 ## Open for the community
 
@@ -129,38 +135,46 @@ node e2e/smoke.mjs
 
 ## Tests
 
-`npm test` runs 40 unit tests in three files:
+`npm test` runs 44 unit tests in four files:
 
 - `src/engine/lock.test.ts` — pin-stack geometry: five stacks, the right key splits every stack at the shear line
   and leaves the plug free; the wrong key blocks on stack 4 only because its fourth cut is too deep; spring spans;
   the key cut profile; the turn state machine and its status copy.
 - `src/engine/nell.test.ts` — bench card, Nell's rules, message history cap, local picking guard (refusals and
-  honest questions), answer cleaning and word cap, the request shape (free model, token optional, `max_tokens`,
-  `temperature`, `reasoning_effort`, no JSON mode), error copy, trial label.
+  honest questions, including "without the key" questions that must pass), answer cleaning and word cap, the
+  request shape (free model, token optional, `max_tokens`, `temperature`, `reasoning_effort`, no JSON mode), error
+  copy, trial label.
+- `src/engine/trial.test.ts` — the tab-only trial counter: round trip through `sessionStorage`, clamping, corrupt
+  values, and blocked or missing storage.
 - `src/data/lockParts.test.ts` — twelve numbered parts with unique ids, full cards, real https sources, stage
   coverage, four parts on the whole lock and eleven in the cutaway, focus parts, history note.
 
-The browser smoke test (`e2e/smoke.mjs`, 89 checks) covers:
+The browser smoke test (`e2e/smoke.mjs`, 100 checks) covers:
 
 1. **Signed-out desktop:** the whole lock opens on the shackle card; tapping the key on the drawing opens its fact
    card; the cutaway step lists eleven parts; selecting the shear line shows its card and source; a picking
-   question is refused without a model call; two trial questions succeed against a stubbed chat endpoint (model
-   `openai/gpt-5.4-nano`, no Authorization header, part card in the system prompt, no JSON mode, token usage shown);
-   the third opens the gate; the OAuth URL carries code + PKCE S256, `scope=profile usage`, `models=text`,
-   `budget=3`, `expiry=7`, state, the right `redirect_uri`, and no secret; zero console errors.
+   question is refused without a model call; an honest question about working without a key is not refused; two
+   trial questions succeed against a stubbed chat endpoint (model `openai/gpt-5.4-nano`, no Authorization header,
+   part card in the system prompt, no JSON mode, token usage shown); the third opens the gate (focus moves to its
+   close button; Escape closes it and returns focus to Ask Nell); the OAuth URL carries code + PKCE S256,
+   `scope=profile usage`, `models=text`, `budget=3`, `expiry=7`, state, the right `redirect_uri`, and no secret;
+   zero console errors.
 2. **Cutaway, pin stack and turning:** tapping the driver pin on the magnified drawing opens its card; the right
    key opens the lock with visible transforms on shackle, bolts and cam; the wrong key draws stack 4 blocked
    (`BLOCKED`) with the "fourth cut is too deep" explanation; turning it anyway reports "It will not budge"; all
    twelve parts can be met; the footer credit links to `https://tovie.it.com`; zero console errors.
-3. **Honest 401:** when the keyless endpoint answers 401, the gate opens with "the free trial line is closed right
+3. **Trial survives a reload:** after two trial questions the counter is kept in `sessionStorage` (never
+   `localStorage`); a reload still shows "Trial used up" and a third question opens the trial gate with no extra
+   keyless request; zero console errors.
+4. **Honest 401:** when the keyless endpoint answers 401, the gate opens with "the free trial line is closed right
    now", exactly one call is made, no page errors.
-4. **Signed-in (stubbed endpoint):** the chip shows the session user; the token lives in `sessionStorage` only; one
+5. **Signed-in (stubbed endpoint):** the chip shows the session user; the token lives in `sessionStorage` only; one
    call carries the Bearer token and only the selected key card; the answer appears in the thread; zero console
    errors.
-5. **Mobile 390×844:** tapping the brass shoulder of the body opens its card; walking to the turn step and turning
+6. **Mobile 390×844:** tapping the brass shoulder of the body opens its card; walking to the turn step and turning
    the key opens the lock; no horizontal overflow; every visible button is at least 32 px high; zero console
    errors.
-6. **Anonymous probe:** a fresh keyless chat call from Node records HTTP 401 today.
+7. **Anonymous probe:** a fresh keyless chat call from Node records HTTP 401 today.
 
 Screenshots in `docs/screenshots/`: `desktop.jpg`, `desktop-cutaway.jpg`, `desktop-turn.jpg`, `desktop-ask.jpg`,
 `mobile.jpg`, `mobile-workbench.jpg`, `mobile-turn.jpg`.
@@ -169,9 +183,10 @@ Screenshots in `docs/screenshots/`: `desktop.jpg`, `desktop-cutaway.jpg`, `deskt
 
 Checked in this workspace on 2026-12-28:
 
-- `npm run typecheck`, `npm test` (40/40), `npm run build` and the browser smoke test (89/89) pass.
-- The cutaway, pin-stack drawing, turn animation, parts list, fact cards and trial/sign-in gate were exercised in
-  real Chromium on desktop and a 390×844 mobile viewport with zero console errors.
+- `npm run typecheck`, `npm test` (44/44), `npm run build` and the browser smoke test (100/100) pass.
+- The cutaway, pin-stack drawing, turn animation, parts list, fact cards, the reload-proof trial counter and the
+  trial/sign-in gate were exercised in real Chromium on desktop and a 390×844 mobile viewport with zero console
+  errors.
 - **Anonymous live model calls do not work from this workspace.** A fresh keyless request to
   `gen.pollinations.ai/v1/chat/completions` returns HTTP 401 (`A valid API key is required`); the probe in
   `e2e/report.json` records this. That is why the trial path is labelled and why the 401 path opens the sign-in gate.
@@ -192,6 +207,7 @@ src/
   engine/oauth.ts             Pollinations Pay OAuth code + PKCE, draft storage
   engine/lock.ts              pin-stack geometry, spring paths, key cut profile, turn states
   engine/nell.ts              Nell's rules, bench card, picking guard, answer cleaning, request
+  engine/trial.ts             tab-only trial counter (sessionStorage)
   data/lockParts.ts           twelve parts, four stages, four sources, history note
 community/                    open fact pack and Nell guide
 e2e/smoke.mjs                 Playwright browser smoke test (+ report.json)

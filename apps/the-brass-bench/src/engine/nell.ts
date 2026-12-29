@@ -26,7 +26,7 @@ export interface QaTurn {
 const LOCK_OWNER = '(?:(?:this|that|my|a|the|our|his|her|their)\\s+)?';
 const LOCK_NOUN = '(?:pad)?locks?';
 const PICKING_PATTERN = new RegExp(
-  `\\b(pick(?:ing|ed|s)?\\s+${LOCK_OWNER}${LOCK_NOUN}|lock\\s*pick\\w*|bypass\\w*|rake|raking|shim\\w*|bump(?:ing)?\\s+${LOCK_OWNER}${LOCK_NOUN}|lock\\s*bump\\w*|drill(?:ing)?\\s+${LOCK_OWNER}${LOCK_NOUN}|break\\s+into|breaking\\s+into|breaking\\s+in|break\\s+in|steal|hotwire|without\\s+(?:a\\s+|the\\s+|my\\s+)?key|force\\s+(?:it|the\\s+lock|this\\s+lock)\\s+open)\\b`,
+  `\\b(pick(?:ing|ed|s)?\\s+${LOCK_OWNER}${LOCK_NOUN}|lock\\s*pick\\w*|bypass\\w*|rake|raking|shim\\w*|bump(?:ing)?\\s+${LOCK_OWNER}${LOCK_NOUN}|lock\\s*bump\\w*|drill(?:ing)?\\s+${LOCK_OWNER}${LOCK_NOUN}|break\\s+into|breaking\\s+into|breaking\\s+in|break\\s+in|steal|hotwire|(?:open(?:ing|ed|s)?|unlock(?:ing|ed|s)?|get\\s+(?:in|into|past)|get\\s+(?:it|the\\s+lock|this\\s+lock)\\s+open|break\\s+into)\\b[^.?!]{0,40}\\bwithout\\s+(?:a\\s+|the\\s+|my\\s+)?key|force\\s+(?:it|the\\s+lock|this\\s+lock)\\s+open)\\b`,
   'i',
 );
 

@@ -11,8 +11,8 @@ touched.** Merlijn wants the proof first.
 
 | Quest | App folder | What it does | Evidence in the workspace | Gaps before submission |
 | --- | --- | --- | --- | --- |
-| #24040 Take it apart | `apps/the-brass-bench` | "The Brass Bench": take a five-pin brass padlock apart in 4 bench steps, meet 12 parts with checked fact cards (4 written sources), turn the right key (opens) or a wrong key (blocked on stack 4), ask locksmith Nell Tumbler (local picking guard, 2 free trial questions, then Pollinations Pay). Hand-coded SVG, no AI images. | typecheck clean; vitest 40/40; build ok; Playwright smoke 89/89, 0 console errors, 7 screenshots, 401 probe; `apps/the-brass-bench/e2e/report.json`. | Live keyless model calls return 401 from this VM, so the model answers and the signed-in Bearer call were tested against a stubbed endpoint only; no real OAuth/payment run; no live deployment (see below). |
-| #24039 Teach the AI | `apps/teach-zib` | "Teach Zib": teach a visitor from Fennel-9 a skill, word, game or idea; Zib asks at most 2 curious questions (a personal-detail guard replaces any name/age/... question), tries using only the learner's words, the learner marks it and gives one tip, Zib tries once more, then a lesson card. Max 4 short replies per lesson on `openai/gpt-5.4-nano`; trial 2 replies then Pollinations Pay; lesson draft in `sessionStorage` only, no recordings. Sample lesson and 6 starter ideas. | typecheck clean; vitest 47/47; build ok; Playwright smoke 143/143, 0 console errors, 9 screenshots, 401 probe; `apps/teach-zib/e2e/report.json`. | Same: stubbed model replies, no real OAuth/payment run, no live deployment. |
+| #24040 Take it apart | `apps/the-brass-bench` | "The Brass Bench": take a five-pin brass padlock apart in 4 bench steps, meet 12 parts with checked fact cards (4 written sources), turn the right key (opens) or a wrong key (blocked on stack 4), ask locksmith Nell Tumbler (local picking guard, 2 free trial questions per tab kept in `sessionStorage`, then Pollinations Pay). Hand-coded SVG, no AI images. | typecheck clean; vitest 44/44; build ok; Playwright smoke 100/100, 0 console errors, 7 screenshots, 401 probe; `apps/the-brass-bench/e2e/report.json`. | Live keyless model calls return 401 from this VM, so the model answers and the signed-in Bearer call were tested against a stubbed endpoint only; no real OAuth/payment run; no live deployment (see below). |
+| #24039 Teach the AI | `apps/teach-zib` | "Teach Zib": teach a visitor from Fennel-9 a skill, word, game or idea; Zib asks at most 2 curious questions (a personal-detail guard replaces any name/age/... question), tries using only the learner's words, the learner marks it and gives one tip, Zib tries once more, then a lesson card. Max 4 short replies per lesson on `openai/gpt-5.4-nano`; trial 2 replies then Pollinations Pay; lesson draft in `sessionStorage` only, no recordings. Sample lesson and 6 starter ideas. | typecheck clean; vitest 47/47; build ok; Playwright smoke 147/147, 0 console errors, 9 screenshots, 401 probe; `apps/teach-zib/e2e/report.json`. | Same: stubbed model replies, no real OAuth/payment run, no live deployment. |
 
 - **Local URLs to test:** `npm run preview` in each app folder (ports 4194 and 4195); dev servers on 3010
   and 3011. Both previews were started for Merlijn.
@@ -27,6 +27,13 @@ touched.** Merlijn wants the proof first.
   the GekkeTovie credit link; `community/` holds the open docs (`lock-bench-fact-pack.md`, `nell-guide.md`;
   `zib-persona.md`, `lesson-starters.md`).
 - Not submitted: no `[App Submission]` issue was opened; the nine existing submissions are unchanged.
+- One audit pass on both apps found two real defects in The Brass Bench, both fixed: the trial count reset on
+  reload (now in `sessionStorage` with unit tests and a reload check in e2e) and the picking guard refused
+  honest questions such as "Why won't the plug turn without the key?" (the pattern now needs an opening verb;
+  true and false positives are unit tested and the e2e asks one). Smaller fixes: the sign-in gate and the sample
+  dialog take focus, close on Escape and return focus; Teach Zib's second-try stamp now says "Second try, with
+  your tip" because the second attempt is not marked; unused media and draft helpers were removed from Teach
+  Zib's client. Not done: splitting the large `App.tsx` files into smaller components.
 
 ## Quest status check (2026-12-28)
 

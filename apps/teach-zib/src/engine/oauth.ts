@@ -2,7 +2,6 @@ import { ENTER_BASE } from './api';
 
 const AUTH_KEY = 'app_auth_v1';
 const PENDING_KEY = 'app_oauth_pending_v1';
-const DRAFT_KEY = 'app_draft_v1';
 const EXPIRY_SKEW_MS = 30_000;
 
 export interface AuthUser {
@@ -246,30 +245,5 @@ export function clearAuth(): void {
     storage('session')?.removeItem(AUTH_KEY);
   } catch {
     // Nothing else to clear.
-  }
-}
-
-/** Keep the player's text across the OAuth redirect. The draft is not tied to money or identity. */
-export function saveDraft(text: string): void {
-  try {
-    storage('session')?.setItem(DRAFT_KEY, text);
-  } catch {
-    // A lost draft is not fatal; the player can retype.
-  }
-}
-
-export function loadDraft(): string | null {
-  try {
-    return storage('session')?.getItem(DRAFT_KEY) ?? null;
-  } catch {
-    return null;
-  }
-}
-
-export function clearDraft(): void {
-  try {
-    storage('session')?.removeItem(DRAFT_KEY);
-  } catch {
-    // Nothing to clear.
   }
 }
