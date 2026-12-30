@@ -142,3 +142,47 @@ Checked with `raw.githubusercontent.com/pollinations/pollinations/main/<path>`:
 - PR #23908 adds `ai`, `@ai-sdk/openai-compatible`, `zod` to `packages/polli-cli` and bumps it to
   `0.1.130` (on upstream numbering); if both land, the two runner implementations are alternatives,
   not stacked changes.
+
+## Update 2026-12-30 — rebased onto current upstream main, tests green
+
+Upstream `main` is `200ea64` (2026-12-30). The fork branch history has no common ancestor with
+upstream main (fork `main` is a single Freebuff commit), so the rebase was done as: upstream `main`
+tree + the 17 quest files, 3-way merged file by file against the old fork base `0cfe19b`.
+Tested tree: `/tmp/q23902/up`, commit `1eec72b` ("Rebase quest #23902 on current main: SDK agent
+types and local runner"); the 17 files are copied to `code-quests/23902/files/`.
+
+Conflicts resolved (6):
+
+- `packages/sdk/package.json`: version `5.1.0-alpha.68` (after upstream `.67`), `./agent` export
+  and devDependency `ai: 7.0.66` kept; all upstream fields kept.
+- `packages/sdk/CHANGELOG.md`: new `5.1.0-alpha.68` entry on top of the upstream entries.
+- `packages/polli-cli/package.json`: version `0.1.141` (after upstream `0.1.140`), dependencies
+  `ai: 7.0.66` and `@ai-sdk/openai-compatible: 3.0.30` added; upstream kept as is.
+- `packages/polli-cli/src/commands/agents.ts`: upstream's `--visibility unlisted` kept, `run`
+  subcommand added.
+- `BUILD_YOUR_OWN_AGENT.md`: upstream's new `pollinations()` image paragraph kept, the
+  "Types and local runner" section added below it.
+- `packages/polli-cli/package-lock.json` and root `package-lock.json`: regenerated with
+  `npm install --package-lock-only --ignore-scripts` (no npm ci in Actions needed).
+
+Checks on the rebased tree:
+
+- `packages/sdk`: `npx tsc --noEmit` clean; `npx vitest run src/agent.test.ts` 7/7 passed;
+  `npx vitest run` 16 files, 402 passed; `npm run build` OK, `dist/agent.*` present.
+- `packages/polli-cli`: `npx tsc --noEmit` clean; `npx vitest run src/lib/agent-local.test.ts`
+  13/13 passed; `npx vitest run` 57 files, 738 passed, 1 skipped; `npm run build` OK;
+  `node bin/polli.js agents run --help` prints the command, arguments and limits.
+- `npx @biomejs/biome@2.5.15 check` on the changed TS/JSON files: clean (with the repo's
+  `biome.jsonc`).
+- The first full polli-cli run showed `sites-workflow.test.ts` failing only because the sparse
+  checkout lacked `.github/workflows/deploy-pollinations-site.yml`; after adding it, that test
+  passed 7/7 and the full run was 57/57 files.
+
+Push and PR are still blocked:
+
+- Fork Actions do not run (the fork needs its workflows enabled in the GitHub web UI). A workflow
+  `.github/workflows/refresh-23902-branch.yml` on fork `main` resets
+  `quest/23902-agent-types-runner` to upstream `main` and copies the 17 files from
+  `GekkeTovie/Pollinations` `main` (`code-quests/23902/files/`). It was dispatched and stays queued.
+- GekkeTovie has 5 open PRs (#24532, #23651, #23650, #23649, #24635) = the limit, so no PR can be
+  opened until one is merged or closed by a maintainer.

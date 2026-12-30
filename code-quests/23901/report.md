@@ -135,3 +135,26 @@ Push is still blocked in the VM:
   `code-quests/23901/files/shared/registry/mcp-tool-catalog.json`.
 - A PR also waits for a free PR slot: after closing #23285 and opening the #19174 PR (#24635),
   GekkeTovie again has 5 open PRs.
+
+## Update 2026-12-30 (later) — branch refresh workflow and PR text ready
+
+The 15 tested files now in `code-quests/23901/files/` are byte-identical to the green tree in
+`/tmp/q23901/up` (upstream `4fe4f0b` + quest files; includes the refreshed 276,496-byte snapshot,
+sha256 `06b146bb…`). Four of them (`package.json`, `gen.pollinations.ai/src/docs/mcp.md`,
+`gen.pollinations.ai/src/routes/mcp.ts`, `gen.pollinations.ai/test/mcp-proxy.test.ts`) carry the
+upstream changes as well.
+
+Fork `main` workflow `refresh-23901-catalog.yml` was rewritten to reset
+`quest/23901-mcp-catalog-tools` to current upstream `main` and copy those 15 files from
+`GekkeTovie/Pollinations` `main` (`code-quests/23901/files/`), then force-push. It was dispatched
+on 2026-12-30; the run stays `queued` because fork Actions are not enabled.
+
+Ready PR (open when a slot is free and the branch is refreshed):
+
+- Title: `feat(mcp): show each MCP server's tools without a key`
+- Head: `GekkeTovie:quest/23901-mcp-catalog-tools`, base `main`, body starts `Fixes #23901`.
+- Summary: adds the MCP tool catalog snapshot generated from the live registry (155 tools across
+  15 servers), the extract/generate/recorder scripts, a Gen route that serves the catalog without a
+  key, docs, a drift test and a Composio router tools list. Tests: catalog check exit 0, shared
+  catalog test 3/3, composio 18/18, Gen typecheck clean, mcp-catalog 3/3, mcp-proxy 97/97.
+- Blocked on: fork Actions enabled (Merlijn) and a free PR slot (5 open PRs).
