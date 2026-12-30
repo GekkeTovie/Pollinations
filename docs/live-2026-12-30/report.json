@@ -1,0 +1,57 @@
+{
+  "checkedAt": "2026-12-30T08:45:00Z",
+  "browser": "fresh Chromium context via the cloud browser (no cookies, no storage)",
+  "apps": [
+    {
+      "quest": 24040,
+      "app": "The Brass Bench",
+      "url": "https://the-brass-bench.vercel.app/",
+      "repo": "https://github.com/GekkeTovie/the-brass-bench",
+      "http": 200,
+      "title": "The Brass Bench — take a padlock apart, pin by pin",
+      "h1": "Take a padlock apart, pin by pin.",
+      "fontLoaded": true,
+      "desktop": {
+        "viewport": "1280x720",
+        "consoleErrors": 0,
+        "pageErrors": 0,
+        "flow": "Opened the cutaway, picked the shackle, fact card showed part 01 / 12 with what it does, what breaks without it and a true detail",
+        "horizontalOverflow": false
+      },
+      "mobile": {
+        "viewport": "390x844",
+        "consoleErrors": 0,
+        "pageErrors": 0,
+        "scrollWidth": 390,
+        "clientWidth": 390
+      },
+      "screenshots": ["brass-desktop-flow.png", "brass-mobile.png"]
+    },
+    {
+      "quest": 24039,
+      "app": "Teach Zib",
+      "url": "https://teach-zib.vercel.app/",
+      "repo": "https://github.com/GekkeTovie/teach-zib",
+      "http": 200,
+      "title": "Teach Zib — one afternoon, one earth thing",
+      "h1": "Teach Zib one thing before the tide turns.",
+      "fontLoaded": true,
+      "desktop": {
+        "viewport": "1280x720",
+        "pageErrors": 0,
+        "consoleErrors": 1,
+        "consoleErrorNote": "one 401 network response when the signed-out free trial call to gen.pollinations.ai was refused; the app then showed the sign-in gate (expected behaviour, no JS error)",
+        "flow": "Opened the hand-written sample lesson, closed it, went to the lesson desk, typed a topic and notes, pressed start; the sign-in gate showed because no account was signed in",
+        "horizontalOverflow": false
+      },
+      "mobile": {
+        "viewport": "390x844",
+        "consoleErrors": 0,
+        "pageErrors": 0,
+        "scrollWidth": 390,
+        "clientWidth": 390
+      },
+      "screenshots": ["zib-desktop-flow.png", "zib-mobile.png"]
+    }
+  ]
+}

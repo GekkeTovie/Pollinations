@@ -139,3 +139,33 @@ Branch table (state on 2026-12-23; the 2026-12-28 update above supersedes the "O
 | #19174 | PUSHED: quest/19174-mcp-pricing (eabf4cb3); 9/13 match, 3 big files + lock not on branch | New free MCP server `pricing` (estimate_call_cost, compare_model_costs, plan_budget) on the public model catalog; nothing like it in the catalog or the 7 open PRs. | pricing 15 pass, gen proxy 95, shared 855, site 7 pass; gen tsc clean; biome clean; live catalog sanity numbers in report. | Fork base; all insertion anchors exist upstream; not deployed. |
 
 No AI attribution in commits, READMEs or UI. Commits as GekkeTovie.
+
+## 2026-12-30 — rewards prepared, two apps live, #23285 closed, #19174 PR opened
+
+- Quest status check written to `docs/quest-status-2026-12-30.md` (commit `ba70363`, pushed).
+  Six apps were approved on 12-29: #24392 Slow Brush, #24393 The Prompt Office, #24395 Between Two
+  Words, #24396 The Question Garden, #24397 Bramble's Parlour, #24400 The Rarity Room.
+- Reward claims prepared in `docs/reward-claims-2026-12-30.md`: claim at
+  https://enter.pollinations.ai/quests with Merlijn's own login; 6 quests, $15.50 in total
+  (5 x $3 + $0.50). Nothing was claimed from the VM.
+- Public repos and Vercel projects made for the two new apps:
+  - #24040 The Brass Bench: https://github.com/GekkeTovie/the-brass-bench ->
+    https://the-brass-bench.vercel.app (deployment `dpl_DRC3KFHGHiDgKDEYM2wRVy6LjGZh`, READY)
+  - #24039 Teach Zib: https://github.com/GekkeTovie/teach-zib ->
+    https://teach-zib.vercel.app (deployment `dpl_3DvKQ1P2u3CZADYeecszqUQSUSFn`, READY)
+  Both repos were filled from the work branch with a one-time Actions import workflow that was
+  removed right after; README badges and `docs/screenshots/` are in both repos. Vercel project
+  settings: framework vite, build `npm run build`, output `dist`, Git main.
+- Live check in a fresh browser (cloud browser, no cookies/storage), evidence in
+  `docs/live-2026-12-30/` (`report.json`, 4 PNG screenshots): both apps load with Fraunces,
+  desktop 1280x720 and mobile 390x844, no horizontal overflow. Brass Bench: cutaway + shackle
+  selected -> fact card for part 01 / 12, 0 console errors. Teach Zib: sample lesson opens,
+  lesson desk opens, signed-out start shows the sign-in gate; one 401 network response from the
+  refused free-trial call, no JS/page errors. Signed-in model calls were not tested (no account).
+- PRs: closed #23285 (oldest open PR) with a friendly comment. Opened #24635 for #19174
+  (`quest/19174-mcp-pricing`, head `7ed0b872`, fixes #19174). Open PRs again at the limit of 5:
+  #24532, #23651, #23650, #23649, #24635.
+- #23901: merged tree with current main (`4fe4f0b`) and regenerated snapshot tested green
+  (generator check, shared 3/3, composio 18/18, gen typecheck, gen mcp-catalog 3/3, gen mcp-proxy
+  97/97); see `code-quests/23901/report.md`. Pushing the 276 KB snapshot to the fork is blocked
+  because the fork's GitHub Actions runs stay queued; a PR also waits for a free PR slot.

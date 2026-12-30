@@ -139,6 +139,18 @@
                             "4k"
                         ]
                     },
+                    "width": {
+                        "description": "Video width in pixels. With height, Gen derives the aspect ratio when aspectRatio is omitted",
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                    },
+                    "height": {
+                        "description": "Video height in pixels. With width, Gen derives the aspect ratio when aspectRatio is omitted",
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                    },
                     "audio": {
                         "description": "Generate audio where the model supports it",
                         "type": "boolean"
@@ -177,6 +189,16 @@
                         "items": {
                             "type": "string"
                         }
+                    },
+                    "task_type": {
+                        "description": "How to use the reference media: auto (default), reference, edit or extend. Gen rejects a value the model does not accept",
+                        "type": "string",
+                        "enum": [
+                            "auto",
+                            "reference",
+                            "edit",
+                            "extend"
+                        ]
                     },
                     "seed": {
                         "description": "Random seed",
@@ -316,7 +338,7 @@
                     "max_tokens": {
                         "description": "Maximum tokens to generate",
                         "type": "integer",
-                        "minimum": 1,
+                        "minimum": 0,
                         "maximum": 9007199254740991
                     },
                     "max_completion_tokens": {
@@ -411,6 +433,13 @@
                         },
                         "required": [
                             "type"
+                        ]
+                    },
+                    "safe": {
+                        "description": "Enable safety filters: true, or a comma-separated list of features",
+                        "type": [
+                            "string",
+                            "boolean"
                         ]
                     },
                     "reasoning_effort": {
@@ -629,6 +658,40 @@
                     "user": {
                         "description": "Unique user identifier for tracking/abuse prevention",
                         "type": "string"
+                    },
+                    "system": {
+                        "description": "System prompt prepended before messages",
+                        "type": "string"
+                    },
+                    "prompt_cache_key": {
+                        "description": "Key that groups requests sharing a cached prompt prefix",
+                        "type": "string"
+                    },
+                    "prompt_cache_options": {
+                        "description": "Prompt caching mode and lifetime",
+                        "type": "object",
+                        "properties": {
+                            "mode": {
+                                "type": "string",
+                                "enum": [
+                                    "implicit",
+                                    "explicit"
+                                ]
+                            },
+                            "ttl": {
+                                "type": "string",
+                                "const": "30m"
+                            }
+                        },
+                        "additionalProperties": false
+                    },
+                    "prompt_cache_retention": {
+                        "description": "How long the provider keeps the cached prompt",
+                        "type": "string",
+                        "enum": [
+                            "in_memory",
+                            "24h"
+                        ]
                     }
                 },
                 "required": [
@@ -697,7 +760,7 @@
                         "type": "boolean"
                     },
                     "instructions": {
-                        "description": "Emotion or style instruction where supported",
+                        "description": "Emotion or style instruction where supported; the required voice description for elevenlabs/voice-design-v4",
                         "type": "string"
                     },
                     "loop": {
@@ -742,7 +805,7 @@
                     "source": {
                         "type": "string",
                         "format": "uri",
-                        "description": "Direct public HTTPS URL for an audio file, up to 25 MB"
+                        "description": "Direct public HTTPS URL for an audio file, up to 50 MB"
                     },
                     "model": {
                         "description": "Transcription model. Use listModels with type=audio for the live list",
@@ -882,13 +945,16 @@
                     "input": {
                         "anyOf": [
                             {
-                                "type": "string"
+                                "type": "string",
+                                "minLength": 1
                             },
                             {
+                                "minItems": 1,
                                 "maxItems": 32,
                                 "type": "array",
                                 "items": {
-                                    "type": "string"
+                                    "type": "string",
+                                    "minLength": 1
                                 }
                             },
                             {
@@ -901,7 +967,8 @@
                                                 "const": "text"
                                             },
                                             "text": {
-                                                "type": "string"
+                                                "type": "string",
+                                                "minLength": 1
                                             }
                                         },
                                         "required": [
@@ -991,6 +1058,7 @@
                                 ]
                             },
                             {
+                                "minItems": 1,
                                 "type": "array",
                                 "items": {
                                     "anyOf": [
@@ -1002,7 +1070,8 @@
                                                     "const": "text"
                                                 },
                                                 "text": {
-                                                    "type": "string"
+                                                    "type": "string",
+                                                    "minLength": 1
                                                 }
                                             },
                                             "required": [
@@ -1097,7 +1166,8 @@
                     },
                     "model": {
                         "description": "Embedding model. Use listModels with type=embedding",
-                        "type": "string"
+                        "type": "string",
+                        "minLength": 1
                     },
                     "dimensions": {
                         "type": "integer",
@@ -1230,7 +1300,8 @@
                             "embedding",
                             "3d",
                             "realtime",
-                            "decision"
+                            "decision",
+                            "safety"
                         ]
                     },
                     "community": {
@@ -1408,7 +1479,7 @@
                         "maximum": 9007199254740991
                     },
                     "models": {
-                        "description": "Restrict the key to these model categories (text, image, video, audio, 3d, embedding, realtime, decision) or model IDs; a model ID allows only that model",
+                        "description": "Restrict the key to these model categories (text, image, video, audio, 3d, embedding, realtime, decision, safety) or model IDs; a model ID allows only that model",
                         "type": "array",
                         "items": {
                             "type": "string"
@@ -1812,7 +1883,7 @@
     "ffmpeg": [
         {
             "name": "runFfmpeg",
-            "description": "Run native FFmpeg arguments against public HTTPS media and return an unlisted hosted resource link. Sources are available as input0, input1, and so on. Reference those exact names, include each needed -i argument, and omit ffmpeg, source URLs, and the output path. Example: [\"-i\", \"input0\", \"-vf\", \"scale=1280:-2\"]. Each input and output is limited to 100 MiB. Combined inputs must fit in 3895142400 bytes. Source downloads and processing share a deadline of 110 seconds. Billed at $0.00000778 per active second.",
+            "description": "Run native FFmpeg arguments against public HTTPS media and return an unlisted hosted resource link and its expiresAt. Sources are available as input0, input1, and so on. Reference those exact names, include each needed -i argument, and omit ffmpeg, source URLs, and the output path. Example: [\"-i\", \"input0\", \"-vf\", \"scale=1280:-2\"]. drawtext can use the DejaVu fonts (font=Sans, Serif or Mono). Each input and output is limited to 100 MiB. Combined inputs must fit in 3895142400 bytes. Source downloads and processing share a deadline of 110 seconds. Billed at $0.00000778 per active second.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -2185,7 +2256,7 @@
     "computer": [
         {
             "name": "bash",
-            "description": "Run a bash command on your private, persistent computer. Files survive between runs, except /tmp, which is emptied after every call. cwd defaults to /workspace and is created if missing; keep one folder per project.\n\nAvailable: coreutils, grep, sed, awk, jq, xan (CSV), file, html-to-markdown, tar, find, xargs, diff, curl, git. Not available: Node, Python, package managers; use the javascript tool to run JavaScript. This is an emulated bash, not Linux: run `<command> --help` to check supported flags. curl and git clone reach any public URL.\n\nWrite a file by passing its content in `stdin` and running `cat > path`; stdin is used as-is, no quoting.\n\nThe bundled jq has no --arg, --argjson or --rawfile: read shell variables with `env.NAME` instead. In jq, write a literal parenthesis in a regex as `[(]`, not `\\\\(`, and bind function arguments with `def f(a): a as $a | ...`, because `def f($a)` binds them wrongly.\n\nSend files out with `assets publish <path>`, which copies one file to media storage and prints an unlisted URL kept 30 days (tar a folder first).\n\nOutput is stdout and stderr, truncated at 64 KB; a non-zero exit is an error.",
+            "description": "Run a bash command on your private, persistent computer. Files survive between runs, except /tmp, which is emptied after every call. cwd defaults to /workspace and is created if missing; keep one folder per project.\n\nAvailable: coreutils, grep, sed, awk, jq, xan (CSV), file, html-to-markdown, tar, find, xargs, diff, curl, git. Not available: Node, Python, package managers; use the javascript tool to run JavaScript. This is an emulated bash, not Linux: run `<command> --help` to check supported flags. curl and git clone reach any public URL.\n\nWrite a file by passing its content in `stdin` and running `cat > path`; stdin is used as-is, no quoting.\n\nThe bundled jq has no --arg, --argjson or --rawfile: read shell variables with `env.NAME` instead. In jq, write a literal parenthesis in a regex as `[(]`, not `\\\\(`, and bind function arguments with `def f(a): a as $a | ...`, because `def f($a)` binds them wrongly.\n\nSend files out with `assets publish <path>`, which copies one file to media storage and prints two lines: an unlisted URL, then `expiresAt: <ISO time>` (files last 30 days; tar a folder first). To capture only the URL, pipe to `head -n 1`.\n\nOutput is stdout and stderr, truncated at 64 KB; a non-zero exit is an error.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -2244,7 +2315,7 @@
                         "description": "Seconds to keep the sandbox running (0 keeps it running until paused or killed).",
                         "type": "integer",
                         "minimum": 0,
-                        "maximum": 9007199254740991
+                        "maximum": 2147483647
                     },
                     "name": {
                         "description": "Optional sandbox name stored in metadata.name.",
@@ -2310,7 +2381,7 @@
                         "description": "Seconds from now to keep the sandbox running (0 keeps it running until paused or killed).",
                         "type": "integer",
                         "minimum": 0,
-                        "maximum": 9007199254740991
+                        "maximum": 2147483647
                     }
                 },
                 "required": [
@@ -2474,7 +2545,7 @@
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 100,
-                        "pattern": "^\\d{4}-\\d{2}-\\d{2}(?:T\\d{2}:\\d{2}(?::\\d{2}(?:\\.\\d{1,9})?)?(?:Z|[+-]\\d{2}:\\d{2})?)?$",
+                        "pattern": "^(?:\\d{4}|[+-]\\d{6})-\\d{2}-\\d{2}(?:T\\d{2}:\\d{2}(?::\\d{2}(?:\\.\\d{1,9})?)?(?:Z|[+-]\\d{2}:\\d{2})?)?$",
                         "description": "ISO date/time; include Z or an offset for an absolute instant"
                     },
                     "from_timezone": {
@@ -2512,7 +2583,7 @@
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 100,
-                        "pattern": "^\\d{4}-\\d{2}-\\d{2}(?:T\\d{2}:\\d{2}(?::\\d{2}(?:\\.\\d{1,9})?)?(?:Z|[+-]\\d{2}:\\d{2})?)?$",
+                        "pattern": "^(?:\\d{4}|[+-]\\d{6})-\\d{2}-\\d{2}(?:T\\d{2}:\\d{2}(?::\\d{2}(?:\\.\\d{1,9})?)?(?:Z|[+-]\\d{2}:\\d{2})?)?$",
                         "description": "ISO date/time; include Z or an offset for an absolute instant"
                     },
                     "changes": {
@@ -2560,7 +2631,7 @@
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 100,
-                        "pattern": "^\\d{4}-\\d{2}-\\d{2}(?:T\\d{2}:\\d{2}(?::\\d{2}(?:\\.\\d{1,9})?)?(?:Z|[+-]\\d{2}:\\d{2})?)?$",
+                        "pattern": "^(?:\\d{4}|[+-]\\d{6})-\\d{2}-\\d{2}(?:T\\d{2}:\\d{2}(?::\\d{2}(?:\\.\\d{1,9})?)?(?:Z|[+-]\\d{2}:\\d{2})?)?$",
                         "description": "ISO date/time; include Z or an offset for an absolute instant"
                     }
                 },
@@ -2679,6 +2750,32 @@
             }
         },
         {
+            "name": "unicode_normalize",
+            "description": "Normalize text to Unicode NFC, NFD, NFKC or NFKD. Reports whether the string changed and its code-point count; use NFKC for compatibility forms such as full-width characters and circled digits. It does not remove characters or change case.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "text": {
+                        "type": "string",
+                        "maxLength": 8000
+                    },
+                    "form": {
+                        "default": "NFC",
+                        "type": "string",
+                        "enum": [
+                            "NFC",
+                            "NFD",
+                            "NFKC",
+                            "NFKD"
+                        ]
+                    }
+                },
+                "required": [
+                    "text"
+                ]
+            }
+        },
+        {
             "name": "create_qr",
             "description": "Generate a scannable QR code as SVG markup, locally. Returns the SVG text to save as a .svg file; no network or model calls.",
             "inputSchema": {
@@ -2687,7 +2784,7 @@
                     "text": {
                         "type": "string",
                         "minLength": 1,
-                        "maxLength": 2953
+                        "maxLength": 7089
                     },
                     "error_correction": {
                         "default": "medium",
@@ -2922,6 +3019,34 @@
             }
         },
         {
+            "name": "allocate_units",
+            "description": "Split a whole total (e.g. cents, seats or stock) in proportion to integer weights. Returns shares in input order that add up to the total. Largest fractional remainders get the extra units, with ties going to earlier entries. Use equal weights for an even split.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "total": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                    },
+                    "weights": {
+                        "minItems": 1,
+                        "maxItems": 100,
+                        "type": "array",
+                        "items": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                        }
+                    }
+                },
+                "required": [
+                    "total",
+                    "weights"
+                ]
+            }
+        },
+        {
             "name": "loan_payment",
             "description": "Calculate the fixed payment for an amortized loan, with total paid and total interest. Local arithmetic; no network.",
             "inputSchema": {
@@ -3109,6 +3234,23 @@
             }
         },
         {
+            "name": "iso_week",
+            "description": "ISO 8601 week date for a Gregorian date. Week 1 contains the first Thursday, so weekYear can differ from the calendar year near New Year. dayOfWeek is 1=Monday..7=Sunday.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "date": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                        "description": "Gregorian date, ISO YYYY-MM-DD"
+                    }
+                },
+                "required": [
+                    "date"
+                ]
+            }
+        },
+        {
             "name": "distance_between",
             "description": "Great-circle distance and initial bearing between two coordinates, with the midpoint. Local spherical math on the mean Earth radius: no network or model calls. This is the shortest path over the globe, not a road route; use a routing service for travel distance and directions. Antipodal points have no unique great circle, so their initial bearing, compass direction and midpoint are returned as null.",
             "inputSchema": {
@@ -3149,7 +3291,7 @@
         },
         {
             "name": "convert_color",
-            "description": "Convert a CSS color between hex, RGB and HSL. Accepts #RGB, #RRGGBB, rgb(r,g,b) and hsl(h,s%,l%). Local arithmetic; no network.",
+            "description": "Convert a CSS color between hex, RGB and HSL. Accepts #RGB, #RRGGBB, rgb(r,g,b) and hsl(h,s%,l%), where the hue may carry a deg, grad, rad or turn unit. Local arithmetic; no network.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -3200,7 +3342,7 @@
         },
         {
             "name": "next_rrule_runs",
-            "description": "Evaluate an RFC 5545 RRULE recurrence schedule in an IANA time zone using local wall-clock DST rules (compatible disambiguation). Supports FREQ (DAILY, WEEKLY, MONTHLY, YEARLY), INTERVAL, COUNT, UNTIL, BYDAY (with ordinals for MONTHLY/YEARLY), BYMONTHDAY, BYMONTH, and WKST. When after is provided, returns occurrences strictly after after (exclusive); otherwise starts at dtstart (inclusive). truncated is true if the search horizon was reached before collecting count runs or exhausting COUNT/UNTIL.",
+            "description": "Evaluate an RFC 5545 RRULE recurrence schedule in an IANA time zone using local wall-clock DST rules (compatible disambiguation). Supports FREQ (DAILY, WEEKLY, MONTHLY, YEARLY), INTERVAL, COUNT, UNTIL, BYDAY (with ordinals for MONTHLY/YEARLY), BYMONTHDAY (not with WEEKLY), BYMONTH, and WKST. When after is provided, returns occurrences strictly after after (exclusive); otherwise starts at dtstart (inclusive). truncated is true if the search horizon was reached before collecting count runs or exhausting COUNT/UNTIL.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -3517,6 +3659,41 @@
                 },
                 "required": [
                     "id"
+                ]
+            }
+        },
+        {
+            "name": "jwt_inspect",
+            "description": "Inspect an already-decoded JWT locally: show the header's alg and check the claims' exp, nbf and iat against an optional instant (default now). Pass only decoded JSON objects, never the compact token, so no credential is sent or echoed. Does not verify any signature; the header and claims are unauthenticated. No network or model calls.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "header": {
+                        "type": "object",
+                        "propertyNames": {
+                            "type": "string"
+                        },
+                        "additionalProperties": {},
+                        "description": "Decoded JWT header as a JSON object, for example {\"alg\":\"HS256\",\"typ\":\"JWT\"}."
+                    },
+                    "claims": {
+                        "type": "object",
+                        "propertyNames": {
+                            "type": "string"
+                        },
+                        "additionalProperties": {},
+                        "description": "Decoded JWT claims (payload) as a JSON object, for example {\"sub\":\"123\",\"exp\":1766361600}."
+                    },
+                    "at": {
+                        "description": "ISO 8601 instant with Z or an offset for checking exp and nbf; defaults to the current clock.",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                    }
+                },
+                "required": [
+                    "header",
+                    "claims"
                 ]
             }
         },
@@ -3876,6 +4053,27 @@
                     "operation"
                 ]
             }
+        },
+        {
+            "name": "tor_relays",
+            "description": "Search the Tor relay directory through the Tor Project's public Onionoo API. Returns matching relays with nickname, fingerprint, addresses and running flag; no key needed, one fetch per call. Nicknames repeat across a relay family, so the fingerprint is the relay's identity, never the nickname alone. Without a search term it returns the most recently seen relays and total is the whole catalog size (about ten thousand).",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "search": {
+                        "description": "Nickname, fingerprint or address to match; omit to list relays",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                    },
+                    "limit": {
+                        "default": 5,
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 10
+                    }
+                }
+            }
         }
     ],
     "packages": [
@@ -3940,7 +4138,7 @@
         },
         {
             "name": "package_lookup",
-            "description": "Read live npm/PyPI/RubyGems/Packagist (PHP)/pub.dev (Dart)/Homebrew formula/Clojars (Clojure)/CRAN (R)/Hex.pm (Elixir/Erlang) metadata, Go module proxy info and go.mod, or crates.io sparse-index versions, dependencies and runtime requirements. Default: npm latest tag, PyPI latest, RubyGems current version, Go latest, Rust highest non-yanked stable version, PHP highest stable version, pub.dev latest, Homebrew current formula version (version parameter not supported for homebrew), Clojars latest release and recent versions (omit version), CRAN latest version, Hex latest stable version. Rust descriptive metadata (license/homepage) is at registryUrl. Does not install or execute packages.",
+            "description": "Read live npm/PyPI/RubyGems/Packagist (PHP)/pub.dev (Dart)/Homebrew formula/Clojars (Clojure)/CRAN (R)/Hex.pm (Elixir/Erlang) metadata, Maven Central versions for Java/Kotlin/Java artifacts, Go module proxy info and go.mod, or crates.io sparse-index versions, dependencies and runtime requirements. Default: npm latest tag, PyPI latest, RubyGems current version, Maven Central release version, Go latest, Rust highest non-yanked stable version, PHP highest stable version, pub.dev latest, Homebrew current formula version (version parameter not supported for homebrew), Clojars latest release and recent versions (omit version), CRAN latest version, Hex latest stable version. Rust descriptive metadata (license/homepage) is at registryUrl. Maven artifacts are named groupId:artifactId. Does not install or execute packages.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -3952,6 +4150,7 @@
                             "pypi",
                             "crates",
                             "rubygems",
+                            "maven",
                             "golang",
                             "packagist",
                             "pubdev",
@@ -3967,7 +4166,7 @@
                         "maxLength": 214
                     },
                     "version": {
-                        "description": "Exact version, or an npm dist-tag",
+                        "description": "Exact version, or an npm dist-tag; Maven versions are exact, for example 33.4.8-jre",
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 100,
@@ -4154,6 +4353,24 @@
                     "expression"
                 ]
             }
+        },
+        {
+            "name": "fdroid_versions",
+            "description": "List the versions of an F-Droid package by its exact Android package id, e.g. org.fdroid.fdroid. Returns the suggested (recommended) version and every published version with its version code, plus the F-Droid page. There is no search endpoint: the exact package id is required. F-Droid lists free and open-source Android apps only. No key needed.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "package": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 214,
+                        "description": "Exact Android package id, e.g. org.fdroid.fdroid"
+                    }
+                },
+                "required": [
+                    "package"
+                ]
+            }
         }
     ],
     "news": [
@@ -4316,7 +4533,7 @@
         },
         {
             "name": "earthquake_search",
-            "description": "Search USGS earthquakes, newest first by default. Defaults: magnitude 4.5 and up, the last 7 days up to today (UTC). end_date is inclusive and the range is at most 366 days. An optional near point with radius_km limits results by distance. Returns id, time (ISO UTC), magnitude, magnitude_type, place, depth_km, latitude, longitude, tsunami, felt and url. Read one event with earthquake_event.",
+            "description": "Search USGS earthquakes, newest first by default. Defaults: magnitude 4.5 and up, the last 7 days up to today (UTC). end_date is inclusive and the range is at most 366 days. Returns an empty list when USGS has no matches. An optional near point with radius_km limits results by distance. Returns id, time (ISO UTC), magnitude, magnitude_type, place, depth_km, latitude, longitude, tsunami, felt and url. Read one event with earthquake_event.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -5105,7 +5322,7 @@
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 200,
-                        "description": "Digital Object Identifier (e.g. '10.1038/s41586-020-2649-2')"
+                        "description": "Bare DOI or doi.org URL (e.g. '10.1038/s41586-020-2649-2')"
                     }
                 },
                 "required": [
@@ -5325,12 +5542,29 @@
                     "doi"
                 ]
             }
+        },
+        {
+            "name": "cve_record",
+            "description": "Look up the canonical CVE record for one CVE ID from the CVE Program (CVE.org): title, description, affected vendor/product/package and version ranges, CWE types, references and publication dates, plus the CNA's CVSS score when the CNA published one. affectedByOthers lists products added by other publishers such as CISA or Siemens; CWE types, references and CVSS come from the CNA only. No key needed.",
+            "inputSchema": {
+                "type": "object",
+                "properties": {
+                    "cve": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 30
+                    }
+                },
+                "required": [
+                    "cve"
+                ]
+            }
         }
     ],
     "pollinations-code": [
         {
             "name": "code",
-            "description": "Run a JavaScript async function, e.g. async () => (await pollinations.listModels({type: \"image\", limit: 3})).map(m => m.name). Return a JSON value and await all calls. pollinations.listModels(listModelsInput) returns the live model array with names and pricing. pollinations.generateImage(generateImageInput) bills your key and returns the image API JSON with data[0].url. Up to 4 calls per execution, including failures. Rejoin a generation by sending identical image parameters.",
+            "description": "Run a JavaScript async function that calls Pollinations' hosted MCP servers. Each server below is a global whose methods are its MCP tools, called through gen.pollinations.ai/mcp/<id> with your key, so each call is billed and limited as a direct MCP call. List a server's tools with `async () => codemode.describe(\"exa\")` and get one tool's TypeScript types with `codemode.describe(\"exa.web_search_exa\")` before calling it, e.g. async () => (await pollinations.listModels({type: \"image\", limit: 3})).map(m => m.name). Return a JSON value and await all calls. Up to 20 calls per execution, describe calls and failures included.\n\nServers:\n- : Access Pollinations models and API capabilities through agent tools.\n- : Evaluate state with typed choice, score, and probability questions.\n- : Trim, convert, resize, compress, and remix audio and video.\n- : Search the live web and fetch clean content from source pages.\n- : Read Gmail, read and commit to GitHub, update Sheets, and post to Slack through Composio. Each user connects their own accounts when needed.\n- : A private persistent computer: files that survive between runs, a bash shell and JavaScript.\n- : Start, pause, resume, and run commands and file operations in Linux sandboxes.\n- : Time, cron schedules, Unicode, color contrast, QR codes, hashes, version ordering, and ECB rates.\n- : Public DNS records, HTTP diagnostics, IPv4/IPv6 subnets and RDAP registration data.\n- : Package versions, known vulnerabilities and public Hugging Face models and Spaces.\n- : Hacker News, RSS/Atom feeds, archived snapshots and USGS earthquakes.\n- : Wikipedia, Wiktionary, Wikidata, RFCs, biomedical literature, arXiv, Crossref and World Bank data.\n- : Keyword and semantic search plus file reading over the pollinations/pollinations repository on main.\n- : Render charts, Mermaid diagrams and tables as hosted PNG images.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -5349,7 +5583,7 @@
     "repo": [
         {
             "name": "search_code",
-            "description": "Search the pollinations/pollinations repository on main: code, docs, configs and agent guidance. Matches plain-language questions as well as exact function, file and config names. Set path to search one folder when you know the area; it keeps tests and other services out of the results. Returns up to `limit` matching passages with their file path and a GitHub link. Use read_file to see more of a file.",
+            "description": "Search the pollinations/pollinations repository on main: code, docs, configs and agent guidance. Matches plain-language questions as well as exact function, file and config names. Set path to search one folder when you know the area; it keeps tests and other services out of the results. Returns up to `limit` matching passages with their file path, line range (startLine, endLine) when found, and a permalink to the indexed revision. Use read_file to see more of a file. Set kind to issue to search GitHub issues (open and closed), or to pr to search pull requests (open, or merged in the last 90 days); path is ignored then. Issue and PR hits have kind, number, title, state (open, closed or merged), closedAt or mergedAt, url and a snippet. Their state comes from an index updated about every 6 hours: check the issue or PR on GitHub before saying it is open, fixed or merged right now.",
             "inputSchema": {
                 "type": "object",
                 "properties": {
@@ -5357,6 +5591,15 @@
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 2000
+                    },
+                    "kind": {
+                        "default": "code",
+                        "type": "string",
+                        "enum": [
+                            "code",
+                            "issue",
+                            "pr"
+                        ]
                     },
                     "limit": {
                         "default": 5,
@@ -5415,11 +5658,7 @@
                         "properties": {
                             "data": {
                                 "type": "object",
-                                "properties": {
-                                    "url": {
-                                        "not": {}
-                                    }
-                                },
+                                "properties": {},
                                 "additionalProperties": {}
                             }
                         },

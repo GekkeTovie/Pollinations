@@ -103,3 +103,35 @@ Added:
 - `apps/mcp/composio/router-tools.js` mirrors Composio's published meta-tools; if Composio changes those
   upstream schemas, the weekly/regeneration update is manual for those four tools.
 - Nothing was pushed, committed remotely, opened as a PR, or commented on GitHub.
+
+## Update 2026-12-30 — merged with current main, snapshot refreshed, push still blocked
+
+Upstream `main` moved 41 commits to `4fe4f0b` (2026-12-30) after the 12-28 merge (`a9e4a9d`).
+`apps/mcp/calculators/tools/integer.js` gained a new `allocate_units` tool, so the 12-28 snapshot
+would drift again on a merge. None of the 15 quest files overlap with upstream changes since `a9e4a9d`.
+
+Tested tree: current `main` (`4fe4f0b`) plus the 15 files from branch `quest/23901-mcp-catalog-tools`
+(commit `35b1156e`), in `/tmp/q23901/up`.
+
+- `node scripts/mcp-tools/generate.mjs` -> "Wrote shared/registry/mcp-tool-catalog.json: 155 tools
+  across 15 servers." New snapshot: 276,496 bytes (was 263,021), sha256
+  `06b146bbe9b7797df45edc09c3fc4337af9bd5a53d8683bdeb3e62512f615ac8`.
+  Counts: pollinations 26, ask-jev 1, ffmpeg 2, exa 2, composio 4, computer 2, machines 8,
+  calculators 42, network 11, packages 12, news 14, research 25, pollinations-code 1, repo 2, visuals 3.
+- `node scripts/mcp-tools/generate.mjs --check` -> exit 0, catalog up to date.
+- `npx vitest run --config shared/vitest.config.ts shared/registry/mcp-tool-catalog.test.ts` -> 3/3 passed.
+- `node --test apps/mcp/composio/worker.test.js` -> 18/18 passed, 0 failed.
+- `gen.pollinations.ai`: `npx tsc --noEmit` -> exit 0, 0 errors; `npx vitest run test/mcp-catalog.test.ts`
+  -> 3/3 passed; `npx vitest run test/mcp-proxy.test.ts` -> 97/97 passed.
+- Diff against `4fe4f0b`: the same 15 files as before, snapshot regenerated.
+
+Push is still blocked in the VM:
+
+- A temporary workflow was added to the branch (`7f07216b`) and removed (`f6818c6b`); a refresh
+  workflow is on fork `main` (`41521893`) and was dispatched (`GITHUB_CREATE_A_WORKFLOW_DISPATCH_EVENT`),
+  but run `52715497707` stays `queued` (the fork's Actions page returns 404 and old `workflow_dispatch`
+  runs from 12-23 also stay queued). No temporary workflow is on the branch.
+- The refreshed snapshot is saved in this workspace at
+  `code-quests/23901/files/shared/registry/mcp-tool-catalog.json`.
+- A PR also waits for a free PR slot: after closing #23285 and opening the #19174 PR (#24635),
+  GekkeTovie again has 5 open PRs.
