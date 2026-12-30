@@ -169,3 +169,19 @@ No AI attribution in commits, READMEs or UI. Commits as GekkeTovie.
   (generator check, shared 3/3, composio 18/18, gen typecheck, gen mcp-catalog 3/3, gen mcp-proxy
   97/97); see `code-quests/23901/report.md`. Pushing the 276 KB snapshot to the fork is blocked
   because the fork's GitHub Actions runs stay queued; a PR also waits for a free PR slot.
+
+## 2026-12-30, later — Merlijn's go: submissions, Sikkel fix, Button Up re-review, #23901/#23902
+
+- **#24040 The Brass Bench and #24039 Teach Zib submitted** with Merlijn's go.
+  - Brass Bench: https://github.com/pollinations/pollinations/issues/24657 (pre-review: ready for human review; README badge ok; default model exists).
+  - Teach Zib: https://github.com/pollinations/pollinations/issues/24656 (pre-review: ready for human review; README badge ok; default model ok).
+  - Both live URLs and screenshot raw URLs returned HTTP 200 before posting. Both live apps were tested in a clean browser on 2026-12-30 (`docs/live-2026-12-30/`).
+- **#24048 Sikkel aan de Vaart friend-link fix** (repo https://github.com/GekkeTovie/sikkel-aan-de-vaart, commit `341bb81` on `main`, one-time workflow removed again):
+  - `loadInitialTown` no longer saves a shared link; it returns `pendingShare` plus the saved town. The app shows a choice card ("Open the shared town" / "Keep my saved town" or "Start a fresh town of my own") and the autosave effect does nothing while a shared town is pending.
+  - Checks: typecheck clean, vitest 28/28, build green. Live on https://sikkel-aan-de-vaart.vercel.app in a clean Chromium context: three scenarios passed (nothing saved before choosing; keeping the saved day 5 town leaves it unchanged; opening the shared day 4 town saves it), phone 390 no overflow, zero console/page errors. Screenshots: `docs/live-2026-12-30/sikkel-desktop.png`, `sikkel-mobile.png`.
+  - Reply posted on #24048: comment 8225223132.
+- **#24394 Button Up re-review**: issue body edited (same form fields + an update listing the live fixes, commit 6172ab2); the pre-review bot ran again and posted "ready for human review" (14:53 UTC). `APP-NEEDS-INFO` label still present (no label rights upstream).
+- **#23901 MCP catalog tools**: 15 tested files now in `code-quests/23901/files/` (byte-identical to the green `/tmp/q23901/up` tree, snapshot 276,496 bytes sha256 `06b146bb…`). Fork `main` workflow `refresh-23901-catalog.yml` rewritten to reset the branch to upstream `main` and copy the 15 files; dispatched, run 52778221270 stays `queued` (fork Actions are not enabled; cannot be enabled through the API connector).
+- **#23902 Types + local runner**: rebased onto upstream `main` `200ea64` (6 conflicts resolved: sdk package.json/CHANGELOG, cli package.json, agents.ts `--visibility unlisted`, BUILD_YOUR_OWN_AGENT.md, both lockfiles regenerated). Green: sdk typecheck clean, 7/7 agent tests, 402/402 tests, build ok; cli typecheck clean, 13/13, 738 passed / 1 skipped, build ok, `polli agents run --help` ok; biome clean. 17 files in `code-quests/23902/files/`. Fork `main` workflow `refresh-23902-branch.yml` dispatched, run 52778221493 stays `queued`.
+- **Open PRs: still 5** (#24532, #23651, #23650, #23649, #24635); no maintainer comments on #24532/#24635, no new comments on #23649-#23651, #24399, #24398. So no PR can be opened for #23901 or #23902 yet — both wait for a free slot and for fork Actions to be enabled.
+- **Rewards $15.50**: still to claim by Merlijn at https://enter.pollinations.ai/quests.
