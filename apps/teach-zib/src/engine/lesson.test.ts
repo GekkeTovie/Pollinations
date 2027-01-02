@@ -6,7 +6,6 @@ import {
   buildTeachMessages,
   buildTranscript,
   buildTryMessages,
-  canSpendTrial,
   canTry,
   capWords,
   cleanLine,
@@ -31,8 +30,6 @@ import {
   STEP_LABELS,
   stepStates,
   TEACH_FORMAT,
-  TRIAL_LIMIT,
-  trialLabel,
   tryZib,
   TRY_FORMAT,
   validateSetup,
@@ -340,7 +337,7 @@ describe('askZib', () => {
     expect(body.messages[1].content).toContain('Ask another player for a rank');
   });
 
-  it('sends no Authorization header in trial mode', async () => {
+  it('sends no Authorization header when no token is passed', async () => {
     const fetchImpl = vi.fn(async () => chatReply(JSON.stringify({ reaction: 'Ooh!', question: null })));
     const result = await askZib({ token: null, ...base, fetchImpl: fetchImpl as unknown as typeof fetch });
     expect(result.question).toBeNull();
@@ -400,7 +397,7 @@ describe('tryZib', () => {
     expect(body.messages[1].content).toContain("The learner's tip: Only ask for a rank you already hold.");
   });
 
-  it('accepts a successful reply without a token in trial mode', async () => {
+  it('accepts a successful reply when no token is passed', async () => {
     const fetchImpl = vi.fn(async () => chatReply(JSON.stringify({ attempt: 'I make a small loop and thread the tail up through it.', remember: 'Small loop first.' })));
     const result = await tryZib({ token: null, ...base, attemptNumber: 1, previous: undefined, fetchImpl: fetchImpl as unknown as typeof fetch });
     expect(result.remember).toBe('Small loop first.');
@@ -445,7 +442,7 @@ describe('flow helpers', () => {
     expect(repliesUsed('card', EXCHANGES, [1, 2].map((n) => ({ text: `attempt ${n}`, remember: 'rule', correction: null, verdict: null })) as Attempt[])).toBe(4);
   });
 
-  it('labels verdicts, stamps, trials and attempt numbers', () => {
+  it('labels verdicts, stamps and attempt numbers', () => {
     expect(verdictLabel('nailed')).toBe('Nailed it');
     expect(verdictLabel('close')).toBe('Nearly');
     expect(verdictLabel('nope')).toBe('Not yet');
@@ -453,15 +450,7 @@ describe('flow helpers', () => {
     const second: Attempt = { text: 't2', remember: 'r2', correction: null, verdict: null };
     expect(stampFor([first])).toBe('Nailed it on the first try');
     expect(stampFor([first, second])).toBe('Second try, with your tip');
-    expect(TRIAL_LIMIT).toBe(2);
     expect(MAX_ATTEMPTS).toBe(2);
-    expect(canSpendTrial(0)).toBe(true);
-    expect(canSpendTrial(1)).toBe(true);
-    expect(canSpendTrial(2)).toBe(false);
-    expect(trialLabel(0)).toBe('Trial mode: 2 of 2 free replies left');
-    expect(trialLabel(1)).toBe('Trial mode: 1 of 2 free replies left');
-    expect(trialLabel(2)).toBe('Trial mode: 0 of 2 free replies left');
-    expect(trialLabel(7)).toBe('Trial mode: 0 of 2 free replies left');
   });
 });
 

@@ -47,9 +47,10 @@ actually says it. If you cannot check a claim, leave it out.
 - **Source:** Capitol Door & Window.
 
 ### 03 — The keyway
-- **Short:** The shaped slot that only the right key can enter.
+- **Short:** The shaped slot that lets in keys with a matching profile.
 - **What it does:** The slot in the face of the plug where the key goes in. Its profile matches the grooves and
-  ridges on the key, so a key with the wrong shape will not slide in.
+  ridges on the key, so only a key with a matching profile can slide in. A key with the wrong cuts can still enter,
+  but it will not turn the plug.
 - **Without it:** Any flat piece of metal could push the pins around, and the lock would lose its first line of
   defence.
 - **True detail:** Locksmiths call the cross-section of the slot the keyway. It is cut to a profile, such as the

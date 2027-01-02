@@ -11,7 +11,6 @@ import {
   MAX_CORRECTION,
   MAX_NOTES,
   MAX_TOPIC,
-  TRIAL_LIMIT,
   type Attempt,
   type LessonKind,
   type Phase,
@@ -29,7 +28,6 @@ export interface LessonSnapshot {
   exchanges: ZibExchange[];
   attempts: Attempt[];
   correctionDraft: string;
-  trialUsed: number;
 }
 
 const PHASES: Phase[] = ['setup', 'teach', 'try', 'card'];
@@ -92,9 +90,6 @@ export function sanitizeSnapshot(value: unknown): LessonSnapshot | null {
     });
   }
 
-  const trialRaw = typeof raw.trialUsed === 'number' && Number.isFinite(raw.trialUsed) ? Math.round(raw.trialUsed) : 0;
-  const trialUsed = Math.min(TRIAL_LIMIT, Math.max(0, trialRaw));
-
   return {
     phase: raw.phase as Phase,
     topic,
@@ -103,7 +98,6 @@ export function sanitizeSnapshot(value: unknown): LessonSnapshot | null {
     exchanges,
     attempts,
     correctionDraft,
-    trialUsed,
   };
 }
 

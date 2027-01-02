@@ -14,8 +14,6 @@ import {
   nellErrorMessage,
   partCard,
   PICKING_REFUSAL,
-  TRIAL_LIMIT,
-  trialLabel,
 } from './nell';
 
 function chatReply(content: string): Response {
@@ -198,7 +196,7 @@ describe('askNell request', () => {
     expect(body.messages[1].content).toBe('About Pin springs: Why are they needed?');
   });
 
-  it('sends no Authorization header in trial mode', async () => {
+  it('sends no Authorization header when no token is passed', async () => {
     const fetchImpl = vi.fn(async () => chatReply('Springs push the pins down.'));
     await askNell({ token: null, part, question: 'What do they do?', history: [], fetchImpl: fetchImpl as unknown as typeof fetch });
     const [, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
@@ -222,7 +220,7 @@ describe('askNell request', () => {
   });
 });
 
-describe('error copy and trial counter', () => {
+describe('error copy and input limits', () => {
   it('maps every Pollinations error code to calm bench copy', () => {
     expect(nellErrorMessage(new PollinationsError('unauthorized', 'x', 401))).toMatch(/session has ended/);
     expect(nellErrorMessage(new PollinationsError('insufficient', 'x', 402))).toMatch(/Pollen balance/);
@@ -235,12 +233,7 @@ describe('error copy and trial counter', () => {
     expect(nellErrorMessage(new Error('boom'))).toMatch(/went wrong/);
   });
 
-  it('labels the trial honestly and never goes below zero', () => {
-    expect(TRIAL_LIMIT).toBe(2);
+  it('keeps the question length limit', () => {
     expect(MAX_QUESTION_CHARS).toBe(280);
-    expect(trialLabel(0)).toBe('Trial mode: 2 of 2 free questions left');
-    expect(trialLabel(1)).toBe('Trial mode: 1 of 2 free questions left');
-    expect(trialLabel(2)).toBe('Trial mode: 0 of 2 free questions left');
-    expect(trialLabel(5)).toBe('Trial mode: 0 of 2 free questions left');
   });
 });

@@ -82,17 +82,18 @@ first name or username that Pollinations returns after sign-in, in the tab only.
 4. Attempts are capped at 110 words; the remembered rule at 20 words. Minimum lengths reject empty replies.
 5. An unreadable reply is an error, not a fake reply.
 
-## Flow, trial and storage
+## Flow, sign-in and storage
 
 - Steps: teach → Zib asks (0, 1 or 2 questions) → Zib tries (first attempt, learner marks it) → optional tip and
   second attempt → lesson card.
-- **Trial mode:** two replies work without signing in, clearly labelled "Trial mode: N of 2 free replies left".
-  When they are used up, the sign-in gate opens; the lesson stays intact.
-- **Sign in with Pollinations Pay:** OAuth 2.0 authorization code with PKCE (`S256`), `scope=profile usage`,
-  `models=text`, `budget=3`, `expiry=7`. The token lives in `sessionStorage` for the tab, is sent only to
-  `gen.pollinations.ai` as a Bearer header, and is never written to a URL, a log or `localStorage`.
-- **Honest 401:** if the free trial line answers HTTP 401, the gate opens at once with the "closed right now or
-  session ended" copy and the lesson is kept.
+- **Sign in before the first reply:** every live reply needs a signed-in session, because the API needs a key for
+  every text request. The scripted sample lesson stays open without sign-in. The sign-in gate opens before the
+  first live reply; the lesson stays intact.
+- **Sign in with Pollinations Pay:** OAuth 2.0 authorization code with PKCE (`S256`), `scope=usage`,
+  `models=text`, `budget=3`, `expiry=7`. The app never asks for the profile scope, never calls userinfo and never
+  loads a name or picture; the page says just "Signed in". The token lives in `sessionStorage` for the tab, is
+  sent only to `gen.pollinations.ai` as a Bearer header, and is never written to a URL, a log or `localStorage`.
+- **Honest 401:** if the session has ended, the gate opens at once with the session copy and the lesson is kept.
 - **Nothing kept on a server:** the lesson draft lives in `sessionStorage` (`tz_lesson_v1`) so a sign-in round
   trip or reload does not lose it, and it is gone when the tab closes. No database, no analytics, no cookies.
 

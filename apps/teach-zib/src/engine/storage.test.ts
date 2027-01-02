@@ -28,7 +28,6 @@ const SNAPSHOT: LessonSnapshot = {
   ],
   attempts: [{ text: 'I ask Bo for a seven because I hold a seven.', remember: 'Ask only for ranks you hold.', correction: null, verdict: null }],
   correctionDraft: 'Only ask for ranks you hold.',
-  trialUsed: 2,
 };
 
 const originalSession = (globalThis as Record<string, unknown>).sessionStorage;
@@ -78,22 +77,19 @@ describe('the tab-only lesson snapshot', () => {
     expect(sanitizeSnapshot({ ...SNAPSHOT, attempts: [{ text: 't', remember: 5, correction: null, verdict: null }] })).toBeNull();
   });
 
-  it('caps long fields and clamps the trial counter instead of trusting storage', () => {
+  it('caps long fields instead of trusting storage', () => {
     const dirty = {
       ...SNAPSHOT,
       topic: 'x'.repeat(500),
       notes: 'y'.repeat(5000),
       correctionDraft: 'z'.repeat(1000),
-      trialUsed: 99,
     };
     const clean = sanitizeSnapshot(dirty);
     expect(clean).not.toBeNull();
     expect(clean?.topic.length).toBeLessThanOrEqual(60);
     expect(clean?.notes.length).toBeLessThanOrEqual(1200);
     expect(clean?.correctionDraft.length).toBeLessThanOrEqual(300);
-    expect(clean?.trialUsed).toBe(2);
-    expect(sanitizeSnapshot({ ...SNAPSHOT, trialUsed: -3 })?.trialUsed).toBe(0);
-    expect(sanitizeSnapshot({ ...SNAPSHOT, trialUsed: 'lots' })?.trialUsed).toBe(0);
+    expect(clean).not.toHaveProperty('trialUsed');
   });
 
   it('keeps working when sessionStorage is missing or throws', () => {

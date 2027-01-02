@@ -9,7 +9,6 @@ import {
   MAX_QUESTION_CHARS,
   nellErrorMessage,
   PICKING_REFUSAL,
-  TRIAL_LIMIT,
   type QaTurn,
 } from './engine/nell';
 import {
@@ -21,7 +20,6 @@ import {
   type SignInOutcome,
 } from './engine/oauth';
 import { nextTurnState, turnStatus, type TurnAction, type TurnState } from './engine/lock';
-import { loadTrialUsed, saveTrialUsed } from './engine/trial';
 import {
   getPart,
   getSource,
@@ -36,7 +34,7 @@ import {
   type StageId,
 } from './data/lockParts';
 
-type GateReason = 'general' | 'trial' | 'unauthorized';
+type GateReason = 'general' | 'unauthorized';
 
 interface AppProps {
   initialAuth: AuthSession | null;
@@ -65,15 +63,11 @@ function loadBenchDraft(): { partId: PartId; text: string } | null {
 const GATE_COPY: Record<GateReason, { title: string; lead: string }> = {
   general: {
     title: 'Sign in to ask Nell',
-    lead: 'The Brass Bench uses Pollinations Pay. You sign in with your Pollinations account, approve a small budget for this tab, and every question to Nell is billed to your own Pollen balance. The bench never sees your key: it stays in this tab and goes only to Pollinations.',
-  },
-  trial: {
-    title: 'Nell\u2019s two free questions are used up',
-    lead: 'The trial questions on this visit are done. Sign in with Pollinations Pay to keep asking Nell from your own Pollen balance. The rest of the bench stays open without signing in: you can still open every part and turn the key.',
+    lead: 'The Brass Bench uses Pollinations Pay. You sign in with your Pollinations account, approve a small budget for this tab, and every question to Nell is billed to your own Pollen balance. The bench never sees your key: it stays in this tab and goes only to Pollinations. You can still open every part and turn the key without signing in.',
   },
   unauthorized: {
     title: 'Sign in to keep asking Nell',
-    lead: 'The free trial line is closed right now, or your session has ended. Sign in with Pollinations Pay to ask Nell from your own Pollen balance. Every other part of the bench stays open.',
+    lead: 'Your session has ended. Sign in with Pollinations Pay to ask Nell from your own Pollen balance. Every other part of the bench stays open.',
   },
 };
 
@@ -107,7 +101,6 @@ export default function App({ initialAuth, signInOutcome, signInPending }: AppPr
   const [askBusy, setAskBusy] = useState(false);
   const [askError, setAskError] = useState<string | null>(null);
   const [refusal, setRefusal] = useState<string | null>(null);
-  const [trialUsed, setTrialUsed] = useState(() => loadTrialUsed());
   const [lastUsage, setLastUsage] = useState<{ model: string; prompt: number; completion: number } | null>(null);
   const askRunRef = useRef(0);
   const gateCardRef = useRef<HTMLDivElement | null>(null);
@@ -220,7 +213,7 @@ export default function App({ initialAuth, signInOutcome, signInPending }: AppPr
   const signOut = useCallback(() => {
     clearAuth();
     setAuth(null);
-    setNotice({ kind: 'ok', text: 'Signed out. The bench is still open; trial questions stay as they were.' });
+    setNotice({ kind: 'ok', text: 'Signed out. The bench is still open.' });
   }, []);
 
   const onQuestionChange = useCallback(
@@ -246,8 +239,8 @@ export default function App({ initialAuth, signInOutcome, signInPending }: AppPr
       setAskError(null);
       return;
     }
-    if (!auth && trialUsed >= TRIAL_LIMIT) {
-      openGate('trial');
+    if (!auth) {
+      openGate('general');
       return;
     }
     askRunRef.current += 1;
@@ -258,7 +251,7 @@ export default function App({ initialAuth, signInOutcome, signInPending }: AppPr
     try {
       const history = chats[selectedId] ?? [];
       const res = await askNell({
-        token: auth?.token ?? null,
+        token: auth.token,
         part: currentPart,
         question: q,
         history,
@@ -268,11 +261,6 @@ export default function App({ initialAuth, signInOutcome, signInPending }: AppPr
         ...prev,
         [selectedId]: [...(prev[selectedId] ?? []), { question: q, answer: res.text }],
       }));
-      if (!auth) {
-        const next = Math.min(TRIAL_LIMIT, trialUsed + 1);
-        saveTrialUsed(next);
-        setTrialUsed(next);
-      }
       setQuestion('');
       persistDraft(selectedId, '');
       setLastUsage({ model: res.model, prompt: res.usage.promptTokens, completion: res.usage.completionTokens });
@@ -291,7 +279,7 @@ export default function App({ initialAuth, signInOutcome, signInPending }: AppPr
     } finally {
       if (runId === askRunRef.current) setAskBusy(false);
     }
-  }, [auth, chats, openGate, persistDraft, question, selectedId, trialUsed]);
+  }, [auth, chats, openGate, persistDraft, question, selectedId]);
 
   useEffect(() => () => {
     askRunRef.current += 1;
@@ -371,8 +359,8 @@ export default function App({ initialAuth, signInOutcome, signInPending }: AppPr
                 <strong>Learn.</strong> Read what it does, what breaks without it, and one true detail.
               </li>
               <li>
-                <strong>Ask Nell.</strong> She may only use the card of the part you picked. Two trial questions are
-                free.
+                <strong>Ask Nell.</strong> She may only use the card of the part you picked. Sign in to ask her a
+                question.
               </li>
               <li>
                 <strong>Turn the key.</strong> See why the right key opens the lock and a wrong key will not.
@@ -525,9 +513,8 @@ export default function App({ initialAuth, signInOutcome, signInPending }: AppPr
               busy={askBusy}
               error={askError}
               refusal={refusal}
-              trialUsed={trialUsed}
               signedIn={signedIn}
-              onSignIn={() => openGate(trialUsed >= TRIAL_LIMIT ? 'trial' : 'general')}
+              onSignIn={() => openGate('general')}
               lastUsage={lastUsage}
             />
           </aside>

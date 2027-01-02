@@ -1,6 +1,6 @@
 import type { FormEvent } from 'react';
 import { TEXT_MODEL } from '../engine/api';
-import { MAX_QUESTION_CHARS, NELL_GREETING, TRIAL_LIMIT, trialLabel, type QaTurn } from '../engine/nell';
+import { MAX_QUESTION_CHARS, NELL_GREETING, type QaTurn } from '../engine/nell';
 
 interface AskNellProps {
   partName: string;
@@ -11,7 +11,6 @@ interface AskNellProps {
   busy: boolean;
   error: string | null;
   refusal: string | null;
-  trialUsed: number;
   signedIn: boolean;
   onSignIn: () => void;
   lastUsage: { model: string; prompt: number; completion: number } | null;
@@ -26,12 +25,10 @@ export default function AskNell({
   busy,
   error,
   refusal,
-  trialUsed,
   signedIn,
   onSignIn,
   lastUsage,
 }: AskNellProps) {
-  const trialLeft = Math.max(0, TRIAL_LIMIT - trialUsed);
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     if (!busy) onAsk();
@@ -100,22 +97,15 @@ export default function AskNell({
           <span className="ask-mode" data-testid="ask-mode">
             {signedIn
               ? 'Signed in: each question is one short text call paid from your own Pollen balance.'
-              : trialLeft > 0
-                ? trialLabel(trialUsed)
-                : 'Trial used up: sign in to keep asking.'}
+              : 'Sign in to ask Nell: each question is paid from your own Pollen balance.'}
           </span>
         </div>
       </form>
 
-      {!signedIn && trialLeft === 0 ? (
+      {!signedIn ? (
         <button type="button" className="link-btn" onClick={onSignIn} data-testid="ask-sign-in">
-          Sign in with Pollinations Pay to keep asking Nell
+          Sign in with Pollinations Pay to ask Nell
         </button>
-      ) : null}
-      {!signedIn && trialLeft > 0 ? (
-        <p className="ask-hint">
-          Trial mode: {TRIAL_LIMIT} free questions, no sign-in. After that, sign in and pay from your own Pollen balance.
-        </p>
       ) : null}
       {lastUsage && lastUsage.prompt + lastUsage.completion > 0 ? (
         <p className="ask-usage" data-testid="ask-usage">

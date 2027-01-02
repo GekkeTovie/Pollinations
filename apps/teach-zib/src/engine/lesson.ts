@@ -15,8 +15,6 @@ export type LessonKind = 'skill' | 'word' | 'game' | 'idea';
 export type Phase = 'setup' | 'teach' | 'try' | 'card';
 export type Verdict = 'nailed' | 'close' | 'nope';
 
-/** Replies a signed-out visitor may use before the sign-in gate opens. */
-export const TRIAL_LIMIT = 2;
 /** Zib asks at most two curious questions. */
 export const MAX_QUESTIONS = 2;
 /** Zib tries at most twice (a first go and one more after your tip). */
@@ -402,15 +400,6 @@ export function verdictLabel(verdict: Verdict): string {
  */
 export function stampFor(attempts: Attempt[]): string {
   return attempts.length <= 1 ? 'Nailed it on the first try' : 'Second try, with your tip';
-}
-
-export function canSpendTrial(trialUsed: number): boolean {
-  return trialUsed < TRIAL_LIMIT;
-}
-
-export function trialLabel(trialUsed: number): string {
-  const left = Math.max(0, TRIAL_LIMIT - trialUsed);
-  return `Trial mode: ${left} of ${TRIAL_LIMIT} free replies left`;
 }
 
 export function repliesUsed(phase: Phase, exchanges: ZibExchange[], attempts: Attempt[]): number {

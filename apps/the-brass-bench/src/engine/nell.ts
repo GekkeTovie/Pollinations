@@ -9,8 +9,6 @@
 import { chat, PollinationsError, TEXT_MODEL, type ChatMessage, type ChatUsage } from './api';
 import type { Part } from '../data/lockParts';
 
-/** Questions a signed-out visitor may ask before the sign-in gate opens. */
-export const TRIAL_LIMIT = 2;
 export const MAX_QUESTION_CHARS = 280;
 export const MAX_ANSWER_WORDS = 95;
 
@@ -154,9 +152,4 @@ export function nellErrorMessage(error: unknown): string {
     }
   }
   return 'Something went wrong on the way to the bench. Try again.';
-}
-
-export function trialLabel(used: number): string {
-  const left = Math.max(0, TRIAL_LIMIT - used);
-  return `Trial mode: ${left} of ${TRIAL_LIMIT} free questions left`;
 }

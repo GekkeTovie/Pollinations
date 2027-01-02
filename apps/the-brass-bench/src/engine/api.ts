@@ -2,8 +2,7 @@
  * Shared Pollinations client for the GekkeTovie quest apps.
  * One backend only: https://gen.pollinations.ai + https://enter.pollinations.ai.
  *
- * Text models work without a key in trial mode (free models only).
- * Image edits, embeddings, speech and transcription need the player's own
+ * Every text, image, embedding, speech and transcription call needs the player's own
  * Pollinations key (returned by oauth.ts after Pollinations Pay sign-in).
  */
 

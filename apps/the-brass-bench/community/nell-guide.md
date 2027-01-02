@@ -39,7 +39,7 @@ Before any network call, `isPickingQuestion(question)` checks for how-to-get-pas
 lock picking, bypass, rake, shim, bump a lock, drill a lock, break in, steal, hotwire, opening/unlocking/getting it
 open or getting past a lock without a key, force it open). "Without a key" only counts after an opening verb, so
 honest mechanism questions like "Why won't the plug turn without the key?" pass straight through to Nell. Matches
-get this refusal, with no model call and no trial use:
+get this refusal, with no model call and without opening the sign-in gate:
 
 > Nell rests a hand on the bench. “I’ll show you how a lock is built, not how to get past one you don’t own. Ask me
 > what a part does, and I’ll tell you straight.”
@@ -53,13 +53,13 @@ breaks?”) pass straight through to Nell.
 2. Collapse whitespace. An empty result is a `bad_output` error, not a fake answer.
 3. Cap at 95 words, preferring the last full sentence past 55% of the cut; otherwise end with an ellipsis.
 
-## Trial, sign-in and errors
+## Sign-in and errors
 
-- Two questions per tab are free (trial mode), clearly labelled “Trial mode: N of 2 free questions left”. The
-  count is kept in `sessionStorage` (`app_trial_v1`), so a reload does not hand out a fresh pair of questions.
-- A third question opens the gate. If the free trial line answers HTTP 401, the gate opens at once with the
-  honest “closed right now” copy. Either way the gate explains Pollinations Pay (scope profile usage, text models
-  only, $3 for 7 days, one short call per question paid from the visitor's own Pollen balance).
+- Every question to Nell needs a signed-in session, because the API needs a key for every text request. The first
+  question opens the sign-in gate; the teardown stays open to everyone without signing in.
+- If the session has ended and the API answers HTTP 401, the gate opens at once with the honest session copy. The
+  gate explains Pollinations Pay (scope profile usage, text models only, $3 for 7 days, one short call per
+  question paid from the visitor's own Pollen balance).
 - Errors keep Nell's voice and never leak raw API messages: ended session, balance/permissions, busy, timeout,
   network, garbled answer.
 

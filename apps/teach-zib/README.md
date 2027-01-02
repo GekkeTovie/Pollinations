@@ -34,8 +34,8 @@ questions, watch Zib try, give one tip if it needs help, and get a postcard less
 - **Keep the lesson card.** A postcard with Zib's final try, the rule it will remember, your tip that helped and
   a stamp ("Nailed it on the first try" when you marked the first try, or "Second try, with your tip"). Copy it to
   your clipboard, or start another lesson.
-- **Try before signing in.** Two replies are free in trial mode. After that you sign in with Pollinations Pay and
-  each reply is paid from your own Pollen balance.
+- **Sign in before the first reply.** Every live reply needs a signed-in Pollinations Pay session and is paid
+  from your own Pollen balance. The scripted sample lesson is open to everyone, with no sign-in.
 
 ## The cast
 
@@ -57,8 +57,8 @@ Children may play too, so the app is built around a few simple rules:
   or transcription model is ever called.
 - **Nothing kept on a server.** There is no database and no analytics. The lesson draft lives in this tab's
   `sessionStorage` only (so a reload or the sign-in round trip does not lose it) and is gone when the tab closes.
-- **The only identity shown** is the display name or username that Pollinations returns after sign-in, kept in
-  the tab's `sessionStorage` and sent only to Pollinations.
+- **No account profile.** Sign-in asks for `usage` only. The app never loads a name or picture; the page says
+  just "Signed in".
 
 Details and the full prompts: [`community/zib-persona.md`](community/zib-persona.md).
 
@@ -69,7 +69,7 @@ The browser talks directly to two Pollinations surfaces:
 
 | Purpose | Endpoint | Notes |
 | --- | --- | --- |
-| Sign in / pay | `https://enter.pollinations.ai/authorize`, `/api/oauth/token`, `/api/oauth/userinfo` | OAuth 2.0 authorization code with PKCE (`S256`). |
+| Sign in / pay | `https://enter.pollinations.ai/authorize`, `/api/oauth/token` | OAuth 2.0 authorization code with PKCE (`S256`), scope `usage` only. |
 | Zib's questions and tries | `POST https://gen.pollinations.ai/v1/chat/completions` | JSON-mode chat completion. One call per reply, no hidden retries except one re-ask when a reply is unreadable. |
 
 Model: **`openai/gpt-5.4-nano`** — the default Quest-credit text model (`paid_only: false`). No image, audio or
@@ -90,17 +90,18 @@ made-up reply.
 ### Sign-in and payment
 
 - **Sign in with Pollinations** starts `https://enter.pollinations.ai/authorize` with `response_type=code`,
-  `scope=profile usage`, `models=text`, `budget=3`, `expiry=7`, a per-login `state`, and an `S256` code challenge.
-  The redirect URI is the current origin plus pathname, with no query or hash.
+  `scope=usage`, `models=text`, `budget=3`, `expiry=7`, a per-login `state`, and an `S256` code challenge.
+  The redirect URI is the current origin plus pathname, with no query or hash. The app never calls
+  `/api/oauth/userinfo` and never loads a name or picture.
 - A publishable App Key can be supplied at build time as `VITE_POLLINATIONS_APP_KEY=pk_…`; it is sent as
   `client_id`. Without it, sign-in still starts and shows the site's hostname. **Never put a secret `sk_…` key in
   this frontend.**
 - The callback `?code=…&state=…` is handled once in `src/main.tsx` before React mounts, so StrictMode cannot
   exchange the code twice. The access token lives only in `sessionStorage` for the tab, is sent only to
   Pollinations, and ends with the session. No token reaches our hosting, logs, URLs or `localStorage`.
-- **Trial mode:** two replies work without signing in, labelled "Trial mode: N of 2 free replies left". When they
-  are used up (or when the free trial line answers HTTP 401), the sign-in gate opens and explains Pollinations
-  Pay. The lesson stays intact.
+- **Sign-in gate:** the first live reply opens the sign-in gate and explains Pollinations Pay, because the API
+  needs a key for every text request. A 401 (expired session) opens the same gate with the session copy. The
+  lesson stays intact.
 - The lesson draft survives the OAuth redirect and reloads in `sessionStorage` (`tz_lesson_v1`); nothing else is
   stored.
 
@@ -109,7 +110,7 @@ made-up reply.
 Everything that makes Zib is plain text in this repo:
 
 - [`community/zib-persona.md`](community/zib-persona.md) — Zib's voice, the exact prompts, reply caps, the
-  personal-detail guard, flow helpers and trial/sign-in behaviour.
+  personal-detail guard, flow helpers and sign-in behaviour.
 - [`community/lesson-starters.md`](community/lesson-starters.md) — the six starter ideas and the full hand-written
   sample lesson, ready to edit, extend or translate. The app's `src/data/ideas.ts` and
   `src/data/sampleLesson.ts` must stay in step with it; unit tests check the structure.
@@ -161,62 +162,57 @@ node e2e/smoke.mjs
   parsing and capping of Zib's teaching and try replies (including code fences, markdown, multiple question marks,
   unreadable shapes), prompts and transcript building (skipped questions, tips, second attempt), the request
   shapes of `askZib` and `tryZib` (free model, token optional, JSON mode, `max_tokens`, `temperature`,
-  `reasoning_effort`, one re-ask on bad output, no retry on HTTP errors), flow helpers (steps, trial limit, reply
-  count, stamps) and error copy.
+  `reasoning_effort`, one re-ask on bad output, no retry on HTTP errors), flow helpers (steps, reply count,
+  stamps) and error copy.
 - `src/engine/storage.test.ts` (6) — the tab-only lesson snapshot: sanitising bad shapes, restoring a saved
   lesson, round trip, clearing, and staying safe when storage is blocked.
 - `src/data/ideas.test.ts` (4) — starter ideas (six or more, unique ids, valid kinds, topic length) and the sample
   lesson (two questions, two attempts, second try after a tip, stamps and tips).
 
-The browser smoke test (`e2e/smoke.mjs`, 147 checks) covers:
+The browser smoke test (`e2e/smoke.mjs`, 120 checks) runs against the local preview or, with `E2E_BASE`, against
+the live site:
 
-1. **Signed-out desktop:** headline, starter ideas and kinds, trial label; the sample lesson opens (focus moves
-   into the dialog, the stamp says "Second try, with your tip") and closes (focus returns to its button) with no
-   call; empty setup and short explanation are caught before any call; a starter fills the topic and kind; the
-   first trial reply goes out with no Authorization header, JSON mode, the free model and the child-safety prompt;
-   Zib's personal question ("What is your real name and how old are you?") is replaced by the safe fallback and
-   never reaches the screen; an empty answer is caught locally; the second reply carries the first answer; after
-   the second answer no third reply is requested; the draft lives in `sessionStorage` only and survives a reload
-   without spending a reply; the try button opens the gate with `data-reason="trial"` and no call (focus moves
-   into the dialog; Escape closes it and returns focus to the button that opened it, keeping the lesson ready);
-   the gate explains Pollinations Pay, scope, $3 for 7 days and the four-reply cap; the OAuth URL carries code +
-   PKCE S256, `scope=profile usage`, `models=text`, `budget=3`, `expiry=7`, state, the right `redirect_uri`, and no
-   secret; zero console errors.
-2. **A ready Zib:** when Zib has no question there is no answer box, Zib says it is ready, the mood is eager and
-   the try costs one more trial reply; marking *Nailed it* opens the card with the first-try stamp and no tip
-   block; a new lesson resets the desk and keeps an honest trial count; zero console errors.
-3. **Signed-in (stubbed endpoint):** the chip shows the session user; the token lives in `sessionStorage` only;
+1. **Signed-out desktop:** headline, starter ideas and kinds, no promise of a free trial anywhere; the sample
+   lesson opens (focus moves into the dialog, the stamp says "Second try, with your tip") and closes (focus
+   returns to its button) with no call; empty setup and short explanation are caught before any call; a starter
+   fills the topic and kind; the first live reply opens the sign-in gate (`data-reason="general"`) with zero
+   model calls; the gate explains Pollinations Pay, usage-only scope, $3 for 7 days and the four-reply cap;
+   Escape returns focus; the OAuth URL carries code + PKCE S256, `scope=usage` (no `profile`), `models=text`,
+   `budget=3`, `expiry=7`, state, the right `redirect_uri`, and no secret; the callback stores only token and
+   expiry, never calls userinfo, and the page says just "Signed in" with no name or picture; zero console errors.
+2. **Signed-in desktop (stubbed endpoint):** the chip says "Signed in"; the token lives in `sessionStorage` only;
    teach and try calls carry the Bearer token, JSON mode, the free Quest-credit model, the kind, the explanation
    and the child-safety prompt; two questions, the first try, *Nearly* with a tip, the second try with the first
    attempt, the verdict and the tip in its prompt; the lesson card shows the topic, the "Second try, with your
-   tip" stamp (the second attempt is not marked), final try, remembered rule and tip; copy puts the card text on
-   the clipboard; `localStorage` stays empty and
-   `sessionStorage` holds only the token and the draft (never the token inside the draft); a new lesson clears
-   the desk; the GekkeTovie credit links to `https://tovie.it.com`; zero console errors.
-4. **Honest 401:** when the keyless endpoint answers 401, the gate opens with "the free trial line is closed right
-   now", exactly one call is made, no page errors, and no console line except the browser's own network line.
-5. **Mobile 390×844 (signed in):** the whole loop fits with no horizontal overflow at the hero/setup, teach, try
+   tip" stamp, final try, remembered rule and tip; copy puts the card text on the clipboard; `localStorage`
+   stays empty and `sessionStorage` holds only the token and the draft; a new lesson clears the desk; the
+   GekkeTovie credit links to `https://tovie.it.com`; zero console errors.
+3. **Expired session (401):** the gate opens with the session copy, not trial copy; exactly one call is made, no
+   page errors, and no console line except the browser's own network line.
+4. **Mobile 390×844 (signed in):** the whole loop fits with no horizontal overflow at the hero/setup, teach, try
    and card steps; every visible button is at least 32 px high at each step; the sample modal fits the phone
-   width and closes; the lesson completes in four replies; zero console errors.
-6. **Anonymous probe:** a fresh keyless chat call from Node records HTTP 401 today.
+   width and closes; the lesson completes in four replies with the tab token; zero console errors.
+5. **Anonymous probe:** a fresh keyless chat call from Node records HTTP 401 today.
 
 Screenshots in `docs/screenshots/`: `desktop.jpg`, `desktop-sample.jpg`, `desktop-teach.jpg`, `desktop-gate.jpg`,
 `desktop-try.jpg`, `desktop-card.jpg`, `mobile.jpg`, `mobile-setup.jpg`, `mobile-card.jpg`.
 
 ## Development status
 
-Checked in this workspace on 2026-12-28:
+Checked in this workspace on 2027-01-02:
 
-- `npm run typecheck`, `npm test` (47/47), `npm run build` and the browser smoke test (147/147) pass.
-- The complete lesson loop, the guard, the sample modal, the trial/sign-in gate, copy-to-clipboard and the reset
-  were exercised in real Chromium on desktop and a 390×844 mobile viewport with zero console errors.
+- `npm run typecheck`, `npm test` (47/47), `npm run build` and the browser smoke test (120/120) pass.
+- The sign-in gate now comes before the first live reply, the free-trial texts are gone, and sign-in asks for
+  `scope=usage` only. The callback stores only token and expiry, never calls userinfo, and the page says just
+  "Signed in".
+- The complete lesson loop, the sample modal, the sign-in gate (including the OAuth callback), copy-to-clipboard
+  and the reset were exercised in real Chromium on desktop and a 390×844 mobile viewport with zero console
+  errors.
 - **Anonymous live model calls do not work from this workspace.** A fresh keyless request to
   `gen.pollinations.ai/v1/chat/completions` returns HTTP 401 (`A valid API key is required`); the probe in
-  `e2e/report.json` records this. That is why the trial path is labelled and why the 401 path opens the sign-in
-  gate.
+  `e2e/report.json` records this. That is why the first live reply asks the visitor to sign in.
 - **Not verified:** real model replies from Zib (answer quality, latency, how well the model sticks to the JSON
-  shapes), a real signed-in lesson against the live model, a real OAuth token exchange and payment, and a live
-  deployment. Those paths were tested against a stubbed endpoint and with unit tests only.
+  shapes) and a real payment; model replies were tested against a stubbed chat endpoint with a test token.
 - Not tested in Firefox or Safari; the app uses standard CSS, SVG and `AbortSignal.any`.
 
 ## Project structure

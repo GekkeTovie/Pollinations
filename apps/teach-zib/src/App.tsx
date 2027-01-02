@@ -6,7 +6,6 @@ import Zib, { type ZibMood } from './components/Zib';
 import { PollinationsError, TEXT_MODEL } from './engine/api';
 import {
   askZib,
-  canSpendTrial,
   canTry,
   getKind,
   isPendingQuestion,
@@ -21,7 +20,6 @@ import {
   MAX_TOPIC,
   MIN_NOTES,
   repliesUsed,
-  trialLabel,
   tryZib,
   validateSetup,
   verdictLabel,
@@ -41,7 +39,7 @@ import { clearLessonSnapshot, loadLessonSnapshot, saveLessonSnapshot } from './e
 import { IDEAS, type Idea } from './data/ideas';
 
 type Busy = 'teach' | 'try' | null;
-type GateReason = 'general' | 'trial' | 'unauthorized';
+type GateReason = 'general' | 'unauthorized';
 
 interface AppProps {
   initialAuth: AuthSession | null;
@@ -49,22 +47,14 @@ interface AppProps {
   signInPending: boolean;
 }
 
-function displayName(auth: AuthSession): string {
-  return auth.user?.name ?? auth.user?.username ?? 'a Pollinations member';
-}
-
 const GATE_COPY: Record<GateReason, { title: string; lead: string }> = {
   general: {
-    title: 'Sign in to keep teaching Zib',
-    lead: 'Teach Zib uses Pollinations Pay. You sign in with your Pollinations account, approve a small budget for this tab, and each reply from Zib is billed to your own Pollen balance. Zib never sees your key: it stays in this tab and goes only to Pollinations. Your two free trial replies come first.',
-  },
-  trial: {
-    title: 'Zib\u2019s two free trial replies are used up',
-    lead: 'Sign in with Pollinations Pay to carry on with this lesson: it is still here, and every reply is paid from your own Pollen balance. A whole lesson never needs more than four short replies.',
+    title: 'Sign in to start a lesson',
+    lead: 'Teach Zib uses Pollinations Pay. You sign in with your Pollinations account, approve a small budget for this tab, and each reply from Zib is billed to your own Pollen balance. Zib never sees your key: it stays in this tab and goes only to Pollinations. You can peek at a sample lesson without signing in.',
   },
   unauthorized: {
     title: 'Sign in to carry on with Zib',
-    lead: 'The free trial line is closed right now, or your session has ended. Sign in with Pollinations Pay to keep teaching Zib from your own Pollen balance. Your lesson is still here.',
+    lead: 'Your session has ended. Sign in with Pollinations Pay to keep teaching Zib from your own Pollen balance. Your lesson is still here.',
   },
 };
 
@@ -99,7 +89,6 @@ export default function App({ initialAuth, signInOutcome, signInPending }: AppPr
   const [exchanges, setExchanges] = useState<ZibExchange[]>(() => boot?.exchanges ?? []);
   const [attempts, setAttempts] = useState<Attempt[]>(() => boot?.attempts ?? []);
   const [correctionDraft, setCorrectionDraft] = useState(() => boot?.correctionDraft ?? '');
-  const [trialUsed, setTrialUsed] = useState(() => boot?.trialUsed ?? 0);
   const [answerDraft, setAnswerDraft] = useState('');
   const [busy, setBusy] = useState<Busy>(null);
   const [error, setError] = useState<string | null>(null);
@@ -112,7 +101,7 @@ export default function App({ initialAuth, signInOutcome, signInPending }: AppPr
     if (signInOutcome?.auth) {
       return {
         kind: 'ok',
-        text: `Signed in as ${displayName(signInOutcome.auth)}. Zib is ready; each reply is paid from your own Pollen balance.`,
+        text: 'Signed in. Zib is ready; each reply is paid from your own Pollen balance.',
       };
     }
     if (signInOutcome?.error) return { kind: 'error', text: signInOutcome.error };
@@ -130,8 +119,8 @@ export default function App({ initialAuth, signInOutcome, signInPending }: AppPr
   busyRef.current = busy;
 
   useEffect(() => {
-    saveLessonSnapshot({ phase, topic, kind, notes, exchanges, attempts, correctionDraft, trialUsed });
-  }, [phase, topic, kind, notes, exchanges, attempts, correctionDraft, trialUsed]);
+    saveLessonSnapshot({ phase, topic, kind, notes, exchanges, attempts, correctionDraft });
+  }, [phase, topic, kind, notes, exchanges, attempts, correctionDraft]);
 
   useEffect(() => () => {
     runRef.current += 1;
@@ -184,14 +173,14 @@ export default function App({ initialAuth, signInOutcome, signInPending }: AppPr
     };
   }, [gate, closeGate]);
 
-  /** Opens the trial gate when a signed-out visitor has no free replies left. */
+  /** Every live reply needs a signed-in Pollinations session. */
   const gateBlocks = useCallback((): boolean => {
-    if (!auth && !canSpendTrial(trialUsed)) {
-      openGate('trial');
+    if (!auth) {
+      openGate('general');
       return true;
     }
     return false;
-  }, [auth, openGate, trialUsed]);
+  }, [auth, openGate]);
 
   const handleFailure = useCallback(
     (err: unknown) => {
@@ -229,7 +218,6 @@ export default function App({ initialAuth, signInOutcome, signInPending }: AppPr
         });
         if (runId !== runRef.current) return;
         setExchanges([...base, { reaction: res.reaction, question: res.question, answer: null }]);
-        if (!auth) setTrialUsed((count) => count + 1);
         setLastModel(res.model);
       } catch (err) {
         if (runId !== runRef.current) return;
@@ -311,7 +299,6 @@ export default function App({ initialAuth, signInOutcome, signInPending }: AppPr
       if (runId !== runRef.current) return;
       setAttempts([{ text: res.attempt, remember: res.remember, correction: null, verdict: null }]);
       setPhase('try');
-      if (!auth) setTrialUsed((count) => count + 1);
       setLastModel(res.model);
     } catch (err) {
       if (runId !== runRef.current) return;
@@ -364,7 +351,6 @@ export default function App({ initialAuth, signInOutcome, signInPending }: AppPr
         { ...first, correction: tip || null },
         { text: res.attempt, remember: res.remember, correction: null, verdict: null },
       ]);
-      if (!auth) setTrialUsed((count) => count + 1);
       setLastModel(res.model);
     } catch (err) {
       if (runId !== runRef.current) return;
@@ -479,7 +465,7 @@ export default function App({ initialAuth, signInOutcome, signInPending }: AppPr
           {auth ? (
             <div className="auth-box">
               <span className="auth-chip" data-testid="auth-chip">
-                {displayName(auth)}
+                Signed in
               </span>
               <button type="button" className="link-btn" onClick={signOut} data-testid="sign-out">
                 Sign out
@@ -665,10 +651,10 @@ export default function App({ initialAuth, signInOutcome, signInPending }: AppPr
                   >
                     Peek at a sample lesson
                   </button>
-                  <span className="mode-note" data-testid="trial-chip">
+                  <span className="mode-note" data-testid="mode-chip">
                     {signedIn
                       ? 'Signed in: replies are paid from your own Pollen balance.'
-                      : `${trialLabel(trialUsed)}. No sign-in needed to try.`}
+                      : 'Sign in to start: each reply is paid from your own Pollen balance.'}
                   </span>
                 </div>
               </section>
@@ -788,15 +774,6 @@ export default function App({ initialAuth, signInOutcome, signInPending }: AppPr
                   </p>
                 ) : null}
 
-                {!signedIn && !canSpendTrial(trialUsed) ? (
-                  <p className="privacy-line">
-                    Trial used up.{' '}
-                    <button type="button" className="link-btn" data-testid="teach-sign-in" onClick={() => openGate('trial')}>
-                      Sign in with Pollinations Pay
-                    </button>{' '}
-                    to keep going with this lesson.
-                  </p>
-                ) : null}
               </section>
             ) : null}
 
@@ -917,15 +894,6 @@ export default function App({ initialAuth, signInOutcome, signInPending }: AppPr
                   </p>
                 ) : null}
 
-                {!signedIn && !canSpendTrial(trialUsed) && attempts.length < MAX_ATTEMPTS ? (
-                  <p className="privacy-line">
-                    Trial used up.{' '}
-                    <button type="button" className="link-btn" data-testid="try-sign-in" onClick={() => openGate('trial')}>
-                      Sign in with Pollinations Pay
-                    </button>{' '}
-                    to keep going with this lesson.
-                  </p>
-                ) : null}
               </section>
             ) : null}
 
@@ -980,7 +948,7 @@ export default function App({ initialAuth, signInOutcome, signInPending }: AppPr
             </dl>
             <p className="zib-note">
               At most four short text replies per lesson on <code>{TEXT_MODEL}</code>, the free Quest-credit model.{' '}
-              {signedIn ? 'Paid from your own Pollen balance.' : 'Your trial gives two free replies.'}
+              {signedIn ? 'Paid from your own Pollen balance.' : 'Sign in to start; replies are paid from your own Pollen balance.'}
             </p>
             <p className="zib-note privacy">
               No names, no personal details, no recordings. Your lesson lives in this tab only and is gone when you
@@ -1080,7 +1048,7 @@ export default function App({ initialAuth, signInOutcome, signInPending }: AppPr
             <h2 id="gate-title">{gateCopy.title}</h2>
             <p>{gateCopy.lead}</p>
             <ul className="gate-list">
-              <li>Scope: your profile and usage, text models only.</li>
+              <li>Scope: your usage, text models only.</li>
               <li>Default budget: $3 for 7 days, set on the Pollinations consent screen.</li>
               <li>At most four short text replies per lesson, on the free Quest-credit model.</li>
             </ul>

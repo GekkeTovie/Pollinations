@@ -4,16 +4,9 @@ const AUTH_KEY = 'app_auth_v1';
 const PENDING_KEY = 'app_oauth_pending_v1';
 const EXPIRY_SKEW_MS = 30_000;
 
-export interface AuthUser {
-  name?: string;
-  username?: string;
-  picture?: string;
-}
-
 export interface AuthSession {
   token: string;
   expiresAt: number;
-  user?: AuthUser;
 }
 
 interface PendingSignIn {
@@ -104,7 +97,7 @@ export async function beginSignIn(): Promise<void> {
   const params = new URLSearchParams({
     response_type: 'code',
     redirect_uri: redirectUri,
-    scope: 'profile usage',
+    scope: 'usage',
     state,
     code_challenge: await pkceChallenge(verifier),
     code_challenge_method: 'S256',
@@ -115,23 +108,6 @@ export async function beginSignIn(): Promise<void> {
   if (clientId) params.set('client_id', clientId);
 
   window.location.assign(`${ENTER_BASE}/authorize?${params.toString()}`);
-}
-
-async function fetchUser(token: string): Promise<AuthUser | undefined> {
-  try {
-    const response = await fetch(`${ENTER_BASE}/api/oauth/userinfo`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (!response.ok) return undefined;
-    const data = (await response.json()) as Record<string, unknown>;
-    const name = typeof data.name === 'string' ? data.name : undefined;
-    const username =
-      typeof data.preferred_username === 'string' ? data.preferred_username : undefined;
-    const picture = typeof data.picture === 'string' ? data.picture : undefined;
-    return { name, username, picture };
-  } catch {
-    return undefined;
-  }
 }
 
 /** Handle ?code=...&state=... on return from Pollinations. Returns null when there is no callback. */
@@ -210,11 +186,9 @@ export async function completeSignInFromUrl(): Promise<SignInOutcome | null> {
     typeof payload.expires_in === 'number' && Number.isFinite(payload.expires_in) && payload.expires_in > 0
       ? payload.expires_in
       : 3600;
-  const user = await fetchUser(token);
   const auth: AuthSession = {
     token,
     expiresAt: Date.now() + expiresIn * 1000,
-    user,
   };
   saveAuth(auth);
   return { auth };
