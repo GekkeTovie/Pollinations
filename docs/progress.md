@@ -185,3 +185,22 @@ No AI attribution in commits, READMEs or UI. Commits as GekkeTovie.
 - **#23902 Types + local runner**: rebased onto upstream `main` `200ea64` (6 conflicts resolved: sdk package.json/CHANGELOG, cli package.json, agents.ts `--visibility unlisted`, BUILD_YOUR_OWN_AGENT.md, both lockfiles regenerated). Green: sdk typecheck clean, 7/7 agent tests, 402/402 tests, build ok; cli typecheck clean, 13/13, 738 passed / 1 skipped, build ok, `polli agents run --help` ok; biome clean. 17 files in `code-quests/23902/files/`. Fork `main` workflow `refresh-23902-branch.yml` dispatched, run 52778221493 stays `queued`.
 - **Open PRs: still 5** (#24532, #23651, #23650, #23649, #24635); no maintainer comments on #24532/#24635, no new comments on #23649-#23651, #24399, #24398. So no PR can be opened for #23901 or #23902 yet — both wait for a free slot and for fork Actions to be enabled.
 - **Rewards $15.50**: still to claim by Merlijn at https://enter.pollinations.ai/quests.
+
+## 2027-01-02 — Teach Zib (#24656) and The Brass Bench (#24657) review fixes
+
+- **Teach Zib** (https://teach-zib.vercel.app, app repo `GekkeTovie/teach-zib`):
+  - First live reply now opens the sign-in gate (`data-reason="general"`); all free-trial texts, the trial counter and the trial gate are gone. The scripted sample lesson stays open without sign-in.
+  - `src/engine/oauth.ts` asks for `scope=usage` only, no longer calls `/api/oauth/userinfo`, and stores only `token` + `expiresAt`; the page says "Signed in" with no name or picture.
+  - Checks: typecheck clean, vitest 47/47, build green. Live smoke test in a fresh Chromium context on desktop 1280×900 and mobile 390×844: 120/120 checks, 0 console errors, 9 screenshots; the OAuth redirect and callback were tested end to end with a stubbed token endpoint (no userinfo call), model replies with a stubbed chat endpoint.
+  - App repo final commit `d2f9ae8cd4f48343d2b5ef2b72d865d9282a0db7`; Vercel deployment `dpl_482HcP88vSzjSCUfoqvwfEFXh4RH` READY.
+  - Live evidence: `docs/live-2027-01-02/teach-zib/report.json` + 9 screenshots, `apps/teach-zib/e2e/report.json`, `apps/teach-zib/docs/screenshots/`.
+  - Comment on #24656: https://github.com/pollinations/pollinations/issues/24656#issuecomment-8303805046
+- **The Brass Bench** (https://the-brass-bench.vercel.app, app repo `GekkeTovie/the-brass-bench`):
+  - First question to Nell opens the sign-in gate; free-trial texts and counter are gone (`src/engine/trial.ts` and its test deleted). The teardown, key turn and local picking refusal stay open without sign-in.
+  - Keyway card in `src/data/lockParts.ts` + `community/lock-bench-fact-pack.md`: "The shaped slot that lets in keys with a matching profile." and notes that wrong-cut keys enter but do not turn.
+  - Checks: typecheck clean, vitest 40/40, build green. Live smoke test in a fresh Chromium context on desktop 1280×900 and mobile 390×844: 82/82 checks, 0 console errors, 8 screenshots; model reply with a stubbed chat endpoint.
+  - App repo final commit `bcc62f862d3778fafab947fff5329ccbd23ac080`; Vercel deployment `dpl_7pEr9z6X6tZ3AoFRjyhsQ2hLZPcq` READY.
+  - Live evidence: `docs/live-2027-01-02/the-brass-bench/report.json` + 8 screenshots, `apps/the-brass-bench/e2e/report.json`, `apps/the-brass-bench/docs/screenshots/`.
+  - Comment on #24657: https://github.com/pollinations/pollinations/issues/24657#issuecomment-8303805041
+- Workspace commit on the work branch: `177747f` (pushed as `GekkeTovie/Pollinations` branch `freebuff/a8d5c0ee74306d73dba6cb64`). App repo trees match the workspace app folders byte for byte (teach-zib 41 files, the-brass-bench 38 files; no workflow files left).
+- **Still open:** a real signed-in model reply and payment were not tested from here (no Pollinations account in this VM); maintainer re-review on #24656/#24657; 5 open PRs unchanged (#24635, #24532, #23651, #23650, #23649); rewards $15.50 still to claim by Merlijn.
