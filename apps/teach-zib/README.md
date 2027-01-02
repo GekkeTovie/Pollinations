@@ -202,6 +202,9 @@ Screenshots in `docs/screenshots/`: `desktop.jpg`, `desktop-sample.jpg`, `deskto
 Checked in this workspace on 2027-01-02:
 
 - `npm run typecheck`, `npm test` (47/47), `npm run build` and the browser smoke test (120/120) pass.
+- Live on https://teach-zib.vercel.app: the same smoke test passed 120/120 against the live site in a fresh
+  Chromium context on desktop 1280×900 and mobile 390×844, with 9 screenshots; `e2e/report.json` records the
+  live run (`"live": true`).
 - The sign-in gate now comes before the first live reply, the free-trial texts are gone, and sign-in asks for
   `scope=usage` only. The callback stores only token and expiry, never calls userinfo, and the page says just
   "Signed in".

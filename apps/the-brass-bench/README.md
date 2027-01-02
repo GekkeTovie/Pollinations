@@ -180,6 +180,9 @@ Screenshots in `docs/screenshots/`: `desktop.jpg`, `desktop-cutaway.jpg`, `deskt
 Checked in this workspace on 2027-01-02:
 
 - `npm run typecheck`, `npm test` (40/40), `npm run build` and the browser smoke test (82/82) pass.
+- Live on https://the-brass-bench.vercel.app: the same smoke test passed 82/82 against the live site in a fresh
+  Chromium context on desktop 1280×900 and mobile 390×844, with 8 screenshots; `e2e/report.json` records the
+  live run (`"live": true`).
 - The first question to Nell now opens the sign-in gate, the free-trial texts are gone while the teardown stays
   open to everyone, and the keyway card reads "The shaped slot that lets in keys with a matching profile."
 - The cutaway, pin-stack drawing, turn animation, parts list, fact cards, the sign-in gate and the keyway card

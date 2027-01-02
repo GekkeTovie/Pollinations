@@ -1,6 +1,6 @@
 {
-  "base": "http://127.0.0.1:4195/",
-  "live": false,
+  "base": "https://teach-zib.vercel.app/",
+  "live": true,
   "checks": [
     "headline introduces teaching Zib one thing",
     "hero button points to the lesson desk",
@@ -127,12 +127,12 @@
   "screenshots": [
     {
       "name": "desktop.jpg",
-      "bytes": 121304,
+      "bytes": 121216,
       "quality": 72
     },
     {
       "name": "desktop-sample.jpg",
-      "bytes": 97949,
+      "bytes": 97877,
       "quality": 72
     },
     {
@@ -142,32 +142,32 @@
     },
     {
       "name": "desktop-teach.jpg",
-      "bytes": 130320,
+      "bytes": 130187,
       "quality": 72
     },
     {
       "name": "desktop-try.jpg",
-      "bytes": 117761,
+      "bytes": 117811,
       "quality": 72
     },
     {
       "name": "desktop-card.jpg",
-      "bytes": 146473,
+      "bytes": 146481,
       "quality": 72
     },
     {
       "name": "mobile.jpg",
-      "bytes": 47917,
+      "bytes": 47910,
       "quality": 72
     },
     {
       "name": "mobile-setup.jpg",
-      "bytes": 43270,
+      "bytes": 43292,
       "quality": 72
     },
     {
       "name": "mobile-card.jpg",
-      "bytes": 51334,
+      "bytes": 51346,
       "quality": 72
     }
   ],

@@ -1,6 +1,6 @@
 {
-  "base": "http://127.0.0.1:4194/",
-  "live": false,
+  "base": "https://the-brass-bench.vercel.app/",
+  "live": true,
   "checks": [
     "headline introduces taking a padlock apart",
     "bench opens on the whole lock with the shackle card",
@@ -119,7 +119,7 @@
     },
     {
       "name": "mobile-workbench.jpg",
-      "bytes": 40718,
+      "bytes": 40712,
       "quality": 72
     },
     {
